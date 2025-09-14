@@ -1,0 +1,20 @@
+# This is a generated file. Not intended for manual editing.
+services:
+  web-api:
+    build:
+      context: "/Users/teransarathchandra/Development/Sliit/EAD/ev-backend"
+      dockerfile: "src/Web.Api/Dockerfile"
+      target: "base"
+    command: []
+    entrypoint:
+    - "dotnet"
+    - "/app/bin/Debug/net9.0/Web.Api.dll"
+    environment:
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    image: "webapi:dev"
+    ports: []
+    volumes:
+    - "/Users/teransarathchandra/Development/Sliit/EAD/ev-backend/src/Web.Api:/app:rw"
+    - "/Users/teransarathchandra/Development/Sliit/EAD/ev-backend:/src:rw"
+    - "/Users/teransarathchandra/.nuget/packages:/home/app/.nuget/packages"
+    working_dir: "/app"
