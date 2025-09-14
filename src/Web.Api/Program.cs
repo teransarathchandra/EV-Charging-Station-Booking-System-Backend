@@ -28,7 +28,8 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerWithUi();
 
-    app.ApplyMigrations();
+    // Comment out automatic database creation to avoid startup issues
+    // app.EnsureDatabaseCreated();
 }
 
 app.MapHealthChecks("health", new HealthCheckOptions
