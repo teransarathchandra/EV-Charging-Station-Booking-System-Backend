@@ -1,0 +1,30 @@
+using Application.Abstractions.Messaging;
+using Application.EVOwners.Login;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.EVOwners;
+
+internal sealed class Login : IEndpoint
+{
+    public sealed record Request(string Email, string Password);
+
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("api/v1/evowners/login", async (
+            Request request,
+            ICommandHandler<LoginEVOwnerCommand, string> handler,
+            CancellationToken cancellationToken) =>
+        {
+            var command = new LoginEVOwnerCommand(
+                request.Email,
+                request.Password);
+
+            Result<string> result = await handler.Handle(command, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .WithTags(Tags.EVOwners);
+    }
+}

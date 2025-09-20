@@ -68,6 +68,13 @@ public sealed class EVOwner : Entity
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>
+    /// EV owner's role in the system
+    /// </summary>
+    [BsonElement("role")]
+    [BsonRepresentation(BsonType.String)]
+    public EVOwnerRole Role { get; set; } = EVOwnerRole.EVOwner;
+
+    /// <summary>
     /// Indicates whether the EV owner account is active
     /// </summary>
     [BsonElement("isActive")]
@@ -85,7 +92,6 @@ public sealed class EVOwner : Entity
     /// </summary>
     [BsonElement("deactivatedDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? DeactivatedDate { get; set; }
 
     /// <summary>
@@ -93,7 +99,6 @@ public sealed class EVOwner : Entity
     /// </summary>
     [BsonElement("deactivatedBy")]
     [BsonRepresentation(BsonType.ObjectId)]
-    [BsonIgnoreIfNull]
     public ObjectId? DeactivatedBy { get; set; }
 
     public EVOwner()

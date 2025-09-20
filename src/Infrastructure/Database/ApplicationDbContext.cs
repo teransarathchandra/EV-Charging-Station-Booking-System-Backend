@@ -1,4 +1,5 @@
 ﻿using Application.Abstractions.Data;
+using Domain.EVOwners;
 using Domain.Todos;
 using Domain.Users;
 using Infrastructure.DomainEvents;
@@ -13,6 +14,8 @@ public sealed class ApplicationDbContext(
     : DbContext(options), IApplicationDbContext
 {
     public DbSet<User> Users { get; set; }
+
+    public DbSet<EVOwner> EVOwners { get; set; }
 
     public DbSet<TodoItem> TodoItems { get; set; }
 

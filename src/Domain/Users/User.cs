@@ -67,7 +67,6 @@ public sealed class User : Entity
     /// </summary>
     [BsonElement("lastLoginDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? LastLoginDate { get; set; }
 
     public User()

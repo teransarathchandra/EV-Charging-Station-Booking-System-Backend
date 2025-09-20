@@ -43,7 +43,6 @@ public class TimeSlot
     /// Reference to the EV Owner who has booked this slot (if booked)
     /// </summary>
     [BsonElement("bookedBy")]
-    [BsonIgnoreIfNull]
     public ObjectId? BookedBy { get; set; }
 
     public TimeSlot()

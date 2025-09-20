@@ -60,7 +60,6 @@ public sealed class Booking : Entity
     /// QR code generated after booking approval for station access
     /// </summary>
     [BsonElement("qrCode")]
-    [BsonIgnoreIfNull]
     public string? QRCode { get; set; }
 
     /// <summary>
@@ -75,7 +74,6 @@ public sealed class Booking : Entity
     /// </summary>
     [BsonElement("updatedDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? UpdatedDate { get; set; }
 
     /// <summary>
@@ -83,7 +81,6 @@ public sealed class Booking : Entity
     /// </summary>
     [BsonElement("cancelledDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? CancelledDate { get; set; }
 
     /// <summary>
@@ -91,7 +88,6 @@ public sealed class Booking : Entity
     /// </summary>
     [BsonElement("cancelledBy")]
     [BsonRepresentation(BsonType.ObjectId)]
-    [BsonIgnoreIfNull]
     public ObjectId? CancelledBy { get; set; }
 
     public Booking()
