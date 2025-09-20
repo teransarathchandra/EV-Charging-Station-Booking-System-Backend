@@ -4,6 +4,7 @@ using Application.Abstractions.Data;
 using Infrastructure.Authentication;
 using Infrastructure.Authorization;
 using Infrastructure.Database;
+using Infrastructure.Database.Seeders;
 using Infrastructure.DomainEvents;
 using Infrastructure.Time;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -26,7 +27,8 @@ public static class DependencyInjection
             .AddDatabase(configuration)
             .AddHealthChecks(configuration)
             .AddAuthenticationInternal(configuration)
-            .AddAuthorizationInternal();
+            .AddAuthorizationInternal()
+            .AddSeeding();
 
     private static IServiceCollection AddServices(this IServiceCollection services)
     {
@@ -92,6 +94,16 @@ public static class DependencyInjection
         services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         services.AddTransient<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddSeeding(this IServiceCollection services)
+    {
+        services.AddScoped<UserRoleSeeder>();
+        services.AddScoped<UserSeeder>();
+        services.AddScoped<DatabaseSeeder>();
+        services.AddScoped<IDataSeeder>(sp => sp.GetRequiredService<DatabaseSeeder>());
 
         return services;
     }

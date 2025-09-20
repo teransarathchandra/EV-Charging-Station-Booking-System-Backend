@@ -2,6 +2,7 @@ using System.Reflection;
 using Application;
 using HealthChecks.UI.Client;
 using Infrastructure;
+using Infrastructure.Database.Seeders;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 using Web.Api;
@@ -28,8 +29,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerWithUi();
 
-    // Ensure database is created during development
     app.EnsureDatabaseCreated();
+    
+    await app.SeedDatabaseAsync();
 }
 
 app.MapHealthChecks("health", new HealthCheckOptions
