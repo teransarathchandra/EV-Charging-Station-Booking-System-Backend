@@ -17,6 +17,8 @@ public sealed class ApplicationDbContext(
 
     public DbSet<EVOwner> EVOwners { get; set; }
 
+    public DbSet<Domain.UserRoles.UserRole> UserRoles { get; set; }
+
     public DbSet<TodoItem> TodoItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

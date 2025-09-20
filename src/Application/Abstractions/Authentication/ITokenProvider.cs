@@ -5,6 +5,6 @@ namespace Application.Abstractions.Authentication;
 
 public interface ITokenProvider
 {
-    string Create(User user);
-    string Create(EVOwner evOwner);
+    string Create(User user, string roleName);
+    string Create(EVOwner evOwner, string roleName);
 }

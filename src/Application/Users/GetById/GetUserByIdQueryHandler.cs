@@ -19,14 +19,17 @@ internal sealed class GetUserByIdQueryHandler(IApplicationDbContext context, IUs
 
         UserResponse? user = await context.Users
             .Where(u => u.Id == query.UserId)
-            .Select(u => new UserResponse
-            {
-                Id = u.Id,
-                FirstName = u.FirstName,
-                LastName = u.LastName,
-                Email = u.Email,
-                Role = u.Role
-            })
+            .Join(context.UserRoles,
+                u => u.UserRoleId,
+                ur => ur.Id,
+                (u, ur) => new UserResponse
+                {
+                    Id = u.Id,
+                    FirstName = u.FirstName,
+                    LastName = u.LastName,
+                    Email = u.Email,
+                    RoleName = ur.Name
+                })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (user is null)

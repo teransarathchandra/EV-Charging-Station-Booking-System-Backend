@@ -28,4 +28,8 @@ public static class EVOwnerErrors
     public static readonly Error AccountDeactivated = Error.Failure(
         "EVOwners.AccountDeactivated",
         "This EV owner account has been deactivated");
+        
+    public static readonly Error RoleNotFound = Error.NotFound(
+        "EVOwners.RoleNotFound",
+        "The EV owner's role was not found");
 }

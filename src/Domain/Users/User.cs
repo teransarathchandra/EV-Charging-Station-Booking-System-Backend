@@ -42,11 +42,12 @@ public sealed class User : Entity
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>
-    /// User's role in the system (Backoffice or StationOperator)
+    /// User's role ID in the system (references UserRole entity)
     /// </summary>
-    [BsonElement("role")]
-    [BsonRepresentation(BsonType.String)]
-    public UserRole Role { get; set; }
+    [BsonElement("userRoleId")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    [Required]
+    public ObjectId UserRoleId { get; set; }
 
     /// <summary>
     /// User's email address for communication
@@ -83,12 +84,12 @@ public sealed class User : Entity
         CreatedDate = DateTime.UtcNow;
     }
 
-    public User(string firstName, string lastName, string email, UserRole role, string passwordHash) : this()
+    public User(string firstName, string lastName, string email, ObjectId userRoleId, string passwordHash) : this()
     {
         FirstName = firstName;
         LastName = lastName;
         Email = email;
-        Role = role;
+        UserRoleId = userRoleId;
         PasswordHash = passwordHash;
     }
 }

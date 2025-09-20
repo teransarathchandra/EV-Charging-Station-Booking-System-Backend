@@ -11,27 +11,25 @@ namespace Infrastructure.Authentication;
 
 internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvider
 {
-    public string Create(User user)
+    public string Create(User user, string roleName)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email),
-            new(ClaimTypes.Role, user.Role.ToString()),
-            new("user_type", "User")
+            new(ClaimTypes.Role, roleName),
         };
 
         return CreateToken(claims);
     }
 
-    public string Create(EVOwner evOwner)
+    public string Create(EVOwner evOwner, string roleName)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, evOwner.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, evOwner.Email),
-            new(ClaimTypes.Role, evOwner.Role.ToString()),
-            new("user_type", "EVOwner"),
+            new(ClaimTypes.Role, roleName),
             new("nic", evOwner.NIC)
         };
 

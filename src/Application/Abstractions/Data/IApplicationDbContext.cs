@@ -9,6 +9,7 @@ public interface IApplicationDbContext
 {
     DbSet<User> Users { get; }
     DbSet<EVOwner> EVOwners { get; }
+    DbSet<Domain.UserRoles.UserRole> UserRoles { get; }
     DbSet<TodoItem> TodoItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

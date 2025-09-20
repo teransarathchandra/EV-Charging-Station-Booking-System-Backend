@@ -1,5 +1,4 @@
-﻿using Domain.Users;
-using MongoDB.Bson;
+﻿using MongoDB.Bson;
 
 namespace Application.Users.GetById;
 
@@ -13,5 +12,5 @@ public sealed record UserResponse
 
     public string LastName { get; init; } = string.Empty;
 
-    public UserRole Role { get; init; }
+    public string RoleName { get; init; } = string.Empty;
 }

@@ -28,4 +28,8 @@ public static class UserErrors
     public static readonly Error Forbidden = Error.Forbidden(
         "Users.Forbidden",
         "You are forbidden from accessing this resource");
+        
+    public static readonly Error RoleNotFound = Error.NotFound(
+        "Users.RoleNotFound",
+        "The user's role was not found");
 }
