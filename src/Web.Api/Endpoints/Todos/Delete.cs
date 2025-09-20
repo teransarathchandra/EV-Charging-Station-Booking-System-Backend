@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Messaging;
 using Application.Todos.Delete;
+using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -10,12 +11,17 @@ internal sealed class Delete : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("todos/{id:guid}", async (
-            Guid id,
+        app.MapDelete("todos/{id}", async (
+            string id,
             ICommandHandler<DeleteTodoCommand> handler,
             CancellationToken cancellationToken) =>
         {
-            var command = new DeleteTodoCommand(id);
+            if (!ObjectId.TryParse(id, out ObjectId objectId))
+            {
+                return Results.BadRequest("Invalid ID format");
+            }
+            
+            var command = new DeleteTodoCommand(objectId);
 
             Result result = await handler.Handle(command, cancellationToken);
 

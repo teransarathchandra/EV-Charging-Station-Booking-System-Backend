@@ -1,6 +1,8 @@
-﻿using Application.Abstractions.Messaging;
+﻿using Application.Abstractions.Authentication;
+using Application.Abstractions.Messaging;
 using Application.Todos.Create;
 using Domain.Todos;
+using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -11,8 +13,7 @@ internal sealed class Create : IEndpoint
 {
     public sealed class Request
     {
-        public Guid UserId { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
         public DateTime? DueDate { get; set; }
         public List<string> Labels { get; set; } = [];
         public int Priority { get; set; }
@@ -22,19 +23,20 @@ internal sealed class Create : IEndpoint
     {
         app.MapPost("todos", async (
             Request request,
-            ICommandHandler<CreateTodoCommand, Guid> handler,
+            IUserContext userContext,
+            ICommandHandler<CreateTodoCommand, ObjectId> handler,
             CancellationToken cancellationToken) =>
         {
             var command = new CreateTodoCommand
             {
-                UserId = request.UserId,
+                UserId = userContext.UserId,
                 Description = request.Description,
                 DueDate = request.DueDate,
                 Labels = request.Labels,
                 Priority = (Priority)request.Priority
             };
 
-            Result<Guid> result = await handler.Handle(command, cancellationToken);
+            Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })

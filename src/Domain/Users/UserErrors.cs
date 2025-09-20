@@ -1,10 +1,11 @@
-﻿using SharedKernel;
+﻿using MongoDB.Bson;
+using SharedKernel;
 
 namespace Domain.Users;
 
 public static class UserErrors
 {
-    public static Error NotFound(Guid userId) => Error.NotFound(
+    public static Error NotFound(ObjectId userId) => Error.NotFound(
         "Users.NotFound",
         $"The user with the Id = '{userId}' was not found");
 
@@ -19,4 +20,12 @@ public static class UserErrors
     public static readonly Error EmailNotUnique = Error.Conflict(
         "Users.EmailNotUnique",
         "The provided email is not unique");
+        
+    public static readonly Error NotFoundById = Error.NotFound(
+        "Users.NotFoundById",
+        "The user with the specified ID was not found");
+        
+    public static readonly Error Forbidden = Error.Forbidden(
+        "Users.Forbidden",
+        "You are forbidden from accessing this resource");
 }

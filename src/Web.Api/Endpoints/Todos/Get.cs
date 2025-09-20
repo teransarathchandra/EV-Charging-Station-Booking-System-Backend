@@ -1,4 +1,5 @@
-﻿using Application.Abstractions.Messaging;
+﻿using Application.Abstractions.Authentication;
+using Application.Abstractions.Messaging;
 using Application.Todos.Get;
 using SharedKernel;
 using Web.Api.Extensions;
@@ -11,11 +12,11 @@ internal sealed class Get : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("todos", async (
-            Guid userId,
+            IUserContext userContext,
             IQueryHandler<GetTodosQuery, List<TodoResponse>> handler,
             CancellationToken cancellationToken) =>
         {
-            var query = new GetTodosQuery(userId);
+            var query = new GetTodosQuery(userContext.UserId);
 
             Result<List<TodoResponse>> result = await handler.Handle(query, cancellationToken);
 

@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Authentication;
 using Microsoft.AspNetCore.Http;
+using MongoDB.Bson;
 
 namespace Infrastructure.Authentication;
 
@@ -12,7 +13,7 @@ internal sealed class UserContext : IUserContext
         _httpContextAccessor = httpContextAccessor;
     }
 
-    public Guid UserId =>
+    public ObjectId UserId =>
         _httpContextAccessor
             .HttpContext?
             .User

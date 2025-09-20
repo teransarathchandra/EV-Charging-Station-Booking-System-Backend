@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Messaging;
 using Application.Todos.Complete;
+using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -10,12 +11,17 @@ internal sealed class Complete : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("todos/{id:guid}/complete", async (
-            Guid id,
+        app.MapPut("todos/{id}/complete", async (
+            string id,
             ICommandHandler<CompleteTodoCommand> handler,
             CancellationToken cancellationToken) =>
         {
-            var command = new CompleteTodoCommand(id);
+            if (!ObjectId.TryParse(id, out ObjectId objectId))
+            {
+                return Results.BadRequest("Invalid ID format");
+            }
+
+            var command = new CompleteTodoCommand(objectId);
 
             Result result = await handler.Handle(command, cancellationToken);
 

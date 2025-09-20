@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Messaging;
 using Application.Todos.GetById;
+using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -10,14 +11,19 @@ internal sealed class GetById : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("todos/{id:guid}", async (
-            Guid id,
+        app.MapGet("todos/{id}", async (
+            string id,
             IQueryHandler<GetTodoByIdQuery, TodoResponse> handler,
             CancellationToken cancellationToken) =>
         {
-            var command = new GetTodoByIdQuery(id);
+            if (!ObjectId.TryParse(id, out ObjectId objectId))
+            {
+                return Results.BadRequest("Invalid ID format");
+            }
 
-            Result<TodoResponse> result = await handler.Handle(command, cancellationToken);
+            var query = new GetTodoByIdQuery(objectId);
+
+            Result<TodoResponse> result = await handler.Handle(query, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })

@@ -17,9 +17,9 @@ internal sealed class GetUserByEmailQueryHandler(IApplicationDbContext context, 
             .Select(u => new UserResponse
             {
                 Id = u.Id,
-                FirstName = u.FirstName,
-                LastName = u.LastName,
-                Email = u.Email
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.Role
             })
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -30,7 +30,7 @@ internal sealed class GetUserByEmailQueryHandler(IApplicationDbContext context, 
 
         if (user.Id != userContext.UserId)
         {
-            return Result.Failure<UserResponse>(UserErrors.Unauthorized());
+            return Result.Failure<UserResponse>(UserErrors.Forbidden);
         }
 
         return user;

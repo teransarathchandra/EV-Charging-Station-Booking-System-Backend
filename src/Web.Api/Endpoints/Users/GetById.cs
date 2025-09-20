@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Messaging;
 using Application.Users.GetById;
+using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -15,7 +16,7 @@ internal sealed class GetById : IEndpoint
             IQueryHandler<GetUserByIdQuery, UserResponse> handler,
             CancellationToken cancellationToken) =>
         {
-            var query = new GetUserByIdQuery(userId);
+            var query = new GetUserByIdQuery(new ObjectId(userId.ToByteArray()));
 
             Result<UserResponse> result = await handler.Handle(query, cancellationToken);
 

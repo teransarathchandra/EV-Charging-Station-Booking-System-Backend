@@ -1,6 +1,8 @@
-﻿namespace Application.Abstractions.Authentication;
+﻿using MongoDB.Bson;
+
+namespace Application.Abstractions.Authentication;
 
 public interface IUserContext
 {
-    Guid UserId { get; }
+    ObjectId UserId { get; }
 }

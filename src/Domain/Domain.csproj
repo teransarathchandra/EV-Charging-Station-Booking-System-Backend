@@ -4,4 +4,9 @@
     <ProjectReference Include="..\SharedKernel\SharedKernel.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Bson" />
+    <PackageReference Include="System.ComponentModel.Annotations" />
+  </ItemGroup>
+
 </Project>

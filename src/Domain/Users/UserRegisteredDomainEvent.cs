@@ -1,5 +1,6 @@
-﻿using SharedKernel;
+﻿using MongoDB.Bson;
+using SharedKernel;
 
 namespace Domain.Users;
 
-public sealed record UserRegisteredDomainEvent(Guid UserId) : IDomainEvent;
+public sealed record UserRegisteredDomainEvent(ObjectId UserId) : IDomainEvent;

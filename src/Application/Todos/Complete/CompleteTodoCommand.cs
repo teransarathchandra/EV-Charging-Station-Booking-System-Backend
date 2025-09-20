@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Messaging;
+using MongoDB.Bson;
 
 namespace Application.Todos.Complete;
 
-public sealed record CompleteTodoCommand(Guid TodoItemId) : ICommand;
+public sealed record CompleteTodoCommand(ObjectId TodoItemId) : ICommand;

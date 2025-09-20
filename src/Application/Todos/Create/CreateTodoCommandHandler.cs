@@ -4,6 +4,7 @@ using Application.Abstractions.Messaging;
 using Domain.Todos;
 using Domain.Users;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
 using SharedKernel;
 
 namespace Application.Todos.Create;
@@ -12,13 +13,13 @@ internal sealed class CreateTodoCommandHandler(
     IApplicationDbContext context,
     IDateTimeProvider dateTimeProvider,
     IUserContext userContext)
-    : ICommandHandler<CreateTodoCommand, Guid>
+    : ICommandHandler<CreateTodoCommand, ObjectId>
 {
-    public async Task<Result<Guid>> Handle(CreateTodoCommand command, CancellationToken cancellationToken)
+    public async Task<Result<ObjectId>> Handle(CreateTodoCommand command, CancellationToken cancellationToken)
     {
         if (userContext.UserId != command.UserId)
         {
-            return Result.Failure<Guid>(UserErrors.Unauthorized());
+            return Result.Failure<ObjectId>(UserErrors.Unauthorized());
         }
 
         User? user = await context.Users.AsNoTracking()
@@ -26,7 +27,7 @@ internal sealed class CreateTodoCommandHandler(
 
         if (user is null)
         {
-            return Result.Failure<Guid>(UserErrors.NotFound(command.UserId));
+            return Result.Failure<ObjectId>(UserErrors.NotFound(command.UserId));
         }
 
         var todoItem = new TodoItem

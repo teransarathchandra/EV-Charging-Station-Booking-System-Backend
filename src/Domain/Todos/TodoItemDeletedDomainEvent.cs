@@ -1,5 +1,6 @@
-﻿using SharedKernel;
+﻿using MongoDB.Bson;
+using SharedKernel;
 
 namespace Domain.Todos;
 
-public sealed record TodoItemDeletedDomainEvent(Guid TodoItemId) : IDomainEvent;
+public sealed record TodoItemDeletedDomainEvent(ObjectId TodoItemId) : IDomainEvent;

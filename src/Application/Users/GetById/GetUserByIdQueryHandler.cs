@@ -22,15 +22,15 @@ internal sealed class GetUserByIdQueryHandler(IApplicationDbContext context, IUs
             .Select(u => new UserResponse
             {
                 Id = u.Id,
-                FirstName = u.FirstName,
-                LastName = u.LastName,
-                Email = u.Email
+                Username = u.Username,
+                Email = u.Email,
+                Role = u.Role
             })
             .SingleOrDefaultAsync(cancellationToken);
 
         if (user is null)
         {
-            return Result.Failure<UserResponse>(UserErrors.NotFound(query.UserId));
+            return Result.Failure<UserResponse>(UserErrors.NotFoundById);
         }
 
         return user;
