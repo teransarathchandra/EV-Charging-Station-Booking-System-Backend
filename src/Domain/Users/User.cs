@@ -3,12 +3,12 @@ using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;
 using System.ComponentModel.DataAnnotations;
 
+namespace Domain.Users;
+
 /// <summary>
 /// Represents a system user with administrative or operational access
 /// Users can be either Backoffice staff or Station Operators
 /// </summary>
-namespace Domain.Users;
-
 public sealed class User : Entity
 {
     /// <summary>
@@ -19,12 +19,20 @@ public sealed class User : Entity
     public ObjectId Id { get; set; }
 
     /// <summary>
-    /// Unique username for system login
+    /// User's first name
     /// </summary>
-    [BsonElement("username")]
+    [BsonElement("firstName")]
     [Required]
-    [StringLength(50, MinimumLength = 3)]
-    public string Username { get; set; } = string.Empty;
+    [StringLength(50, MinimumLength = 1)]
+    public string FirstName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// User's last name
+    /// </summary>
+    [BsonElement("lastName")]
+    [Required]
+    [StringLength(50, MinimumLength = 1)]
+    public string LastName { get; set; } = string.Empty;
 
     /// <summary>
     /// Hashed password for authentication
@@ -75,9 +83,10 @@ public sealed class User : Entity
         CreatedDate = DateTime.UtcNow;
     }
 
-    public User(string username, string email, UserRole role, string passwordHash) : this()
+    public User(string firstName, string lastName, string email, UserRole role, string passwordHash) : this()
     {
-        Username = username;
+        FirstName = firstName;
+        LastName = lastName;
         Email = email;
         Role = role;
         PasswordHash = passwordHash;

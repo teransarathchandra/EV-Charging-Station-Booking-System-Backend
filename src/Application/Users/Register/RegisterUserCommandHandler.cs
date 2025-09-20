@@ -18,7 +18,7 @@ internal sealed class RegisterUserCommandHandler(IApplicationDbContext context, 
             return Result.Failure<ObjectId>(UserErrors.EmailNotUnique);
         }
 
-        var user = new User(command.Username, command.Email, UserRole.Backoffice, passwordHasher.Hash(command.Password));
+        var user = new User(command.FirstName, command.LastName, command.Email, UserRole.Backoffice, passwordHasher.Hash(command.Password));
 
         user.Raise(new UserRegisteredDomainEvent(user.Id));
 

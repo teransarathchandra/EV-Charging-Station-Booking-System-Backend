@@ -22,7 +22,8 @@ internal sealed class GetUserByIdQueryHandler(IApplicationDbContext context, IUs
             .Select(u => new UserResponse
             {
                 Id = u.Id,
-                Username = u.Username,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
                 Email = u.Email,
                 Role = u.Role
             })
