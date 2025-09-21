@@ -9,7 +9,7 @@ namespace Web.Api.Endpoints.Users;
 
 internal sealed class Register : IEndpoint
 {
-    public sealed record Request(string Email, string Username, string Password);
+    public sealed record Request(string Email, string FirstName, string LastName, string Password);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -20,7 +20,8 @@ internal sealed class Register : IEndpoint
         {
             var command = new RegisterUserCommand(
                 request.Email,
-                request.Username,
+                request.FirstName,
+                request.LastName,
                 request.Password);
 
             Result<ObjectId> result = await handler.Handle(command, cancellationToken);

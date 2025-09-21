@@ -30,7 +30,16 @@ internal sealed class LoginUserCommandHandler(
             return Result.Failure<string>(UserErrors.NotFoundByEmail);
         }
 
-        string token = tokenProvider.Create(user);
+        Domain.UserRoles.UserRole? userRole = await context.UserRoles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(ur => ur.Id == user.UserRoleId, cancellationToken);
+
+        if (userRole is null)
+        {
+            return Result.Failure<string>(UserErrors.RoleNotFound);
+        }
+
+        string token = tokenProvider.Create(user, userRole.Name);
 
         return token;
     }

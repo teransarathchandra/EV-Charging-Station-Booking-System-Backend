@@ -1,0 +1,41 @@
+using Application.Abstractions.Data;
+using Application.Abstractions.Messaging;
+using Domain.EVOwners;
+using Microsoft.EntityFrameworkCore;
+using SharedKernel;
+
+namespace Application.EVOwners.Update;
+
+internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context) 
+    : ICommandHandler<UpdateEVOwnerCommand>
+{
+    public async Task<Result> Handle(UpdateEVOwnerCommand command, CancellationToken cancellationToken)
+    {
+        EVOwner? evOwner = await context.EVOwners
+            .SingleOrDefaultAsync(e => e.Id == command.Id, cancellationToken);
+
+        if (evOwner is null)
+        {
+            return Result.Failure(EVOwnerErrors.NotFound(command.Id));
+        }
+
+        EVOwner? existingEVOwnerByEmail = await context.EVOwners
+            .SingleOrDefaultAsync(e => e.Email == command.Email && e.Id != command.Id, cancellationToken);
+
+        if (existingEVOwnerByEmail is not null)
+        {
+            return Result.Failure(EVOwnerErrors.EmailNotUnique);
+        }
+
+        evOwner.FirstName = command.FirstName;
+        evOwner.LastName = command.LastName;
+        evOwner.Email = command.Email;
+        evOwner.PhoneNumber = command.PhoneNumber;
+
+        evOwner.Raise(new EVOwnerUpdatedDomainEvent(evOwner.Id));
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Result.Success();
+    }
+}

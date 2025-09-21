@@ -1,0 +1,39 @@
+using Application.Abstractions.Data;
+using Application.Abstractions.Messaging;
+using Domain.ChargingStations;
+using Microsoft.EntityFrameworkCore;
+using SharedKernel;
+
+namespace Application.ChargingStations.Update;
+
+internal sealed class UpdateChargingStationCommandHandler(IApplicationDbContext context)
+    : ICommandHandler<UpdateChargingStationCommand>
+{
+    public async Task<Result> Handle(UpdateChargingStationCommand command, CancellationToken cancellationToken)
+    {
+        ChargingStation? chargingStation = await context.ChargingStations
+            .FirstOrDefaultAsync(cs => cs.Id == command.Id, cancellationToken);
+
+        if (chargingStation is null)
+        {
+            return Result.Failure(
+                Error.NotFound("ChargingStation.NotFound", "Charging station not found"));
+        }
+
+        chargingStation.Name = command.Name;
+        chargingStation.Address = command.Address;
+        chargingStation.Location = new Location(command.Latitude, command.Longitude);
+        chargingStation.StationType = command.StationType;
+        chargingStation.TotalSlots = command.TotalSlots;
+        
+        // Adjust available slots if total slots changed
+        if (chargingStation.AvailableSlots > command.TotalSlots)
+        {
+            chargingStation.AvailableSlots = command.TotalSlots;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        return Result.Success();
+    }
+}

@@ -21,7 +21,6 @@ public sealed class TodoItem : Entity
     
     [BsonElement("dueDate")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? DueDate { get; set; }
     
     [BsonElement("labels")]
@@ -36,7 +35,6 @@ public sealed class TodoItem : Entity
     
     [BsonElement("completedAt")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [BsonIgnoreIfNull]
     public DateTime? CompletedAt { get; set; }
     
     [BsonElement("priority")]

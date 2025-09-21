@@ -6,7 +6,8 @@ internal sealed class RegisterUserCommandValidator : AbstractValidator<RegisterU
 {
     public RegisterUserCommandValidator()
     {
-        RuleFor(c => c.Username).NotEmpty().MinimumLength(3);
+        RuleFor(c => c.FirstName).NotEmpty().MinimumLength(1).MaximumLength(50);
+        RuleFor(c => c.LastName).NotEmpty().MinimumLength(1).MaximumLength(50);
         RuleFor(c => c.Email).NotEmpty().EmailAddress();
         RuleFor(c => c.Password).NotEmpty().MinimumLength(8);
     }

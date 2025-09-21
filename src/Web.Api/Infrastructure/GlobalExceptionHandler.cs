@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Api.Infrastructure;
 
-internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
+internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IWebHostEnvironment environment)
     : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -11,7 +11,7 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogError(exception, "Unhandled exception occurred");
+        logger.LogError(exception, "Unhandled exception occurred: {ExceptionMessage}", exception.Message);
 
         var problemDetails = new ProblemDetails
         {
@@ -19,6 +19,13 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
             Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
             Title = "Server failure"
         };
+
+        if (environment.IsDevelopment())
+        {
+            problemDetails.Detail = exception.ToString();
+            problemDetails.Extensions["exceptionMessage"] = exception.Message;
+            problemDetails.Extensions["stackTrace"] = exception.StackTrace;
+        }
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;
 
