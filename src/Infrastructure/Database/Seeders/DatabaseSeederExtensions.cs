@@ -7,11 +7,6 @@ namespace Infrastructure.Database.Seeders;
 
 public static class DatabaseSeederExtensions
 {
-    /// <summary>
-    /// Seeds the database with initial data
-    /// </summary>
-    /// <param name="app">The host application</param>
-    /// <returns>The host application for chaining</returns>
     public static async Task<IHost> SeedDatabaseAsync(this IHost app)
     {
         using IServiceScope scope = app.Services.CreateScope();

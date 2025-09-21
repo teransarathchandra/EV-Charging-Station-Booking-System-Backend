@@ -14,10 +14,8 @@ internal sealed class DatabaseSeeder(
 
         try
         {
-            // Seed UserRoles first as Users depend on them
             await userRoleSeeder.SeedAsync(cancellationToken);
             
-            // Then seed Users
             await userSeeder.SeedAsync(cancellationToken);
             
             logger.LogInformation("Database seeding completed successfully");

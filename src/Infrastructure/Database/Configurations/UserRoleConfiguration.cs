@@ -23,7 +23,6 @@ internal sealed class UserRoleConfiguration : IEntityTypeConfiguration<UserRole>
         builder.Property(ur => ur.CreatedDate)
             .IsRequired();
 
-        // Create unique index on Name
         builder.HasIndex(ur => ur.Name)
             .IsUnique();
     }

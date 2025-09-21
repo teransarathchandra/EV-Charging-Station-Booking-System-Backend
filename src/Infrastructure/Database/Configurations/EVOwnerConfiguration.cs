@@ -39,7 +39,6 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
         builder.Property(evo => evo.CreatedDate)
             .IsRequired();
 
-        // Create unique indexes
         builder.HasIndex(evo => evo.NIC)
             .IsUnique();
 

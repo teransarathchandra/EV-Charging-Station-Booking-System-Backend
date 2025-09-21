@@ -27,10 +27,10 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, evOwner.NIC), // Use NIC as primary identifier
+            new(JwtRegisteredClaimNames.Sub, evOwner.NIC),
             new(JwtRegisteredClaimNames.Email, evOwner.Email),
             new("nic", evOwner.NIC),
-            new(ClaimTypes.Role, "EVOwner") // Role claim for authorization
+            new(ClaimTypes.Role, "EVOwner")
         };
 
         return CreateToken(claims);

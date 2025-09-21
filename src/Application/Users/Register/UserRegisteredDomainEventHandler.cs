@@ -7,7 +7,6 @@ internal sealed class UserRegisteredDomainEventHandler : IDomainEventHandler<Use
 {
     public Task Handle(UserRegisteredDomainEvent domainEvent, CancellationToken cancellationToken)
     {
-        // TODO: Send an email verification link, etc.
         return Task.CompletedTask;
     }
 }
@@ -16,7 +15,6 @@ internal sealed class UserRegisteredDomainEventHandler1 : IDomainEventHandler<Us
 {
     public Task Handle(UserRegisteredDomainEvent domainEvent, CancellationToken cancellationToken)
     {
-        // TODO: Send an email verification link, etc.
         return Task.CompletedTask;
     }
 }

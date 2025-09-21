@@ -34,11 +34,9 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.IsActive)
             .IsRequired();
 
-        // Create unique index on Email
         builder.HasIndex(u => u.Email)
             .IsUnique();
 
-        // Configure relationship with UserRole
         builder.HasOne<Domain.UserRoles.UserRole>()
             .WithMany()
             .HasForeignKey(u => u.UserRoleId)

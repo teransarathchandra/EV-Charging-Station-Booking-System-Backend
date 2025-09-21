@@ -23,7 +23,6 @@ internal sealed class UserSeeder(
     {
         logger.LogInformation("Starting User seeding...");
 
-        // Get Backoffice role first
         Domain.UserRoles.UserRole? backofficeRole = await context.UserRoles
             .AsNoTracking()
             .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.Backoffice, cancellationToken);
