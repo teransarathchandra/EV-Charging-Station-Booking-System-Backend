@@ -1,6 +1,6 @@
 services:
   web-api:
-    image: ${DOCKER_REGISTRY-}webapi
+    image: ${DOCKER_REGISTRY-}webapi:latest
     container_name: web-api
     build:
       context: .
