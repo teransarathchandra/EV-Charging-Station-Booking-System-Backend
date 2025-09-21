@@ -11,7 +11,7 @@ internal sealed class GetById : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("api/v1/evowners/{id}", async (
+        app.MapGet("evowners/{id}", async (
             string id,
             IQueryHandler<GetEVOwnerByIdQuery, EVOwnerResponse> handler) =>
         {

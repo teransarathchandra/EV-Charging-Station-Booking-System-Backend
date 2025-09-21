@@ -17,7 +17,7 @@ internal sealed class Update : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("api/v1/evowners/{id}", async (
+        app.MapPut("evowners/{id}", async (
             string id,
             Request request,
             ICommandHandler<UpdateEVOwnerCommand> handler) =>

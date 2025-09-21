@@ -19,7 +19,7 @@ internal sealed class Register : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("api/v1/evowners/register", async (
+        app.MapPost("evowners/register", async (
             Request request,
             ICommandHandler<RegisterEVOwnerCommand, ObjectId> handler,
             CancellationToken cancellationToken) =>

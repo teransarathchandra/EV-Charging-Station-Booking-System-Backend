@@ -1,11 +1,34 @@
-﻿namespace Web.Api.Extensions;
+﻿using Asp.Versioning.ApiExplorer;
+
+namespace Web.Api.Extensions;
 
 public static class ApplicationBuilderExtensions
 {
     public static IApplicationBuilder UseSwaggerWithUi(this WebApplication app)
     {
+        IApiVersionDescriptionProvider apiVersionDescriptionProvider = 
+            app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+
         app.UseSwagger();
-        app.UseSwaggerUI();
+        app.UseSwaggerUI(options =>
+        {
+            foreach (ApiVersionDescription description in apiVersionDescriptionProvider.ApiVersionDescriptions)
+            {
+                string url = $"/swagger/{description.GroupName}/swagger.json";
+                string name = $"EV Booking API {description.GroupName.ToUpperInvariant()}";
+                
+                if (description.IsDeprecated)
+                {
+                    name += " (Deprecated)";
+                }
+                
+                options.SwaggerEndpoint(url, name);
+            }
+            
+            options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.List);
+            options.DefaultModelsExpandDepth(-1);
+            options.DisplayRequestDuration();
+        });
 
         return app;
     }

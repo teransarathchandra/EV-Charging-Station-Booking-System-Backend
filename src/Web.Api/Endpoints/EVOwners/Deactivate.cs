@@ -12,7 +12,7 @@ internal sealed class Deactivate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("api/v1/evowners/{id}/deactivate", async (
+        app.MapPost("evowners/{id}/deactivate", async (
             string id,
             ClaimsPrincipal user,
             ICommandHandler<DeactivateEVOwnerCommand> handler) =>

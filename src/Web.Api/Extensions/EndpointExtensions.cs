@@ -1,4 +1,6 @@
 ﻿using System.Reflection;
+using Asp.Versioning;
+using Asp.Versioning.Builder;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Web.Api.Endpoints;
 
@@ -26,11 +28,30 @@ public static class EndpointExtensions
     {
         IEnumerable<IEndpoint> endpoints = app.Services.GetRequiredService<IEnumerable<IEndpoint>>();
 
-        IEndpointRouteBuilder builder = routeGroupBuilder is null ? app : routeGroupBuilder;
+        var endpointsByVersion = endpoints
+            .SelectMany(endpoint => endpoint.GetApiVersions()
+                .Select(version => new { Version = version, Endpoint = endpoint, Tag = endpoint.GetTag() }))
+            .GroupBy(x => x.Version)
+            .ToList();
 
-        foreach (IEndpoint endpoint in endpoints)
+        foreach (var versionGroup in endpointsByVersion)
         {
-            endpoint.MapEndpoint(builder);
+            ApiVersion version = versionGroup.Key;
+            
+            ApiVersionSet apiVersionSet = app.NewApiVersionSet()
+                .HasApiVersion(version)
+                .ReportApiVersions()
+                .Build();
+
+            RouteGroupBuilder versionedGroup = app
+                .MapGroup($"api/v{{version:apiVersion}}")
+                .WithApiVersionSet(apiVersionSet)
+                .MapToApiVersion(version);
+
+            foreach (var item in versionGroup)
+            {
+                item.Endpoint.MapEndpoint(versionedGroup);
+            }
         }
 
         return app;

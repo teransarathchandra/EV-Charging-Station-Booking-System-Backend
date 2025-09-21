@@ -12,7 +12,7 @@ internal sealed class Login : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("api/v1/evowners/login", async (
+        app.MapPost("evowners/login", async (
             Request request,
             ICommandHandler<LoginEVOwnerCommand, string> handler,
             CancellationToken cancellationToken) =>

@@ -11,7 +11,7 @@ internal sealed class GetByNic : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("api/v1/evowners/nic/{nic}", async (
+        app.MapGet("evowners/nic/{nic}", async (
             string nic,
             IQueryHandler<GetEvOwnerByNicQuery, EVOwnerResponse> handler) =>
         {

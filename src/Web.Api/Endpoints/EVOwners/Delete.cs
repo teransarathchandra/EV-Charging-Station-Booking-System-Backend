@@ -11,7 +11,7 @@ internal sealed class Delete : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("api/v1/evowners/{id}", async (
+        app.MapDelete("evowners/{id}", async (
             string id,
             ICommandHandler<DeleteEVOwnerCommand> handler) =>
         {
