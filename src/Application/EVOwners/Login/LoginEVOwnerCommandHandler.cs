@@ -35,16 +35,7 @@ internal sealed class LoginEVOwnerCommandHandler(
             return Result.Failure<string>(EVOwnerErrors.NotFoundByEmail);
         }
 
-        Domain.UserRoles.UserRole? userRole = await context.UserRoles
-            .AsNoTracking()
-            .SingleOrDefaultAsync(ur => ur.Id == evOwner.UserRoleId, cancellationToken);
-
-        if (userRole is null)
-        {
-            return Result.Failure<string>(EVOwnerErrors.RoleNotFound);
-        }
-
-        string token = tokenProvider.Create(evOwner, userRole.Name);
+        string token = tokenProvider.Create(evOwner);
 
         return token;
     }

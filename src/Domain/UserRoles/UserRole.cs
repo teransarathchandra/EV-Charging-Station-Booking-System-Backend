@@ -6,8 +6,8 @@ using System.ComponentModel.DataAnnotations;
 namespace Domain.UserRoles;
 
 /// <summary>
-/// Represents a user role in the system that can be assigned to Users or EVOwners
-/// Provides a unified role system across different user types
+/// Represents a user role in the system that can be assigned to Users
+/// Supports only Backoffice and StationOperator roles as per system requirements
 /// </summary>
 public sealed class UserRole : Entity
 {
@@ -19,7 +19,7 @@ public sealed class UserRole : Entity
     public ObjectId Id { get; set; }
 
     /// <summary>
-    /// Name of the role (Admin, BackofficeOperator, EVUser)
+    /// Name of the role (Backoffice, StationOperator)
     /// </summary>
     [BsonElement("name")]
     [Required]
@@ -63,23 +63,17 @@ public sealed class UserRole : Entity
     /// </summary>
     public static class RoleNames
     {
-        public const string Admin = "Admin";
-        public const string BackofficeOperator = "BackofficeOperator";
-        public const string EVUser = "EVUser";
+        public const string Backoffice = "Backoffice";
+        public const string StationOperator = "StationOperator";
     }
 
     /// <summary>
-    /// Creates the default Admin role
+    /// Creates the default Backoffice role
     /// </summary>
-    public static UserRole CreateAdminRole() => new(RoleNames.Admin, "System administrator with full access to all features and user management");
+    public static UserRole CreateBackofficeRole() => new(RoleNames.Backoffice, "Back office user with access to system administration functions");
 
     /// <summary>
-    /// Creates the default BackofficeOperator role
+    /// Creates the default StationOperator role
     /// </summary>
-    public static UserRole CreateBackofficeOperatorRole() => new(RoleNames.BackofficeOperator, "Back office operator with access to manage charging stations and bookings");
-
-    /// <summary>
-    /// Creates the default EVUser role
-    /// </summary>
-    public static UserRole CreateEVUserRole() => new(RoleNames.EVUser, "Electric vehicle owner with access to make bookings and manage their account");
+    public static UserRole CreateStationOperatorRole() => new(RoleNames.StationOperator, "Station operator with limited access for managing charging station operations");
 }

@@ -68,14 +68,6 @@ public sealed class EVOwner : Entity
     public string PasswordHash { get; set; } = string.Empty;
 
     /// <summary>
-    /// User's role ID in the system (references UserRole entity)
-    /// </summary>
-    [BsonElement("userRoleId")]
-    [BsonRepresentation(BsonType.ObjectId)]
-    [Required]
-    public ObjectId UserRoleId { get; set; }
-
-    /// <summary>
     /// Indicates whether the EV owner account is active
     /// </summary>
     [BsonElement("isActive")]
@@ -108,7 +100,7 @@ public sealed class EVOwner : Entity
         CreatedDate = DateTime.UtcNow;
     }
 
-    public EVOwner(string nic, string firstName, string lastName, string email, string phoneNumber, string passwordHash, ObjectId userRoleId) : this()
+    public EVOwner(string nic, string firstName, string lastName, string email, string phoneNumber, string passwordHash) : this()
     {
         NIC = nic;
         FirstName = firstName;
@@ -116,7 +108,6 @@ public sealed class EVOwner : Entity
         Email = email;
         PhoneNumber = phoneNumber;
         PasswordHash = passwordHash;
-        UserRoleId = userRoleId;
     }
 
     /// <summary>

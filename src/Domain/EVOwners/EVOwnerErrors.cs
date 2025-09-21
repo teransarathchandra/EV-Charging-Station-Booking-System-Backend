@@ -29,7 +29,15 @@ public static class EVOwnerErrors
         "EVOwners.AccountDeactivated",
         "This EV owner account has been deactivated");
         
-    public static readonly Error RoleNotFound = Error.NotFound(
-        "EVOwners.RoleNotFound",
-        "The EV owner's role was not found");
+    public static readonly Error AccountAlreadyActive = Error.Conflict(
+        "EVOwners.AccountAlreadyActive",
+        "This EV owner account is already active");
+        
+    public static readonly Error AccountAlreadyDeactivated = Error.Conflict(
+        "EVOwners.AccountAlreadyDeactivated",
+        "This EV owner account is already deactivated");
+        
+    public static readonly Error CannotDeleteWithActiveBookings = Error.Conflict(
+        "EVOwners.CannotDeleteWithActiveBookings",
+        "Cannot delete EV owner with active bookings");
 }

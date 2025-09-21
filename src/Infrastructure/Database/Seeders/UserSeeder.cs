@@ -23,27 +23,27 @@ internal sealed class UserSeeder(
     {
         logger.LogInformation("Starting User seeding...");
 
-        // Get Admin role first
-        Domain.UserRoles.UserRole? adminRole = await context.UserRoles
+        // Get Backoffice role first
+        Domain.UserRoles.UserRole? backofficeRole = await context.UserRoles
             .AsNoTracking()
-            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.Admin, cancellationToken);
+            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.Backoffice, cancellationToken);
 
-        if (adminRole is null)
+        if (backofficeRole is null)
         {
-            logger.LogError("Admin role not found. Please ensure UserRole seeding runs before User seeding");
-            throw new InvalidOperationException("Admin role not found. UserRoles must be seeded first.");
+            logger.LogError("Backoffice role not found. Please ensure UserRole seeding runs before User seeding");
+            throw new InvalidOperationException("Backoffice role not found. UserRoles must be seeded first.");
         }
 
         foreach (SeedUserData userData in SeedUsers)
         {
-            await SeedUserIfNotExistsAsync(userData, adminRole.Id, cancellationToken);
+            await SeedUserIfNotExistsAsync(userData, backofficeRole.Id, cancellationToken);
         }
 
         await context.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("User seeding completed successfully. Seeded {UserCount} admin users", SeedUsers.Count);
+        logger.LogInformation("User seeding completed successfully. Seeded {UserCount} backoffice users", SeedUsers.Count);
     }
 
-    private async Task SeedUserIfNotExistsAsync(SeedUserData userData, MongoDB.Bson.ObjectId adminRoleId, CancellationToken cancellationToken)
+    private async Task SeedUserIfNotExistsAsync(SeedUserData userData, MongoDB.Bson.ObjectId backofficeRoleId, CancellationToken cancellationToken)
     {
         bool exists = await context.Users
             .AnyAsync(u => u.Email == userData.Email, cancellationToken);
@@ -60,7 +60,7 @@ internal sealed class UserSeeder(
             userData.FirstName,
             userData.LastName,
             userData.Email,
-            adminRoleId,
+            backofficeRoleId,
             hashedPassword);
 
         context.Users.Add(user);

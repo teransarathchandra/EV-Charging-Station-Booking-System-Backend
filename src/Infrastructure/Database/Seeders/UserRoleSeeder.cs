@@ -12,18 +12,13 @@ internal sealed class UserRoleSeeder(IApplicationDbContext context, ILogger<User
         logger.LogInformation("Starting UserRole seeding...");
 
         await SeedUserRoleIfNotExistsAsync(
-            UserRole.RoleNames.Admin,
-            "System administrator with full access to all features and user management",
+            UserRole.RoleNames.Backoffice,
+            "Back office user with access to system administration functions",
             cancellationToken);
 
         await SeedUserRoleIfNotExistsAsync(
-            UserRole.RoleNames.BackofficeOperator,
-            "Back office operator with access to manage charging stations and bookings",
-            cancellationToken);
-
-        await SeedUserRoleIfNotExistsAsync(
-            UserRole.RoleNames.EVUser,
-            "Electric vehicle owner with access to make bookings and manage their account",
+            UserRole.RoleNames.StationOperator,
+            "Station operator with limited access for managing charging station operations",
             cancellationToken);
 
         await context.SaveChangesAsync(cancellationToken);

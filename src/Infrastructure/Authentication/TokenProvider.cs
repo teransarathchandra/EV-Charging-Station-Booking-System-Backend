@@ -23,14 +23,14 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
         return CreateToken(claims);
     }
 
-    public string Create(EVOwner evOwner, string roleName)
+    public string Create(EVOwner evOwner)
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, evOwner.Id.ToString()),
+            new(JwtRegisteredClaimNames.Sub, evOwner.NIC), // Use NIC as primary identifier
             new(JwtRegisteredClaimNames.Email, evOwner.Email),
-            new(ClaimTypes.Role, roleName),
-            new("nic", evOwner.NIC)
+            new("nic", evOwner.NIC),
+            new(ClaimTypes.Role, "EVOwner") // Role claim for authorization
         };
 
         return CreateToken(claims);

@@ -29,23 +29,13 @@ internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext contex
             return Result.Failure<ObjectId>(EVOwnerErrors.EmailNotUnique);
         }
 
-        Domain.UserRoles.UserRole? evUserRole = await context.UserRoles
-            .AsNoTracking()
-            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.EVUser, cancellationToken);
-
-        if (evUserRole is null)
-        {
-            return Result.Failure<ObjectId>(EVOwnerErrors.RoleNotFound);
-        }
-
         var evOwner = new EVOwner(
             command.NIC,
             command.FirstName,
             command.LastName,
             command.Email,
             command.PhoneNumber,
-            passwordHasher.Hash(command.Password),
-            evUserRole.Id);
+            passwordHasher.Hash(command.Password));
 
         evOwner.Raise(new EVOwnerRegisteredDomainEvent(evOwner.Id));
 

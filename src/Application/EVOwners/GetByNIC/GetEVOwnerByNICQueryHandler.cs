@@ -1,0 +1,40 @@
+using Application.Abstractions.Data;
+using Application.Abstractions.Messaging;
+using Application.EVOwners.GetById;
+using Domain.EVOwners;
+using Microsoft.EntityFrameworkCore;
+using SharedKernel;
+
+namespace Application.EVOwners.GetByNIC;
+
+internal sealed class GetEvOwnerByNicQueryHandler(IApplicationDbContext context) 
+    : IQueryHandler<GetEvOwnerByNicQuery, EVOwnerResponse>
+{
+    public async Task<Result<EVOwnerResponse>> Handle(GetEvOwnerByNicQuery query, CancellationToken cancellationToken)
+    {
+        EVOwner? evOwner = await context.EVOwners
+            .AsNoTracking()
+            .SingleOrDefaultAsync(e => e.NIC == query.NIC, cancellationToken);
+
+        if (evOwner is null)
+        {
+            return Result.Failure<EVOwnerResponse>(EVOwnerErrors.NotFoundByNIC(query.NIC));
+        }
+
+        var response = new EVOwnerResponse
+        {
+            Id = evOwner.Id,
+            NIC = evOwner.NIC,
+            FirstName = evOwner.FirstName,
+            LastName = evOwner.LastName,
+            Email = evOwner.Email,
+            PhoneNumber = evOwner.PhoneNumber,
+            IsActive = evOwner.IsActive,
+            CreatedDate = evOwner.CreatedDate,
+            DeactivatedDate = evOwner.DeactivatedDate,
+            DeactivatedBy = evOwner.DeactivatedBy
+        };
+
+        return Result.Success(response);
+    }
+}

@@ -20,7 +20,7 @@ internal sealed class RegisterUserCommandHandler(IApplicationDbContext context, 
 
         Domain.UserRoles.UserRole? backofficeRole = await context.UserRoles
             .AsNoTracking()
-            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.BackofficeOperator, cancellationToken);
+            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.Backoffice, cancellationToken);
 
         if (backofficeRole is null)
         {

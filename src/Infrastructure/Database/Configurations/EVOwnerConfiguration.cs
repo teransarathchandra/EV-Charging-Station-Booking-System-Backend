@@ -33,9 +33,6 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
         builder.Property(evo => evo.PasswordHash)
             .IsRequired();
 
-        builder.Property(evo => evo.UserRoleId)
-            .IsRequired();
-
         builder.Property(evo => evo.IsActive)
             .IsRequired();
 
@@ -48,11 +45,5 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
 
         builder.HasIndex(evo => evo.Email)
             .IsUnique();
-
-        // Configure relationship with UserRole
-        builder.HasOne<Domain.UserRoles.UserRole>()
-            .WithMany()
-            .HasForeignKey(evo => evo.UserRoleId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }
