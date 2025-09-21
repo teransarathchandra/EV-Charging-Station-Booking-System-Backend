@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Data;
 using Domain.Bookings;
+using Domain.ChargingStations;
 using Domain.EVOwners;
 using Domain.Todos;
 using Domain.Users;
@@ -23,6 +24,8 @@ public sealed class ApplicationDbContext(
     public DbSet<TodoItem> TodoItems { get; set; }
 
     public DbSet<Booking> Bookings { get; set; }
+
+    public DbSet<ChargingStation> ChargingStations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
