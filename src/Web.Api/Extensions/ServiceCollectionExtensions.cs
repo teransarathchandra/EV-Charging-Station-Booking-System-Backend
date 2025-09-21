@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Asp.Versioning.ApiExplorer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi.Models;
 
 namespace Web.Api.Extensions;
@@ -10,6 +11,25 @@ internal static class ServiceCollectionExtensions
         services.AddSwaggerGen(o =>
         {
             o.CustomSchemaIds(id => id.FullName!.Replace('+', '-'));
+
+            IApiVersionDescriptionProvider provider = services.BuildServiceProvider().GetRequiredService<IApiVersionDescriptionProvider>();
+            
+            foreach (ApiVersionDescription description in provider.ApiVersionDescriptions)
+            {
+                o.SwaggerDoc(description.GroupName, new OpenApiInfo
+                {
+                    Title = "EV Charging Station Booking API",
+                    Version = description.ApiVersion.ToString(),
+                    Description = description.IsDeprecated 
+                        ? "⚠️ This API version is deprecated and will be removed in future releases."
+                        : "API for managing EV charging station bookings and user operations.",
+                    Contact = new OpenApiContact
+                    {
+                        Name = "EV Booking Support",
+                        Email = "support@evbooking.com"
+                    }
+                });
+            }
 
             var securityScheme = new OpenApiSecurityScheme
             {

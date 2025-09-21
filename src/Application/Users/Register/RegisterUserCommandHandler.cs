@@ -18,7 +18,16 @@ internal sealed class RegisterUserCommandHandler(IApplicationDbContext context, 
             return Result.Failure<ObjectId>(UserErrors.EmailNotUnique);
         }
 
-        var user = new User(command.Username, command.Email, UserRole.Backoffice, passwordHasher.Hash(command.Password));
+        Domain.UserRoles.UserRole? backofficeRole = await context.UserRoles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(ur => ur.Name == Domain.UserRoles.UserRole.RoleNames.Backoffice, cancellationToken);
+
+        if (backofficeRole is null)
+        {
+            return Result.Failure<ObjectId>(UserErrors.RoleNotFound);
+        }
+
+        var user = new User(command.FirstName, command.LastName, command.Email, backofficeRole.Id, passwordHasher.Hash(command.Password));
 
         user.Raise(new UserRegisteredDomainEvent(user.Id));
 

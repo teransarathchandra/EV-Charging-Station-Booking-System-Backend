@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using System.Text;
 using Application.Abstractions.Authentication;
+using Domain.EVOwners;
 using Domain.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -10,7 +11,32 @@ namespace Infrastructure.Authentication;
 
 internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvider
 {
-    public string Create(User user)
+    public string Create(User user, string roleName)
+    {
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email),
+            new(ClaimTypes.Role, roleName),
+        };
+
+        return CreateToken(claims);
+    }
+
+    public string Create(EVOwner evOwner)
+    {
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, evOwner.NIC),
+            new(JwtRegisteredClaimNames.Email, evOwner.Email),
+            new("nic", evOwner.NIC),
+            new(ClaimTypes.Role, "EVOwner")
+        };
+
+        return CreateToken(claims);
+    }
+
+    private string CreateToken(List<Claim> claims)
     {
         string secretKey = configuration["Jwt:Secret"]!;
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
@@ -19,11 +45,7 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email)
-            ]),
+            Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpirationInMinutes")),
             SigningCredentials = credentials,
             Issuer = configuration["Jwt:Issuer"],
