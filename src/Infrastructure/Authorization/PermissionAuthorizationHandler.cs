@@ -1,7 +1,5 @@
-﻿using Infrastructure.Authentication;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Bson;
 
 namespace Infrastructure.Authorization;
 
@@ -23,9 +21,7 @@ internal sealed class PermissionAuthorizationHandler(IServiceScopeFactory servic
 
         PermissionProvider permissionProvider = scope.ServiceProvider.GetRequiredService<PermissionProvider>();
 
-        ObjectId userId = context.User.GetUserId();
-
-        HashSet<string> permissions = await permissionProvider.GetForUserIdAsync(userId);
+        HashSet<string> permissions = await permissionProvider.GetForUserIdAsync();
 
         if (permissions.Contains(requirement.Permission))
         {

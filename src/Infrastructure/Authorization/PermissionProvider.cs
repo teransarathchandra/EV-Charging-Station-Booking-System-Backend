@@ -1,10 +1,8 @@
-﻿using MongoDB.Bson;
-
-namespace Infrastructure.Authorization;
+﻿namespace Infrastructure.Authorization;
 
 internal sealed class PermissionProvider
 {
-    public Task<HashSet<string>> GetForUserIdAsync(ObjectId userId)
+    public Task<HashSet<string>> GetForUserIdAsync()
     {
         HashSet<string> permissionsSet = [];
 

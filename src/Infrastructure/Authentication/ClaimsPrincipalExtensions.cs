@@ -30,10 +30,4 @@ internal static class ClaimsPrincipalExtensions
     {
         return principal?.FindFirstValue(ClaimTypes.Role) == "EVOwner";
     }
-    
-    public static string GetNIC(this ClaimsPrincipal? principal)
-    {
-        string? nic = principal?.FindFirstValue("nic");
-        return nic ?? throw new ApplicationException("NIC is unavailable");
-    }
 }
