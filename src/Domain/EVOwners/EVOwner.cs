@@ -2,6 +2,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;
 using System.ComponentModel.DataAnnotations;
+using Domain.Users;
 
 namespace Domain.EVOwners;
 
@@ -57,6 +58,9 @@ public sealed class EVOwner : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId? DeactivatedBy { get; set; }
 
+    [BsonElement("externalLogins")]
+    public List<ExternalLogin> ExternalLogins { get; set; } = [];
+
     public EVOwner()
     {
         Id = ObjectId.GenerateNewId();
@@ -73,6 +77,21 @@ public sealed class EVOwner : Entity
         PasswordHash = passwordHash;
     }
 
+    public static EVOwner CreateFromExternalLogin(string firstName, string lastName, string email) 
+    {
+        var evOwner = new EVOwner
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
+            NIC = string.Empty,
+            PhoneNumber = string.Empty,
+            PasswordHash = string.Empty
+        };
+        
+        return evOwner;
+    }
+
     public string FullName => $"{FirstName} {LastName}";
 
     public void Deactivate(ObjectId deactivatedByUserId)
@@ -80,5 +99,48 @@ public sealed class EVOwner : Entity
         IsActive = false;
         DeactivatedDate = DateTime.UtcNow;
         DeactivatedBy = deactivatedByUserId;
+    }
+
+    public void LinkExternalLogin(ExternalLogin externalLogin)
+    {
+        ExternalLogins.RemoveAll(el => el.Provider == externalLogin.Provider);
+        
+        ExternalLogins.Add(externalLogin);
+    }
+
+    public void UpdateExternalLogin(ExternalLogin externalLogin)
+    {
+        ExternalLogin? existingLogin = ExternalLogins.FirstOrDefault(el => 
+            el.Provider == externalLogin.Provider && el.ProviderUserId == externalLogin.ProviderUserId);
+
+        if (existingLogin is not null)
+        {
+            existingLogin.Email = externalLogin.Email;
+            existingLogin.PictureUrl = externalLogin.PictureUrl;
+            existingLogin.GivenName = externalLogin.GivenName;
+            existingLogin.FamilyName = externalLogin.FamilyName;
+            existingLogin.IsEmailVerified = externalLogin.IsEmailVerified;
+            existingLogin.LinkedAtUtc = DateTime.UtcNow;
+        }
+        else
+        {
+            LinkExternalLogin(externalLogin);
+        }
+    }
+
+    public ExternalLogin? GetExternalLogin(string provider, string providerUserId)
+    {
+        return ExternalLogins.FirstOrDefault(el => 
+            el.Provider == provider && el.ProviderUserId == providerUserId);
+    }
+
+    public bool HasGoogleLogin()
+    {
+        return ExternalLogins.Any(el => el.Provider == "Google");
+    }
+
+    public bool IsProfileComplete()
+    {
+        return !string.IsNullOrEmpty(NIC) && !string.IsNullOrEmpty(PhoneNumber);
     }
 }

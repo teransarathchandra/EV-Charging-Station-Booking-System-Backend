@@ -3,6 +3,7 @@ using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Services;
 using Infrastructure.Authentication;
+using Infrastructure.Authentication.Google;
 using Infrastructure.Authorization;
 using Infrastructure.Database;
 using Infrastructure.Database.Seeders;
@@ -85,6 +86,10 @@ public static class DependencyInjection
         services.AddScoped<IUserContext, UserContext>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenProvider, TokenProvider>();
+
+        // Google OAuth services
+        services.Configure<GoogleOAuthOptions>(configuration.GetSection(GoogleOAuthOptions.SectionName));
+        services.AddScoped<IGoogleTokenVerifier, GoogleTokenVerifier>();
 
         return services;
     }
