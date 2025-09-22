@@ -1,5 +1,3 @@
-using MongoDB.Bson;
-
 namespace Application.Auth.SignInWithGoogle;
 
 public sealed record AuthTokenResponse
@@ -14,7 +12,7 @@ public sealed record AuthTokenResponse
 
     public sealed record UserInfo
     {
-        public ObjectId Id { get; init; }
+        public string Id { get; init; } = string.Empty;
         
         public string FirstName { get; init; } = string.Empty;
         
@@ -22,7 +20,7 @@ public sealed record AuthTokenResponse
         
         public string Email { get; init; } = string.Empty;
         
-        public List<string> Roles { get; init; } = [];
+        public string Role { get; init; } = string.Empty;
         
         public string PictureUrl { get; init; } = string.Empty;
     }

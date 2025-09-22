@@ -12,23 +12,18 @@ internal sealed class Deactivate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("evowners/{id}/deactivate", async (
-            string id,
+        app.MapPost("evowners/{nic}/deactivate", async (
+            string nic,
             ClaimsPrincipal user,
             ICommandHandler<DeactivateEVOwnerCommand> handler) =>
         {
-            if (!ObjectId.TryParse(id, out ObjectId objectId))
-            {
-                return Results.BadRequest("Invalid ID format");
-            }
-
             string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userIdClaim) || !ObjectId.TryParse(userIdClaim, out ObjectId userId))
             {
                 return Results.Unauthorized();
             }
 
-            var command = new DeactivateEVOwnerCommand(objectId, userId);
+            var command = new DeactivateEVOwnerCommand(nic, userId);
 
             Result result = await handler.Handle(command, CancellationToken.None);
 

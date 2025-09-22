@@ -11,10 +11,10 @@ public sealed class Booking : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; set; }
 
-    [BsonElement("evOwnerId")]
-    [BsonRepresentation(BsonType.ObjectId)]
+    [BsonElement("evOwnerNIC")]
     [Required]
-    public ObjectId EVOwnerId { get; set; }
+    [StringLength(20)]
+    public string EVOwnerNIC { get; set; } = string.Empty;
 
     [BsonElement("chargingStationId")]
     [BsonRepresentation(BsonType.ObjectId)]
@@ -60,9 +60,9 @@ public sealed class Booking : Entity
         BookingDate = DateTime.UtcNow;
     }
 
-    public Booking(ObjectId evOwnerId, ObjectId chargingStationId, DateTime reservationDateTime) : this()
+    public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime) : this()
     {
-        EVOwnerId = evOwnerId;
+        EVOwnerNIC = evOwnerNIC;
         ChargingStationId = chargingStationId;
         ReservationDateTime = reservationDateTime;
     }

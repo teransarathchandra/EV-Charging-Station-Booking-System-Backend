@@ -1,6 +1,5 @@
 using Application.Abstractions.Messaging;
 using Application.Dashboard;
-using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -11,17 +10,12 @@ internal sealed class GetStats : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("dashboard/stats/{evOwnerId}", async (
-            string evOwnerId,
+        app.MapGet("api/v1/dashboard/stats/{evOwnerNIC}", async (
+            string evOwnerNIC,
             IQueryHandler<GetDashboardStatsQuery, DashboardStats> handler,
             CancellationToken cancellationToken) =>
         {
-            if (!ObjectId.TryParse(evOwnerId, out ObjectId objectId))
-            {
-                return Results.BadRequest("Invalid EVOwnerId format");
-            }
-
-            GetDashboardStatsQuery query = new(objectId);
+            GetDashboardStatsQuery query = new(evOwnerNIC);
 
             Result<DashboardStats> result = await handler.Handle(query, cancellationToken);
 

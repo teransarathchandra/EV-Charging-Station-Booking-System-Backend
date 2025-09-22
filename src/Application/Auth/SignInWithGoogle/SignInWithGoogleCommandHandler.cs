@@ -41,12 +41,15 @@ internal sealed class SignInWithGoogleCommandHandler(
             return new AuthTokenResponse
             {
                 AccessToken = token,
+                ExpiresInSeconds = 3600,
                 User = new AuthTokenResponse.UserInfo
                 {
-                    Id = newEVOwner.Id,
+                    Id = newEVOwner.NIC,
                     FirstName = newEVOwner.FirstName,
                     LastName = newEVOwner.LastName,
-                    Email = newEVOwner.Email
+                    Email = newEVOwner.Email,
+                    Role = EVOwnerRoleNames.EVOwner,
+                    PictureUrl = newEVOwner.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
                 }
             };
         }
@@ -55,6 +58,9 @@ internal sealed class SignInWithGoogleCommandHandler(
             var googleLogin = ExternalLogin.Google(
                 googleUserId: payload.Email,
                 email: payload.Email,
+                pictureUrl: payload.Picture,
+                givenName: payload.GivenName,
+                familyName: payload.FamilyName,
                 isEmailVerified: payload.EmailVerified);
 
             existingEVOwner.UpdateExternalLogin(googleLogin);
@@ -72,12 +78,15 @@ internal sealed class SignInWithGoogleCommandHandler(
             return new AuthTokenResponse
             {
                 AccessToken = token,
+                ExpiresInSeconds = 3600,
                 User = new AuthTokenResponse.UserInfo
                 {
-                    Id = existingEVOwner.Id,
+                    Id = existingEVOwner.NIC,
                     FirstName = existingEVOwner.FirstName,
                     LastName = existingEVOwner.LastName,
-                    Email = existingEVOwner.Email
+                    Email = existingEVOwner.Email,
+                    Role = EVOwnerRoleNames.EVOwner,
+                    PictureUrl = existingEVOwner.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
                 }
             };
         }
@@ -93,6 +102,9 @@ internal sealed class SignInWithGoogleCommandHandler(
         var googleLogin = ExternalLogin.Google(
             googleUserId: payload.Email,
             email: payload.Email,
+            pictureUrl: payload.Picture,
+            givenName: payload.GivenName,
+            familyName: payload.FamilyName,
             isEmailVerified: payload.EmailVerified);
 
         evOwner.LinkExternalLogin(googleLogin);

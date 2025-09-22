@@ -11,16 +11,11 @@ internal sealed class Delete : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("evowners/{id}", async (
-            string id,
+        app.MapDelete("evowners/{nic}", async (
+            string nic,
             ICommandHandler<DeleteEVOwnerCommand> handler) =>
         {
-            if (!ObjectId.TryParse(id, out ObjectId objectId))
-            {
-                return Results.BadRequest("Invalid ID format");
-            }
-
-            var command = new DeleteEVOwnerCommand(objectId);
+            var command = new DeleteEVOwnerCommand(nic);
 
             Result result = await handler.Handle(command, CancellationToken.None);
 

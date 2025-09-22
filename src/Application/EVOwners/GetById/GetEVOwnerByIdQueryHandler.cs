@@ -1,6 +1,5 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
-using Application.EVOwners.GetById;
 using Domain.EVOwners;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;

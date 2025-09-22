@@ -12,7 +12,7 @@ internal sealed class GetBookingsByEVOwnerQueryHandler(IApplicationDbContext con
     public async Task<Result<IReadOnlyList<Booking>>> Handle(GetBookingsByEVOwnerQuery query, CancellationToken cancellationToken)
     {
         List<Booking> bookings = await context.Bookings
-            .Where(b => b.EVOwnerId == query.EVOwnerId)
+            .Where(b => b.EVOwnerNIC == query.EVOwnerNIC)
             .OrderByDescending(b => b.CreatedDate)
             .ToListAsync(cancellationToken);
 
