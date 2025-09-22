@@ -1,6 +1,5 @@
-using MongoDB.Bson;
 using SharedKernel;
 
 namespace Domain.EVOwners;
 
-public sealed record EVOwnerRegisteredDomainEvent(ObjectId EVOwnerId) : IDomainEvent;
+public sealed record EVOwnerRegisteredDomainEvent(string EVOwnerNIC) : IDomainEvent;

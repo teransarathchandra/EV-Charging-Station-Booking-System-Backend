@@ -1,5 +1,4 @@
 using Application.Abstractions.Messaging;
-using MongoDB.Bson;
 
 namespace Application.EVOwners.Register;
 
@@ -10,4 +9,4 @@ public sealed record RegisterEVOwnerCommand(
     string Email,
     string PhoneNumber,
     string Password)
-    : ICommand<ObjectId>;
+    : ICommand<string>;

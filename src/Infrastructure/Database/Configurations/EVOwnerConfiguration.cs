@@ -8,9 +8,10 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
 {
     public void Configure(EntityTypeBuilder<EVOwner> builder)
     {
-        builder.HasKey(evo => evo.Id);
+        builder.HasKey(evo => evo.NIC);
 
         builder.Property(evo => evo.NIC)
+            .IsRequired()
             .HasMaxLength(20);
 
         builder.Property(evo => evo.FirstName)
@@ -68,9 +69,6 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
         });
 
         // Create indexes for efficient queries
-        builder.HasIndex(evo => evo.NIC)
-            .IsUnique(); // NIC can be empty for Google users, MongoDB will handle uniqueness
-
         builder.HasIndex(evo => evo.Email)
             .IsUnique();
 

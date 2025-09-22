@@ -12,15 +12,15 @@ internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context)
     public async Task<Result> Handle(UpdateEVOwnerCommand command, CancellationToken cancellationToken)
     {
         EVOwner? evOwner = await context.EVOwners
-            .SingleOrDefaultAsync(e => e.Id == command.Id, cancellationToken);
+            .SingleOrDefaultAsync(e => e.NIC == command.NIC, cancellationToken);
 
         if (evOwner is null)
         {
-            return Result.Failure(EVOwnerErrors.NotFound(command.Id));
+            return Result.Failure(EVOwnerErrors.NotFoundByNIC(command.NIC));
         }
 
         EVOwner? existingEVOwnerByEmail = await context.EVOwners
-            .SingleOrDefaultAsync(e => e.Email == command.Email && e.Id != command.Id, cancellationToken);
+            .SingleOrDefaultAsync(e => e.Email == command.Email && e.NIC != command.NIC, cancellationToken);
 
         if (existingEVOwnerByEmail is not null)
         {
@@ -32,7 +32,7 @@ internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context)
         evOwner.Email = command.Email;
         evOwner.PhoneNumber = command.PhoneNumber;
 
-        evOwner.Raise(new EVOwnerUpdatedDomainEvent(evOwner.Id));
+        evOwner.Raise(new EVOwnerUpdatedDomainEvent(evOwner.NIC));
 
         await context.SaveChangesAsync(cancellationToken);
 

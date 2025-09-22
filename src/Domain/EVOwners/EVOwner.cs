@@ -9,10 +9,6 @@ namespace Domain.EVOwners;
 public sealed class EVOwner : Entity
 {
     [BsonId]
-    [BsonRepresentation(BsonType.ObjectId)]
-    public ObjectId Id { get; set; }
-
-    [BsonElement("nic")]
     [Required]
     [StringLength(20)]
     public string NIC { get; set; } = string.Empty;
@@ -63,7 +59,6 @@ public sealed class EVOwner : Entity
 
     public EVOwner()
     {
-        Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         ExternalLogins = [];
     }
@@ -100,7 +95,7 @@ public sealed class EVOwner : Entity
         IsActive = false;
         DeactivatedDate = DateTime.UtcNow;
         DeactivatedBy = deactivatedByUserId;
-        Raise(new EVOwnerDeactivatedDomainEvent(Id, deactivatedByUserId));
+        Raise(new EVOwnerDeactivatedDomainEvent(NIC, deactivatedByUserId));
     }
 
     public Result Reactivate(ObjectId reactivatedByUserId)
@@ -113,7 +108,7 @@ public sealed class EVOwner : Entity
         IsActive = true;
         DeactivatedDate = null;
         DeactivatedBy = null;
-        Raise(new EVOwnerReactivatedDomainEvent(Id, reactivatedByUserId));
+        Raise(new EVOwnerReactivatedDomainEvent(NIC, reactivatedByUserId));
         
         return Result.Success();
     }
@@ -141,8 +136,8 @@ public sealed class EVOwner : Entity
 
         IsActive = false;
         DeactivatedDate = DateTime.UtcNow;
-        DeactivatedBy = Id; // Self-deactivation
-        Raise(new EVOwnerDeactivatedDomainEvent(Id, Id));
+        DeactivatedBy = null; // Self-deactivation - no admin user involved
+        Raise(new EVOwnerDeactivatedDomainEvent(NIC, ObjectId.Empty)); // Use ObjectId.Empty for self-deactivation
         
         return Result.Success();
     }

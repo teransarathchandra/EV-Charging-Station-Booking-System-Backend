@@ -3,4 +3,4 @@ using SharedKernel;
 
 namespace Domain.EVOwners;
 
-public sealed record EVOwnerDeactivatedDomainEvent(ObjectId EVOwnerId, ObjectId DeactivatedByUserId) : IDomainEvent;
+public sealed record EVOwnerDeactivatedDomainEvent(string EVOwnerNIC, ObjectId DeactivatedByUserId) : IDomainEvent;
