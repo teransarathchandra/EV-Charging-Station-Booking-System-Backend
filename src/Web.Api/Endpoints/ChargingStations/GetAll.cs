@@ -21,6 +21,7 @@ internal sealed class GetAll : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.ChargingStations);
+        .WithTags(Tags.ChargingStations)
+        .HasPermission(Permissions.ChargingStationsRead);
     }
 }
