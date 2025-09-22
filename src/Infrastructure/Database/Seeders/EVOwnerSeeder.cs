@@ -47,13 +47,15 @@ internal sealed class EVOwnerSeeder(
 
         string hashedPassword = passwordHasher.Hash(evOwnerData.Password);
         
+        logger.LogDebug("Hashed password for {Email}: {HashedPassword}", evOwnerData.Email, hashedPassword);
+        
         var evOwner = new EVOwner(
             evOwnerData.NIC,
             evOwnerData.FirstName,
             evOwnerData.LastName,
             evOwnerData.Email,
-            hashedPassword,
-            evOwnerData.PhoneNumber);
+            evOwnerData.PhoneNumber,
+            hashedPassword);
 
         evOwner.ActivateAccount();
 
