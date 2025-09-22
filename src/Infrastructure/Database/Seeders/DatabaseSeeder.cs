@@ -6,6 +6,7 @@ namespace Infrastructure.Database.Seeders;
 internal sealed class DatabaseSeeder(
     UserRoleSeeder userRoleSeeder,
     UserSeeder userSeeder,
+    EVOwnerSeeder evOwnerSeeder,
     ILogger<DatabaseSeeder> logger) : IDataSeeder
 {
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -17,6 +18,8 @@ internal sealed class DatabaseSeeder(
             await userRoleSeeder.SeedAsync(cancellationToken);
             
             await userSeeder.SeedAsync(cancellationToken);
+            
+            await evOwnerSeeder.SeedAsync(cancellationToken);
             
             logger.LogInformation("Database seeding completed successfully");
         }
