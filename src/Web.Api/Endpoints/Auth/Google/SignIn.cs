@@ -1,0 +1,28 @@
+using Application.Abstractions.Messaging;
+using Application.Auth.SignInWithGoogle;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.Auth.Google;
+
+internal sealed class SignIn : IEndpoint
+{
+    public sealed record Request(string IdToken);
+
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("auth/google/sign-in", async (
+            Request request,
+            ICommandHandler<SignInWithGoogleCommand, AuthTokenResponse> handler,
+            CancellationToken cancellationToken) =>
+        {
+            var command = new SignInWithGoogleCommand(request.IdToken);
+
+            Result<AuthTokenResponse> result = await handler.Handle(command, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .WithTags(Tags.Authentication);
+    }
+}

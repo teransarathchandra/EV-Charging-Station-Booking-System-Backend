@@ -23,7 +23,6 @@ internal sealed class GetEvOwnerByNicQueryHandler(IApplicationDbContext context)
 
         var response = new EVOwnerResponse
         {
-            Id = evOwner.Id,
             NIC = evOwner.NIC,
             FirstName = evOwner.FirstName,
             LastName = evOwner.LastName,
@@ -32,7 +31,9 @@ internal sealed class GetEvOwnerByNicQueryHandler(IApplicationDbContext context)
             IsActive = evOwner.IsActive,
             CreatedDate = evOwner.CreatedDate,
             DeactivatedDate = evOwner.DeactivatedDate,
-            DeactivatedBy = evOwner.DeactivatedBy
+            DeactivatedBy = evOwner.DeactivatedBy,
+            FullName = evOwner.FullName,
+            IsProfileComplete = evOwner.IsProfileComplete()
         };
 
         return Result.Success(response);

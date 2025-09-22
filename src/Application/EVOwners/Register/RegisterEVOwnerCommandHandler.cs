@@ -3,22 +3,21 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.EVOwners;
 using Microsoft.EntityFrameworkCore;
-using MongoDB.Bson;
 using SharedKernel;
 
 namespace Application.EVOwners.Register;
 
 internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext context, IPasswordHasher passwordHasher)
-    : ICommandHandler<RegisterEVOwnerCommand, ObjectId>
+    : ICommandHandler<RegisterEVOwnerCommand, string>
 {
-    public async Task<Result<ObjectId>> Handle(RegisterEVOwnerCommand command, CancellationToken cancellationToken)
+    public async Task<Result<string>> Handle(RegisterEVOwnerCommand command, CancellationToken cancellationToken)
     {
         EVOwner? existingEVOwnerByNIC = await context.EVOwners
             .FirstOrDefaultAsync(e => e.NIC == command.NIC, cancellationToken);
         
         if (existingEVOwnerByNIC is not null)
         {
-            return Result.Failure<ObjectId>(EVOwnerErrors.NICNotUnique);
+            return Result.Failure<string>(EVOwnerErrors.NICNotUnique);
         }
 
         EVOwner? existingEVOwnerByEmail = await context.EVOwners
@@ -26,7 +25,7 @@ internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext contex
         
         if (existingEVOwnerByEmail is not null)
         {
-            return Result.Failure<ObjectId>(EVOwnerErrors.EmailNotUnique);
+            return Result.Failure<string>(EVOwnerErrors.EmailNotUnique);
         }
 
         var evOwner = new EVOwner(
@@ -37,12 +36,12 @@ internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext contex
             command.PhoneNumber,
             passwordHasher.Hash(command.Password));
 
-        evOwner.Raise(new EVOwnerRegisteredDomainEvent(evOwner.Id));
+        evOwner.Raise(new EVOwnerRegisteredDomainEvent(evOwner.NIC));
 
         context.EVOwners.Add(evOwner);
 
         await context.SaveChangesAsync(cancellationToken);
 
-        return evOwner.Id;
+        return evOwner.NIC;
     }
 }

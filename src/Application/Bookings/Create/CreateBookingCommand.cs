@@ -4,7 +4,7 @@ using MongoDB.Bson;
 namespace Application.Bookings.Create;
 
 public sealed record CreateBookingCommand(
-    ObjectId EVOwnerId,
+    string EVOwnerNIC,
     ObjectId ChargingStationId,
     DateTime ReservationDateTime)
     : ICommand<ObjectId>;

@@ -2,7 +2,6 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.EVOwners;
 using Microsoft.EntityFrameworkCore;
-using MongoDB.Bson;
 using SharedKernel;
 
 namespace Application.EVOwners.GetById;
@@ -14,16 +13,15 @@ internal sealed class GetEVOwnerByIdQueryHandler(IApplicationDbContext context)
     {
         EVOwner? evOwner = await context.EVOwners
             .AsNoTracking()
-            .SingleOrDefaultAsync(e => e.Id == query.Id, cancellationToken);
+            .SingleOrDefaultAsync(e => e.NIC == query.NIC, cancellationToken);
 
         if (evOwner is null)
         {
-            return Result.Failure<EVOwnerResponse>(EVOwnerErrors.NotFound(query.Id));
+            return Result.Failure<EVOwnerResponse>(EVOwnerErrors.NotFoundByNIC(query.NIC));
         }
 
         var response = new EVOwnerResponse
         {
-            Id = evOwner.Id,
             NIC = evOwner.NIC,
             FirstName = evOwner.FirstName,
             LastName = evOwner.LastName,
@@ -32,7 +30,9 @@ internal sealed class GetEVOwnerByIdQueryHandler(IApplicationDbContext context)
             IsActive = evOwner.IsActive,
             CreatedDate = evOwner.CreatedDate,
             DeactivatedDate = evOwner.DeactivatedDate,
-            DeactivatedBy = evOwner.DeactivatedBy
+            DeactivatedBy = evOwner.DeactivatedBy,
+            FullName = evOwner.FullName,
+            IsProfileComplete = evOwner.IsProfileComplete()
         };
 
         return Result.Success(response);

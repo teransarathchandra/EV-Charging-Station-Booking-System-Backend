@@ -16,7 +16,7 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
     {
         // Validate EV Owner exists and is active
         EVOwner? evOwner = await context.EVOwners
-            .FirstOrDefaultAsync(ev => ev.Id == command.EVOwnerId, cancellationToken);
+            .FirstOrDefaultAsync(ev => ev.NIC == command.EVOwnerNIC, cancellationToken);
 
         if (evOwner is null)
         {
@@ -48,7 +48,7 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
 
         // Check if EV owner has any active bookings
         bool hasActiveBooking = await context.Bookings
-            .AnyAsync(b => b.EVOwnerId == command.EVOwnerId &&
+            .AnyAsync(b => b.EVOwnerNIC == command.EVOwnerNIC &&
                           (b.Status == BookingStatus.Pending ||
                            b.Status == BookingStatus.Approved ||
                            b.Status == BookingStatus.InProgress), cancellationToken);
@@ -68,7 +68,7 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
 
         // Create the booking
         Booking booking = new(
-            command.EVOwnerId,
+            command.EVOwnerNIC,
             command.ChargingStationId,
             command.ReservationDateTime);
 

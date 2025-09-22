@@ -12,11 +12,11 @@ internal sealed class ReactivateEVOwnerCommandHandler(IApplicationDbContext cont
     public async Task<Result> Handle(ReactivateEVOwnerCommand command, CancellationToken cancellationToken)
     {
         EVOwner? evOwner = await context.EVOwners
-            .SingleOrDefaultAsync(e => e.Id == command.Id, cancellationToken);
+            .SingleOrDefaultAsync(e => e.NIC == command.NIC, cancellationToken);
 
         if (evOwner is null)
         {
-            return Result.Failure(EVOwnerErrors.NotFound(command.Id));
+            return Result.Failure(EVOwnerErrors.NotFoundByNIC(command.NIC));
         }
 
         if (evOwner.IsActive)
@@ -28,7 +28,7 @@ internal sealed class ReactivateEVOwnerCommandHandler(IApplicationDbContext cont
         evOwner.DeactivatedDate = null;
         evOwner.DeactivatedBy = null;
 
-        evOwner.Raise(new EVOwnerReactivatedDomainEvent(evOwner.Id, command.ReactivatedByUserId));
+        evOwner.Raise(new EVOwnerReactivatedDomainEvent(evOwner.NIC, command.ReactivatedByUserId));
 
         await context.SaveChangesAsync(cancellationToken);
 

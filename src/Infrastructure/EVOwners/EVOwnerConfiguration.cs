@@ -8,10 +8,8 @@ internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
 {
     public void Configure(EntityTypeBuilder<EVOwner> builder)
     {
-        builder.HasKey(e => e.Id);
+        builder.HasKey(e => e.NIC);
 
-        builder.HasIndex(e => e.NIC).IsUnique();
-        
         builder.HasIndex(e => e.Email).IsUnique();
     }
 }

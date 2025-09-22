@@ -1,6 +1,5 @@
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Register;
-using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -21,7 +20,7 @@ internal sealed class Register : IEndpoint
     {
         app.MapPost("evowners/register", async (
             Request request,
-            ICommandHandler<RegisterEVOwnerCommand, ObjectId> handler,
+            ICommandHandler<RegisterEVOwnerCommand, string> handler,
             CancellationToken cancellationToken) =>
         {
             var command = new RegisterEVOwnerCommand(
@@ -32,7 +31,7 @@ internal sealed class Register : IEndpoint
                 request.PhoneNumber,
                 request.Password);
 
-            Result<ObjectId> result = await handler.Handle(command, cancellationToken);
+            Result<string> result = await handler.Handle(command, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })

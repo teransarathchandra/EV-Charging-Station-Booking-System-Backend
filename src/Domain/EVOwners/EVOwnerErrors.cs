@@ -40,4 +40,8 @@ public static class EVOwnerErrors
     public static readonly Error CannotDeleteWithActiveBookings = Error.Conflict(
         "EVOwners.CannotDeleteWithActiveBookings",
         "Cannot delete EV owner with active bookings");
+        
+    public static readonly Error Unauthorized = Error.Forbidden(
+        "EVOwners.Unauthorized",
+        "You are not authorized to access this EV owner's data");
 }
