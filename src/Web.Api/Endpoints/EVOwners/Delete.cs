@@ -22,6 +22,6 @@ internal sealed class Delete : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
-        .RequireAuthorization(Permissions.EVOwnersManage);
+        .HasPermission(Permissions.EVOwnersManage);
     }
 }

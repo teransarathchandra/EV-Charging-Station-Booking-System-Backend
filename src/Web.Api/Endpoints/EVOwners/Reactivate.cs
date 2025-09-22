@@ -30,6 +30,6 @@ internal sealed class Reactivate : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
-        .RequireAuthorization(Permissions.EVOwnersManage);
+        .HasPermission(Permissions.EVOwnersManage);
     }
 }
