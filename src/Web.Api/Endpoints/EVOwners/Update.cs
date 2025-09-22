@@ -35,6 +35,6 @@ internal sealed class Update : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
-        .HasPermission(Permissions.EVOwnersManage);
+        .HasPermission(Permissions.EVOwnersUpdate);
     }
 }
