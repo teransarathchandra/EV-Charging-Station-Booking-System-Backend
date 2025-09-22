@@ -10,10 +10,8 @@ internal sealed class PermissionAuthorizationHandler(IServiceScopeFactory servic
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
-        if (context.User is { Identity.IsAuthenticated: true })
+        if (context.User is not { Identity.IsAuthenticated: true })
         {
-            context.Succeed(requirement);
-
             return;
         }
 
