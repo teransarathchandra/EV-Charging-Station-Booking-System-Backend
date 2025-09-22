@@ -25,7 +25,11 @@ internal sealed class SignInWithGoogleCommandHandler(
 
         EVOwner? existingEVOwner = await context.EVOwners
             .Include(e => e.ExternalLogins)
-            .FirstOrDefaultAsync(e => e.ExternalLogins.Any(l => l.Provider == "Google" && l.ProviderUserId == payload.Email), cancellationToken);
+            .FirstOrDefaultAsync(e => e.ExternalLogins != null && e.ExternalLogins.Any(l => l.Provider == "Google" && l.ProviderUserId == payload.Email), cancellationToken);
+
+        existingEVOwner ??= await context.EVOwners
+            .Include(e => e.ExternalLogins)
+            .FirstOrDefaultAsync(e => e.Email == payload.Email, cancellationToken);
 
         if (existingEVOwner is null)
         {

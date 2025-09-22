@@ -59,12 +59,13 @@ public sealed class EVOwner : Entity
     public ObjectId? DeactivatedBy { get; set; }
 
     [BsonElement("externalLogins")]
-    public List<ExternalLogin> ExternalLogins { get; set; } = [];
+    public List<ExternalLogin>? ExternalLogins { get; set; }
 
     public EVOwner()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
+        ExternalLogins = [];
     }
 
     public EVOwner(string nic, string firstName, string lastName, string email, string phoneNumber, string passwordHash) : this()
@@ -103,6 +104,7 @@ public sealed class EVOwner : Entity
 
     public void LinkExternalLogin(ExternalLogin externalLogin)
     {
+        ExternalLogins ??= [];
         ExternalLogins.RemoveAll(el => el.Provider == externalLogin.Provider);
         
         ExternalLogins.Add(externalLogin);
@@ -110,6 +112,7 @@ public sealed class EVOwner : Entity
 
     public void UpdateExternalLogin(ExternalLogin externalLogin)
     {
+        ExternalLogins ??= [];
         ExternalLogin? existingLogin = ExternalLogins.FirstOrDefault(el => 
             el.Provider == externalLogin.Provider && el.ProviderUserId == externalLogin.ProviderUserId);
 
@@ -130,13 +133,13 @@ public sealed class EVOwner : Entity
 
     public ExternalLogin? GetExternalLogin(string provider, string providerUserId)
     {
-        return ExternalLogins.FirstOrDefault(el => 
+        return ExternalLogins?.FirstOrDefault(el => 
             el.Provider == provider && el.ProviderUserId == providerUserId);
     }
 
     public bool HasGoogleLogin()
     {
-        return ExternalLogins.Any(el => el.Provider == "Google");
+        return ExternalLogins?.Any(el => el.Provider == "Google") ?? false;
     }
 
     public bool IsProfileComplete()
