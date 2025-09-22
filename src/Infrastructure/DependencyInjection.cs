@@ -60,7 +60,7 @@ public static class DependencyInjection
     {
         services
             .AddHealthChecks()
-            .AddMongoDb(sp => new MongoDB.Driver.MongoClient(configuration.GetConnectionString("Database")!), name: "mongodb");
+            .AddMongoDb(_ => new MongoDB.Driver.MongoClient(configuration.GetConnectionString("Database")!), name: "mongodb");
 
         return services;
     }
@@ -99,6 +99,7 @@ public static class DependencyInjection
         services.AddAuthorization();
 
         services.AddScoped<PermissionProvider>();
+        services.AddScoped<IRolePermissionService, RolePermissionService>();
 
         services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 

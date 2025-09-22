@@ -28,6 +28,6 @@ internal sealed class GetStats : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags("Dashboard")
-        .RequireAuthorization();
+        .HasPermission(Permissions.DashboardPersonal);
     }
 }

@@ -1,0 +1,100 @@
+namespace Infrastructure.Authorization;
+
+public static class Permissions
+{
+    public const string EVOwnersRead = "evowners:read";
+    public const string EVOwnersUpdate = "evowners:update";
+    public const string EVOwnersDashboard = "evowners:dashboard";
+    public const string EVOwnersAccess = "evowners:access";
+    public const string EVOwnersManage = "evowners:manage";
+    public const string EVOwnersActivate = "evowners:activate";
+    public const string BookingsCreate = "bookings:create";
+    public const string BookingsRead = "bookings:read";
+    public const string BookingsCancel = "bookings:cancel";
+    public const string BookingsViewAll = "bookings:view-all";
+    public const string BookingsApprove = "bookings:approve";
+    public const string BookingsManage = "bookings:manage";
+    public const string ChargingStationsRead = "charging-stations:read";
+    public const string ChargingStationsSearch = "charging-stations:search";
+    public const string ChargingStationsCreate = "charging-stations:create";
+    public const string ChargingStationsUpdate = "charging-stations:update";
+    public const string ChargingStationsManage = "charging-stations:manage";
+    public const string ChargingStationsAdmin = "charging-stations:admin";
+    public const string ChargingStationsDeactivate = "charging-stations:deactivate";
+    public const string ChargingStationsUpdateAvailability = "charging-stations:update-availability";
+    public const string QRCodeScan = "qr-code:scan";
+    public const string QRCodeVerify = "qr-code:verify";
+    public const string ChargingSessionFinalize = "charging-session:finalize";
+    public const string UsersRead = "users:read";
+    public const string UsersAccess = "users:access";
+    public const string UsersCreate = "users:create";
+    public const string UsersUpdate = "users:update";
+    public const string UsersDelete = "users:delete";
+    public const string UsersManage = "users:manage";
+    public const string DashboardPersonal = "dashboard:personal";
+    public const string DashboardAnalytics = "dashboard:analytics";
+    public const string DashboardOperational = "dashboard:operational";
+    public const string DashboardAdmin = "dashboard:admin";
+    public const string SystemConfig = "system:config";
+    public const string SystemLogs = "system:logs";
+    public const string SystemMaintenance = "system:maintenance";
+
+    public static readonly string[] EVOwnerPermissions = 
+    [
+        EVOwnersRead,
+        EVOwnersUpdate,
+        EVOwnersDashboard,
+        BookingsCreate,
+        BookingsRead,
+        BookingsCancel,
+        ChargingStationsRead,
+        ChargingStationsSearch,
+        DashboardPersonal
+    ];
+
+    public static readonly string[] StationOperatorPermissions = 
+    [
+        ChargingStationsRead,
+        ChargingStationsSearch,
+        ChargingStationsUpdate,
+        ChargingStationsUpdateAvailability,
+        BookingsViewAll,
+        BookingsApprove,
+        BookingsManage,
+        QRCodeScan,
+        QRCodeVerify,
+        ChargingSessionFinalize,
+        DashboardOperational,
+        UsersRead
+    ];
+
+    public static readonly string[] BackofficePermissions = 
+    [
+        EVOwnersAccess,
+        EVOwnersManage,
+        EVOwnersActivate,
+        BookingsViewAll,
+        BookingsApprove,
+        BookingsManage,
+        ChargingStationsRead,
+        ChargingStationsSearch,
+        ChargingStationsCreate,
+        ChargingStationsUpdate,
+        ChargingStationsManage,
+        ChargingStationsAdmin,
+        ChargingStationsDeactivate,
+        UsersRead,
+        UsersAccess,
+        UsersCreate,
+        UsersUpdate,
+        UsersDelete,
+        UsersManage,
+        DashboardPersonal,
+        DashboardAnalytics,
+        DashboardOperational,
+        DashboardAdmin,
+        SystemConfig,
+        SystemLogs,
+        SystemMaintenance
+    ];
+}

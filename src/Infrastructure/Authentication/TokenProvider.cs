@@ -30,7 +30,7 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
             new(JwtRegisteredClaimNames.Sub, evOwner.NIC),
             new(JwtRegisteredClaimNames.Email, evOwner.Email),
             new("nic", evOwner.NIC),
-            new(ClaimTypes.Role, "EVOwner")
+            new(ClaimTypes.Role, EVOwnerRoleNames.EVOwner)
         };
 
         return CreateToken(claims);

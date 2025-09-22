@@ -1,5 +1,6 @@
 ﻿using MongoDB.Bson;
 using System.Security.Claims;
+using Domain.EVOwners;
 
 namespace Infrastructure.Authentication;
 
@@ -23,11 +24,11 @@ internal static class ClaimsPrincipalExtensions
     public static string GetUserType(this ClaimsPrincipal? principal)
     {
         string? role = principal?.FindFirstValue(ClaimTypes.Role);
-        return role == "EVOwner" ? "EVOwner" : "User";
+        return role == EVOwnerRoleNames.EVOwner ? EVOwnerRoleNames.EVOwner : "User";
     }
     
     public static bool IsEVOwner(this ClaimsPrincipal? principal)
     {
-        return principal?.FindFirstValue(ClaimTypes.Role) == "EVOwner";
+        return principal?.FindFirstValue(ClaimTypes.Role) == EVOwnerRoleNames.EVOwner;
     }
 }

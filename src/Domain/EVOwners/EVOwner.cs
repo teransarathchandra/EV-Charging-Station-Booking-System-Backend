@@ -100,6 +100,51 @@ public sealed class EVOwner : Entity
         IsActive = false;
         DeactivatedDate = DateTime.UtcNow;
         DeactivatedBy = deactivatedByUserId;
+        Raise(new EVOwnerDeactivatedDomainEvent(Id, deactivatedByUserId));
+    }
+
+    public Result Reactivate(ObjectId reactivatedByUserId)
+    {
+        if (IsActive)
+        {
+            return Result.Failure(EVOwnerErrors.AccountAlreadyActive);
+        }
+
+        IsActive = true;
+        DeactivatedDate = null;
+        DeactivatedBy = null;
+        Raise(new EVOwnerReactivatedDomainEvent(Id, reactivatedByUserId));
+        
+        return Result.Success();
+    }
+
+    public Result ActivateAccount()
+    {
+        if (IsActive)
+        {
+            return Result.Failure(EVOwnerErrors.AccountAlreadyActive);
+        }
+
+        IsActive = true;
+        DeactivatedDate = null;
+        DeactivatedBy = null;
+        
+        return Result.Success();
+    }
+
+    public Result SelfDeactivate()
+    {
+        if (!IsActive)
+        {
+            return Result.Failure(EVOwnerErrors.AccountAlreadyDeactivated);
+        }
+
+        IsActive = false;
+        DeactivatedDate = DateTime.UtcNow;
+        DeactivatedBy = Id; // Self-deactivation
+        Raise(new EVOwnerDeactivatedDomainEvent(Id, Id));
+        
+        return Result.Success();
     }
 
     public void LinkExternalLogin(ExternalLogin externalLogin)
