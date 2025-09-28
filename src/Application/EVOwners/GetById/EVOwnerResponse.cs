@@ -4,8 +4,6 @@ namespace Application.EVOwners.GetById;
 
 public sealed record EVOwnerResponse
 {
-    public ObjectId Id { get; init; }
-
     public string NIC { get; init; } = string.Empty;
 
     public string FirstName { get; init; } = string.Empty;
@@ -24,5 +22,7 @@ public sealed record EVOwnerResponse
 
     public ObjectId? DeactivatedBy { get; init; }
 
-    public string FullName => $"{FirstName} {LastName}";
+    public string FullName { get; init; } = string.Empty;
+
+    public bool IsProfileComplete { get; init; }
 }

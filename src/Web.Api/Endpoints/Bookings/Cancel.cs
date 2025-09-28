@@ -36,6 +36,6 @@ internal sealed class Cancel : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
-        .RequireAuthorization();
+        .HasPermission(Permissions.BookingsCancel);
     }
 }

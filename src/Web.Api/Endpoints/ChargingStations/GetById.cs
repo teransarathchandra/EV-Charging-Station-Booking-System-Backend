@@ -28,6 +28,7 @@ internal sealed class GetById : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.ChargingStations);
+        .WithTags(Tags.ChargingStations)
+        .HasPermission(Permissions.ChargingStationsRead);
     }
 }

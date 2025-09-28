@@ -6,8 +6,9 @@ internal sealed class CreateBookingCommandValidator : AbstractValidator<CreateBo
 {
     public CreateBookingCommandValidator()
     {
-        RuleFor(x => x.EVOwnerId)
-            .NotEmpty();
+        RuleFor(x => x.EVOwnerNIC)
+            .NotEmpty()
+            .MaximumLength(20);
 
         RuleFor(x => x.ChargingStationId)
             .NotEmpty();

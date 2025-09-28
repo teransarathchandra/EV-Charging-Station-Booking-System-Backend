@@ -32,4 +32,16 @@ public static class UserErrors
     public static readonly Error RoleNotFound = Error.NotFound(
         "Users.RoleNotFound",
         "The user's role was not found");
+        
+    public static readonly Error AccountDeactivated = Error.Failure(
+        "Users.AccountDeactivated",
+        "This user account has been deactivated");
+        
+    public static readonly Error AccountAlreadyActive = Error.Conflict(
+        "Users.AccountAlreadyActive",
+        "This user account is already active");
+        
+    public static readonly Error InvalidCredentials = Error.Failure(
+        "Users.InvalidCredentials",
+        "The provided credentials are invalid");
 }

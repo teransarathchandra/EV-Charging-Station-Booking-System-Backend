@@ -14,16 +14,16 @@ internal sealed class GetDashboardStatsQueryHandler(IApplicationDbContext contex
         DateTime now = DateTime.UtcNow;
 
         int pendingReservations = await context.Bookings
-            .CountAsync(b => b.EVOwnerId == query.EVOwnerId && 
+            .CountAsync(b => b.EVOwnerNIC == query.EVOwnerNIC && 
                            b.Status == BookingStatus.Pending, cancellationToken);
 
         int approvedFutureReservations = await context.Bookings
-            .CountAsync(b => b.EVOwnerId == query.EVOwnerId && 
+            .CountAsync(b => b.EVOwnerNIC == query.EVOwnerNIC && 
                            b.Status == BookingStatus.Approved && 
                            b.ReservationDateTime > now, cancellationToken);
 
         int totalChargingHistory = await context.Bookings
-            .CountAsync(b => b.EVOwnerId == query.EVOwnerId && 
+            .CountAsync(b => b.EVOwnerNIC == query.EVOwnerNIC && 
                            b.Status == BookingStatus.Completed, cancellationToken);
 
         DashboardStats stats = new(

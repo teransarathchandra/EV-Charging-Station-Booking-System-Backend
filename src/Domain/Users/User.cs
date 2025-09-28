@@ -47,10 +47,15 @@ public sealed class User : Entity
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime? LastLoginDate { get; set; }
 
+    [BsonElement("assignedStationIds")]
+    [BsonRepresentation(BsonType.ObjectId)]
+    public List<ObjectId>? AssignedStationIds { get; set; }
+
     public User()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
+        AssignedStationIds = [];
     }
 
     public User(string firstName, string lastName, string email, ObjectId userRoleId, string passwordHash) : this()
@@ -60,5 +65,68 @@ public sealed class User : Entity
         Email = email;
         UserRoleId = userRoleId;
         PasswordHash = passwordHash;
+    }
+
+    public string FullName => $"{FirstName} {LastName}";
+
+    public void Deactivate()
+    {
+        IsActive = false;
+    }
+
+    public Result Activate()
+    {
+        if (IsActive)
+        {
+            return Result.Failure(UserErrors.Forbidden);
+        }
+
+        IsActive = true;
+        return Result.Success();
+    }
+
+    public void UpdateLastLogin()
+    {
+        LastLoginDate = DateTime.UtcNow;
+    }
+
+    public Result ChangeRole(ObjectId newRoleId)
+    {
+        if (newRoleId == ObjectId.Empty)
+        {
+            return Result.Failure(UserErrors.RoleNotFound);
+        }
+
+        UserRoleId = newRoleId;
+        return Result.Success();
+    }
+
+    public void AssignStation(ObjectId stationId)
+    {
+        AssignedStationIds ??= [];
+        if (!AssignedStationIds.Contains(stationId))
+        {
+            AssignedStationIds.Add(stationId);
+        }
+    }
+
+    public void UnassignStation(ObjectId stationId)
+    {
+        AssignedStationIds?.Remove(stationId);
+    }
+
+    public void ClearStationAssignments()
+    {
+        AssignedStationIds?.Clear();
+    }
+
+    public bool IsAssignedToStation(ObjectId stationId)
+    {
+        return AssignedStationIds?.Contains(stationId) ?? false;
+    }
+
+    public bool HasStationAssignments()
+    {
+        return AssignedStationIds?.Count > 0;
     }
 }

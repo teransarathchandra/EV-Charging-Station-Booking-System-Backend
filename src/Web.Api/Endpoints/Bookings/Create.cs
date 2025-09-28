@@ -10,7 +10,7 @@ namespace Web.Api.Endpoints.Bookings;
 internal sealed class Create : IEndpoint
 {
     public sealed record Request(
-        string EVOwnerId,
+        string EVOwnerNIC,
         string ChargingStationId,
         DateTime ReservationDateTime);
 
@@ -21,18 +21,13 @@ internal sealed class Create : IEndpoint
             ICommandHandler<CreateBookingCommand, ObjectId> handler,
             CancellationToken cancellationToken) =>
         {
-            if (!ObjectId.TryParse(request.EVOwnerId, out ObjectId evOwnerId))
-            {
-                return Results.BadRequest("Invalid EVOwnerId format");
-            }
-
             if (!ObjectId.TryParse(request.ChargingStationId, out ObjectId chargingStationId))
             {
                 return Results.BadRequest("Invalid ChargingStationId format");
             }
 
             CreateBookingCommand command = new(
-                evOwnerId,
+                request.EVOwnerNIC,
                 chargingStationId,
                 request.ReservationDateTime);
 
@@ -41,6 +36,6 @@ internal sealed class Create : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
-        .RequireAuthorization();
+        .HasPermission(Permissions.BookingsCreate);
     }
 }

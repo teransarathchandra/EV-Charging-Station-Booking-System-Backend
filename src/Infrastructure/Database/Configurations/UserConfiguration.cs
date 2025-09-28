@@ -34,6 +34,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.IsActive)
             .IsRequired();
 
+        builder.Property(u => u.AssignedStationIds);
+
         builder.HasIndex(u => u.Email)
             .IsUnique();
 

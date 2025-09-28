@@ -3,6 +3,7 @@ using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Services;
 using Infrastructure.Authentication;
+using Infrastructure.Authentication.Google;
 using Infrastructure.Authorization;
 using Infrastructure.Database;
 using Infrastructure.Database.Seeders;
@@ -59,7 +60,7 @@ public static class DependencyInjection
     {
         services
             .AddHealthChecks()
-            .AddMongoDb(sp => new MongoDB.Driver.MongoClient(configuration.GetConnectionString("Database")!), name: "mongodb");
+            .AddMongoDb(_ => new MongoDB.Driver.MongoClient(configuration.GetConnectionString("Database")!), name: "mongodb");
 
         return services;
     }
@@ -86,6 +87,10 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenProvider, TokenProvider>();
 
+        // Google OAuth services
+        services.Configure<GoogleOAuthOptions>(configuration.GetSection(GoogleOAuthOptions.SectionName));
+        services.AddScoped<IGoogleTokenVerifier, GoogleTokenVerifier>();
+
         return services;
     }
 
@@ -94,6 +99,7 @@ public static class DependencyInjection
         services.AddAuthorization();
 
         services.AddScoped<PermissionProvider>();
+        services.AddScoped<IRolePermissionService, RolePermissionService>();
 
         services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
@@ -106,6 +112,7 @@ public static class DependencyInjection
     {
         services.AddScoped<UserRoleSeeder>();
         services.AddScoped<UserSeeder>();
+        services.AddScoped<EVOwnerSeeder>();
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<IDataSeeder>(sp => sp.GetRequiredService<DatabaseSeeder>());
 

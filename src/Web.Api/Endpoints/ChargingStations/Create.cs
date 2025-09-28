@@ -45,6 +45,6 @@ internal sealed class Create : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
-        .RequireAuthorization();
+        .HasPermission(Permissions.ChargingStationsCreate);
     }
 }
