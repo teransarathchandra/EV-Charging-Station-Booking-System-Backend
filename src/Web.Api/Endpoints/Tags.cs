@@ -7,4 +7,5 @@ public static class Tags
     public const string ChargingStations = "ChargingStations";
     public const string Bookings = "Bookings";
     public const string Todos = "todos";
+    public const string Authentication = "Authentication";
 }

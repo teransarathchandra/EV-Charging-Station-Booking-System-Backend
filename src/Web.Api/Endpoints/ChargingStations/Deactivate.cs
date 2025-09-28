@@ -28,6 +28,6 @@ internal sealed class Deactivate : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
-        .RequireAuthorization();
+        .HasPermission(Permissions.ChargingStationsDeactivate);
     }
 }

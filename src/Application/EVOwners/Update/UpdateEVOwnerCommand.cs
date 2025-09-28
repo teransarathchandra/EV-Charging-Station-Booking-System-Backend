@@ -1,10 +1,10 @@
 using Application.Abstractions.Messaging;
-using MongoDB.Bson;
 
 namespace Application.EVOwners.Update;
 
 public sealed record UpdateEVOwnerCommand(
-    ObjectId Id,
+    string CurrentNIC,
+    string NIC,
     string FirstName,
     string LastName,
     string Email,

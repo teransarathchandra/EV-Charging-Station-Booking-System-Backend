@@ -15,8 +15,6 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email),
             new(ClaimTypes.Role, roleName),
         };
 
@@ -27,10 +25,7 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, evOwner.NIC),
-            new(JwtRegisteredClaimNames.Email, evOwner.Email),
-            new("nic", evOwner.NIC),
-            new(ClaimTypes.Role, "EVOwner")
+            new(ClaimTypes.Role, EVOwnerRoleNames.EVOwner)
         };
 
         return CreateToken(claims);

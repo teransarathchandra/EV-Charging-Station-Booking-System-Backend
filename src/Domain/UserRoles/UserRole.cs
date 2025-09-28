@@ -48,4 +48,29 @@ public sealed class UserRole : Entity
     public static UserRole CreateBackofficeRole() => new(RoleNames.Backoffice, "Back office user with access to system administration functions");
 
     public static UserRole CreateStationOperatorRole() => new(RoleNames.StationOperator, "Station operator with limited access for managing charging station operations");
+
+    public void Deactivate()
+    {
+        IsActive = false;
+    }
+
+    public Result Activate()
+    {
+        if (IsActive)
+        {
+            return Result.Failure(Error.Conflict("UserRole.AlreadyActive", "This role is already active"));
+        }
+
+        IsActive = true;
+        return Result.Success();
+    }
+
+    public void UpdateDescription(string description)
+    {
+        Description = description;
+    }
+
+    public bool IsBackoffice() => Name == RoleNames.Backoffice;
+    
+    public bool IsStationOperator() => Name == RoleNames.StationOperator;
 }

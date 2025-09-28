@@ -1,5 +1,4 @@
 using Application.Abstractions.Messaging;
-using MongoDB.Bson;
 
 namespace Application.Dashboard;
 
@@ -8,4 +7,4 @@ public sealed record DashboardStats(
     int ApprovedFutureReservations,
     int TotalChargingHistory);
 
-public sealed record GetDashboardStatsQuery(ObjectId EVOwnerId) : IQuery<DashboardStats>;
+public sealed record GetDashboardStatsQuery(string EVOwnerNIC) : IQuery<DashboardStats>;
