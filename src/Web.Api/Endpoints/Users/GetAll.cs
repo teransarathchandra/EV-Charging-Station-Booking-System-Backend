@@ -1,0 +1,37 @@
+using Application.Abstractions.Messaging;
+using Application.Users.GetAll;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.Users;
+
+internal sealed class GetAll : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("users", async (
+            IQueryHandler<GetAllUsersQuery, PaginatedUserResponse> handler,
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            string? role = null,
+            bool? isActive = null,
+            string? sortBy = null,
+            string? sortOrder = "asc",
+            CancellationToken cancellationToken = default) =>
+        {
+            var query = new GetAllUsersQuery(page, pageSize, search, role, isActive, sortBy, sortOrder);
+            
+            Result<PaginatedUserResponse> result = await handler.Handle(query, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .HasPermission(Permissions.UsersAccess)
+        .WithTags(Tags.Users)
+        .WithSummary("Get all users with pagination, search, and filtering")
+        .WithDescription("Returns a paginated list of users with support for search by name/email, role filtering, active status filtering, and sorting")
+        .Produces<PaginatedUserResponse>()
+        .Produces<Error>(400);
+    }
+}

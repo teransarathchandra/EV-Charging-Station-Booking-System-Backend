@@ -1,0 +1,39 @@
+using Application.Abstractions.Messaging;
+using Application.Bookings.GetAll;
+using Domain.Bookings;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.Bookings;
+
+internal sealed class GetAll : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapGet("bookings", async (
+            IQueryHandler<GetAllBookingsQuery, PaginatedBookingResponse> handler,
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            BookingStatus? status = null,
+            DateTime? fromDate = null,
+            DateTime? toDate = null,
+            string? sortBy = null,
+            string? sortOrder = "desc",
+            CancellationToken cancellationToken = default) =>
+        {
+            var query = new GetAllBookingsQuery(page, pageSize, search, status, fromDate, toDate, sortBy, sortOrder);
+
+            Result<PaginatedBookingResponse> result = await handler.Handle(query, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .WithTags(Tags.Bookings)
+        .HasPermission(Permissions.BookingsRead)
+        .WithSummary("Get all bookings with pagination, search, and filtering")
+        .WithDescription("Returns a paginated list of bookings with support for search by EV Owner NIC, status filtering, date range filtering, and sorting")
+        .Produces<PaginatedBookingResponse>()
+        .Produces<Error>(400);
+    }
+}

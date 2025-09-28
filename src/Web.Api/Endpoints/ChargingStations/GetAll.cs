@@ -12,16 +12,27 @@ internal sealed class GetAll : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("charging-stations", async (
-            IQueryHandler<GetAllChargingStationsQuery, IReadOnlyList<ChargingStation>> handler,
-            CancellationToken cancellationToken) =>
+            IQueryHandler<GetAllChargingStationsQuery, PaginatedChargingStationResponse> handler,
+            int page = 1,
+            int pageSize = 10,
+            string? search = null,
+            StationType? stationType = null,
+            bool? isActive = null,
+            string? sortBy = null,
+            string? sortOrder = "asc",
+            CancellationToken cancellationToken = default) =>
         {
-            GetAllChargingStationsQuery query = new();
+            var query = new GetAllChargingStationsQuery(page, pageSize, search, stationType, isActive, sortBy, sortOrder);
 
-            Result<IReadOnlyList<ChargingStation>> result = await handler.Handle(query, cancellationToken);
+            Result<PaginatedChargingStationResponse> result = await handler.Handle(query, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
-        .HasPermission(Permissions.ChargingStationsRead);
+        .HasPermission(Permissions.ChargingStationsRead)
+        .WithSummary("Get all charging stations with pagination, search, and filtering")
+        .WithDescription("Returns a paginated list of charging stations with support for search by name/address, station type filtering, active status filtering, and sorting")
+        .Produces<PaginatedChargingStationResponse>()
+        .Produces<Error>(400);
     }
 }

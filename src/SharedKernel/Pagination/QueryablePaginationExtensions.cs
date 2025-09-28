@@ -1,0 +1,91 @@
+using System.Globalization;
+using System.Linq.Expressions;
+
+namespace SharedKernel.Pagination;
+
+/// <summary>
+/// Base extension methods for IQueryable to support pagination
+/// </summary>
+public static class QueryablePaginationExtensions
+{
+    /// <summary>
+    /// Applies search filtering to an IQueryable
+    /// </summary>
+    /// <typeparam name="T">The type of the queryable</typeparam>
+    /// <param name="queryable">The queryable to filter</param>
+    /// <param name="searchTerm">The search term</param>
+    /// <param name="searchProperties">The properties to search in</param>
+    /// <returns>Filtered queryable</returns>
+    public static IQueryable<T> ApplySearch<T>(
+        this IQueryable<T> queryable,
+        string? searchTerm,
+        params Expression<Func<T, string>>[] searchProperties)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm) || searchProperties.Length == 0)
+        {
+            return queryable;
+        }
+        
+        string searchTermUpper = searchTerm.ToUpperInvariant();
+        ParameterExpression parameter = Expression.Parameter(typeof(T), "x");
+        
+        Expression? combinedExpression = null;
+        
+        foreach (Expression<Func<T, string>> property in searchProperties)
+        {
+            InvocationExpression propertyBody = Expression.Invoke(property, parameter);
+            System.Reflection.MethodInfo containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string), typeof(StringComparison) })!;
+            MethodCallExpression containsCall = Expression.Call(
+                propertyBody,
+                containsMethod,
+                Expression.Constant(searchTermUpper),
+                Expression.Constant(StringComparison.OrdinalIgnoreCase));
+            
+            combinedExpression = combinedExpression == null 
+                ? containsCall 
+                : Expression.OrElse(combinedExpression, containsCall);
+        }
+        
+        if (combinedExpression != null)
+        {
+            var lambda = Expression.Lambda<Func<T, bool>>(combinedExpression, parameter);
+            queryable = queryable.Where(lambda);
+        }
+        
+        return queryable;
+    }
+    
+    /// <summary>
+    /// Applies sorting to an IQueryable
+    /// </summary>
+    /// <typeparam name="T">The type of the queryable</typeparam>
+    /// <param name="queryable">The queryable to sort</param>
+    /// <param name="sortBy">The property to sort by</param>
+    /// <param name="sortOrder">The sort order (asc/desc)</param>
+    /// <param name="sortMappings">Dictionary mapping sort field names to expressions</param>
+    /// <returns>Sorted queryable</returns>
+    public static IQueryable<T> ApplySorting<T>(
+        this IQueryable<T> queryable,
+        string? sortBy,
+        string? sortOrder,
+        Dictionary<string, Expression<Func<T, object>>>? sortMappings = null)
+    {
+        if (string.IsNullOrWhiteSpace(sortBy) || sortMappings == null)
+        {
+            return queryable;
+        }
+        
+        string sortKey = sortBy.ToUpperInvariant();
+        if (!sortMappings.TryGetValue(sortKey, out Expression<Func<T, object>>? sortExpression))
+        {
+            return queryable;
+        }
+        
+        bool ascending = string.IsNullOrWhiteSpace(sortOrder) || 
+                        sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase);
+        
+        return ascending 
+            ? queryable.OrderBy(sortExpression)
+            : queryable.OrderByDescending(sortExpression);
+    }
+}
