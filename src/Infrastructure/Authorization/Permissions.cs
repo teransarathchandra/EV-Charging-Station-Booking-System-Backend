@@ -54,6 +54,7 @@ public static class Permissions
 
     public static readonly string[] StationOperatorPermissions = 
     [
+        EVOwnersRead,
         ChargingStationsRead,
         ChargingStationsSearch,
         ChargingStationsUpdate,
@@ -70,6 +71,8 @@ public static class Permissions
 
     public static readonly string[] BackofficePermissions = 
     [
+        EVOwnersRead,
+        EVOwnersUpdate,
         EVOwnersAccess,
         EVOwnersManage,
         EVOwnersActivate,
