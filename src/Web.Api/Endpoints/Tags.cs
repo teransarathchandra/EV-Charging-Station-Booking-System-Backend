@@ -3,6 +3,7 @@
 public static class Tags
 {
     public const string Users = "Users";
+    public const string UserRoles = "UserRoles";
     public const string EVOwners = "EVOwners";
     public const string ChargingStations = "ChargingStations";
     public const string Bookings = "Bookings";
