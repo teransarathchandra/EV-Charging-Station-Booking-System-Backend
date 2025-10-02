@@ -8,6 +8,7 @@ internal sealed class DatabaseSeeder(
     UserSeeder userSeeder,
     EVOwnerSeeder evOwnerSeeder,
     ChargingStationSeeder chargingStationSeeder,
+    BookingSeeder bookingSeeder,
     ILogger<DatabaseSeeder> logger) : IDataSeeder
 {
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -23,6 +24,8 @@ internal sealed class DatabaseSeeder(
             await evOwnerSeeder.SeedAsync(cancellationToken);
             
             await chargingStationSeeder.SeedAsync(cancellationToken);
+            
+            await bookingSeeder.SeedAsync(cancellationToken);
             
             logger.LogInformation("Database seeding completed successfully");
         }

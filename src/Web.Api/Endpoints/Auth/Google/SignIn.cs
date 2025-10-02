@@ -23,6 +23,12 @@ internal sealed class SignIn : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.Authentication);
+        .WithTags(Tags.Authentication)
+        .WithName("SignInWithGoogle")
+        .WithSummary("Sign in with Google OAuth")
+        .WithDescription("Authenticates users (both EVOwners and Admin Users) using Google OAuth ID token and returns JWT access token")
+        .Produces<AuthTokenResponse>()
+        .Produces<Error>(400)
+        .Produces(401);
     }
 }

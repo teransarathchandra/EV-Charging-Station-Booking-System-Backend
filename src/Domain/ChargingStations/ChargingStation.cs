@@ -57,6 +57,7 @@ public sealed class ChargingStation : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         Schedule = new List<TimeSlot>();
+        InitializeDefaultSchedule();
     }
 
     public ChargingStation(string name, Location location, string address, StationType stationType, 
@@ -104,9 +105,31 @@ public sealed class ChargingStation : Entity
         return true;
     }
 
+    public void Activate() => IsActive = true;
+    
+    public void Deactivate() => IsActive = false;
+
     public bool HasActiveBookings()
     {
         return Schedule.Any(s => !s.IsAvailable && s.BookedBy.HasValue);
+    }
+
+    private void InitializeDefaultSchedule()
+    {
+        // Initialize with basic daily schedule - can be customized later
+        for (int day = 0; day < 7; day++)
+        {
+            for (int hour = 9; hour < 18; hour++)
+            {
+                Schedule.Add(new TimeSlot
+                {
+                    SlotId = $"slot_{day}_{hour}",
+                    StartTime = new DateTime(2024, 1, day + 1, hour, 0, 0, DateTimeKind.Utc),
+                    EndTime = new DateTime(2024, 1, day + 1, hour + 1, 0, 0, DateTimeKind.Utc),
+                    IsAvailable = true
+                });
+            }
+        }
     }
 }
 
@@ -120,11 +143,22 @@ public class Location
     [Range(-180, 180)]
     public double Longitude { get; set; }
 
+    [BsonElement("city")]
+    [Required]
+    [StringLength(100)]
+    public string City { get; set; } = string.Empty;
+
     public Location() { }
 
-    public Location(double latitude, double longitude)
+    public Location(double latitude, double longitude, string city)
     {
         Latitude = latitude;
         Longitude = longitude;
+        City = city;
+    }
+
+    // Keep backwards compatibility constructor
+    public Location(double latitude, double longitude) : this(latitude, longitude, string.Empty)
+    {
     }
 }

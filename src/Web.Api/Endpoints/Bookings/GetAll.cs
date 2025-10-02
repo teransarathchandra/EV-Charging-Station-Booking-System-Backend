@@ -30,10 +30,13 @@ internal sealed class GetAll : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
-        .HasPermission(Permissions.BookingsRead)
+        .WithName("GetAllBookings")
         .WithSummary("Get all bookings with pagination, search, and filtering")
         .WithDescription("Returns a paginated list of bookings with support for search by EV Owner NIC, status filtering, date range filtering, and sorting")
         .Produces<PaginatedBookingResponse>()
-        .Produces<Error>(400);
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .HasPermission(Permissions.BookingsRead);
     }
 }

@@ -25,6 +25,12 @@ internal sealed class Login : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.EVOwners);
+        .WithTags(Tags.EVOwners)
+        .WithName("LoginEVOwner")
+        .WithSummary("Authenticate EV owner")
+        .WithDescription("Authenticates an EV owner with email and password, returns JWT access token")
+        .Produces<string>()
+        .Produces<Error>(400)
+        .Produces(401);
     }
 }

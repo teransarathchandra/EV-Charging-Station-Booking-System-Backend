@@ -22,6 +22,14 @@ internal sealed class GetByNic : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
+        .WithName("GetEVOwnerByNIC")
+        .WithSummary("Get EV owner by NIC (alternative route)")
+        .WithDescription("Retrieves a specific EV owner by their National Identity Card (NIC) number using alternative URL pattern")
+        .Produces<EVOwnerResponse>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.EVOwnersRead);
     }
 }

@@ -34,20 +34,7 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
     {
         IQueryable<User> queryable = context.Users.AsQueryable();
 
-        // Apply role filter (business-specific filtering)
-        if (!string.IsNullOrWhiteSpace(query.Role))
-        {
-            // Join with UserRoles to filter by role name
-            queryable = queryable.Join(
-                context.UserRoles.AsQueryable(),
-                user => user.UserRoleId,
-                role => role.Id,
-                (user, role) => new { User = user, Role = role })
-                .Where(joined => joined.Role.Name.Contains(query.Role, StringComparison.OrdinalIgnoreCase))
-                .Select(joined => joined.User);
-        }
-
-        // Apply active status filter
+        // Apply active status filter first (before role filter for better performance)
         if (query.IsActive.HasValue)
         {
             queryable = queryable.Where(u => u.IsActive == query.IsActive.Value);
@@ -68,22 +55,39 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
 
         PagedResponse<User> pagedResult = await ApplyPaginationAsync(queryable, paginationRequest, cancellationToken);
 
-        // Get all role information for mapping
-        var userRoleIds = pagedResult.Data.Select(u => u.UserRoleId).Distinct().ToList();
-        IQueryable<Domain.UserRoles.UserRole> allRoles = context.UserRoles.AsQueryable().Where(r => userRoleIds.Contains(r.Id));
-        PagedResponse<Domain.UserRoles.UserRole> rolesList = await ApplyPaginationAsync(allRoles, new PaginationRequest { Page = 1, PageSize = 1000 }, cancellationToken);
+        // Get all role information for mapping (get all roles first)
+        List<Domain.UserRoles.UserRole> allRoles = await context.UserRoles.AsQueryable().ToListAsync(cancellationToken);
+        var rolesDictionary = allRoles.ToDictionary(r => r.Id, r => r.Name);
+
+        // Apply role filter after getting the data (MongoDB EF Core limitation)
+        IEnumerable<User> usersWithRoles = pagedResult.Data.AsEnumerable();
         
-        var rolesDictionary = rolesList.Data.ToDictionary(r => r.Id, r => r.Name);
+        if (!string.IsNullOrWhiteSpace(query.Role))
+        {
+            // Filter by role name in memory since MongoDB EF Core Join is limited
+            // Note: Cannot use StringComparison.OrdinalIgnoreCase with MongoDB EF Core
+#pragma warning disable CA1862 // Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+            var matchingRoleIds = allRoles
+                .Where(r => r.Name.ToUpperInvariant().Contains(query.Role.ToUpperInvariant()))
+                .Select(r => r.Id)
+#pragma warning restore CA1862
+                .ToList();
+            
+            usersWithRoles = usersWithRoles.Where(u => matchingRoleIds.Contains(u.UserRoleId));
+        }
+
+        // Convert to list to avoid multiple enumeration
+        var usersWithRolesList = usersWithRoles.ToList();
 
         // Map to response DTOs
-        var userResponses = pagedResult.Data.Select(user => new UserResponse
+        var userResponses = usersWithRolesList.Select(user => new UserResponse
         {
-            Id = user.Id,
+            Id = user.Id.ToString(),
             Email = user.Email,
             FirstName = user.FirstName,
             LastName = user.LastName,
             FullName = user.FullName,
-            RoleId = user.UserRoleId,
+            RoleId = user.UserRoleId.ToString(),
             RoleName = rolesDictionary.GetValueOrDefault(user.UserRoleId, "Unknown"),
             IsActive = user.IsActive,
             CreatedDate = user.CreatedDate,
@@ -91,16 +95,17 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
             AssignedStationsCount = user.AssignedStationIds?.Count ?? 0
         }).ToList();
 
-        // Map to the existing response format
-        PaginationInfo pagination = new(
+        // Adjust pagination if role filter was applied
+        int totalAfterRoleFilter = usersWithRolesList.Count;
+        PaginationInfo adjustedPagination = new(
             pagedResult.Pagination.Page,
             pagedResult.Pagination.PageSize,
-            pagedResult.Pagination.TotalCount,
-            pagedResult.Pagination.TotalPages,
+            !string.IsNullOrWhiteSpace(query.Role) ? totalAfterRoleFilter : pagedResult.Pagination.TotalCount,
+            !string.IsNullOrWhiteSpace(query.Role) ? (int)Math.Ceiling((double)totalAfterRoleFilter / pagedResult.Pagination.PageSize) : pagedResult.Pagination.TotalPages,
             pagedResult.Pagination.HasNext,
             pagedResult.Pagination.HasPrevious);
 
-        PaginatedUserResponse response = new(userResponses, pagination);
+        PaginatedUserResponse response = new(userResponses, adjustedPagination);
 
         return Result.Success(response);
     }

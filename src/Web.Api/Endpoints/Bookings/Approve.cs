@@ -28,6 +28,14 @@ internal sealed class Approve : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
+        .WithName("ApproveBooking")
+        .WithSummary("Approve a booking")
+        .WithDescription("Approves a pending booking reservation, changing status from pending to approved")
+        .Produces(204)
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.BookingsApprove);
     }
 }

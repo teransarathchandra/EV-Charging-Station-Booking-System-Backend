@@ -29,6 +29,14 @@ internal sealed class GetById : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
+        .WithName("GetChargingStationById")
+        .WithSummary("Get charging station by ID")
+        .WithDescription("Retrieves a specific charging station by its unique identifier")
+        .Produces<ChargingStation>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.ChargingStationsRead);
     }
 }

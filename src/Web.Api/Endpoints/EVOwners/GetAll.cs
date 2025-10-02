@@ -27,6 +27,13 @@ internal sealed class GetAll : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
+        .WithName("GetAllEVOwners")
+        .WithSummary("Get all EV owners")
+        .WithDescription("Retrieves a paginated list of EV owners with optional search, status filtering, and sorting")
+        .Produces<PaginatedEVOwnerResponse>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
         .HasPermission(Permissions.EVOwnersRead);
     }
 }
