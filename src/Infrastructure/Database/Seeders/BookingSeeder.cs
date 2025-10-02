@@ -86,12 +86,11 @@ internal sealed class BookingSeeder(
             ? reservationDateTime.AddDays(-1) // Booked day before reservation for past bookings
             : DateTime.UtcNow; // Current time for future bookings
 
-        // Check if similar booking already exists (same EVOwner, Station, and similar time)
+        // Check if similar booking already exists (same EVOwner, Station, and same day)
         bool existingSimilarBooking = await context.Bookings
             .AnyAsync(b => b.EVOwnerNIC == bookingData.EVOwnerNIC && 
                           b.ChargingStationId == chargingStation.Id &&
-                          b.ReservationDateTime.Date == reservationDateTime.Date &&
-                          Math.Abs((b.ReservationDateTime - reservationDateTime).TotalHours) < 2, 
+                          b.ReservationDateTime.Date == reservationDateTime.Date, 
                      cancellationToken);
 
         if (existingSimilarBooking)
