@@ -13,21 +13,21 @@ internal sealed class ChargingStationSeeder(
 {
     private static readonly List<SeedChargingStationData> SeedChargingStations = new()
     {
-        new("Colombo Fort EV Hub", 6.9271, 79.8612, "No. 45, York Street, Fort, Colombo 01", StationType.DC, 8),
-        new("Independence Square Charging Point", 6.9034, 79.8597, "Independence Square, Cinnamon Gardens, Colombo 07", StationType.AC, 6),
-        new("Galle Face Green Station", 6.9270, 79.8511, "Galle Face Green, Colombo 03", StationType.DC, 10),
-        new("BIA Airport EV Terminal", 7.1807, 79.8842, "Bandaranaike International Airport, Katunayake", StationType.DC, 12),
-        new("Kandy City Center Hub", 7.2906, 80.6337, "Dalada Veediya, Kandy", StationType.AC, 6),
-        new("Temple of Tooth EV Point", 7.2931, 80.6350, "Sacred Temple Complex, Kandy", StationType.AC, 4),
-        new("Galle Fort Heritage Station", 6.0367, 80.2170, "Church Street, Fort, Galle", StationType.DC, 8),
-        new("Negombo Beach Resort Hub", 7.2084, 79.8380, "Lewis Place, Negombo", StationType.AC, 6),
-        new("Jaffna Town Central", 9.6615, 80.0255, "Hospital Road, Jaffna", StationType.AC, 5),
-        new("Anuradhapura Sacred City", 8.3114, 80.4037, "Sacred City, Anuradhapura", StationType.AC, 4),
-        new("Nuwara Eliya Hill Station", 6.9497, 80.7891, "Queen Elizabeth Drive, Nuwara Eliya", StationType.AC, 6),
-        new("Matara Town Center Hub", 5.9549, 80.5550, "Anagarika Dharmapala Mawatha, Matara", StationType.DC, 8),
-        new("Batticaloa Lagoon Point", 7.7102, 81.6924, "Trinity College Road, Batticaloa", StationType.AC, 4),
-        new("Ratnapura Gem City Station", 6.6828, 80.4126, "Main Street, Ratnapura", StationType.AC, 5),
-        new("Trincomalee Harbor Hub", 8.5874, 81.2152, "Dockyard Road, Trincomalee", StationType.DC, 6)
+        new("Colombo Fort EV Hub", 6.9271, 79.8612, "No. 45, York Street, Fort, Colombo 01", "Colombo", StationType.DC, 8),
+        new("Independence Square Charging Point", 6.9034, 79.8597, "Independence Square, Cinnamon Gardens, Colombo 07", "Colombo", StationType.AC, 6),
+        new("Galle Face Green Station", 6.9270, 79.8511, "Galle Face Green, Colombo 03", "Colombo", StationType.DC, 10),
+        new("BIA Airport EV Terminal", 7.1807, 79.8842, "Bandaranaike International Airport, Katunayake", "Katunayake", StationType.DC, 12),
+        new("Kandy City Center Hub", 7.2906, 80.6337, "Dalada Veediya, Kandy", "Kandy", StationType.AC, 6),
+        new("Temple of Tooth EV Point", 7.2931, 80.6350, "Sacred Temple Complex, Kandy", "Kandy", StationType.AC, 4),
+        new("Galle Fort Heritage Station", 6.0367, 80.2170, "Church Street, Fort, Galle", "Galle", StationType.DC, 8),
+        new("Negombo Beach Resort Hub", 7.2084, 79.8380, "Lewis Place, Negombo", "Negombo", StationType.AC, 6),
+        new("Jaffna Town Central", 9.6615, 80.0255, "Hospital Road, Jaffna", "Jaffna", StationType.AC, 5),
+        new("Anuradhapura Sacred City", 8.3114, 80.4037, "Sacred City, Anuradhapura", "Anuradhapura", StationType.AC, 4),
+        new("Nuwara Eliya Hill Station", 6.9497, 80.7891, "Queen Elizabeth Drive, Nuwara Eliya", "Nuwara Eliya", StationType.AC, 6),
+        new("Matara Town Center Hub", 5.9549, 80.5550, "Anagarika Dharmapala Mawatha, Matara", "Matara", StationType.DC, 8),
+        new("Batticaloa Lagoon Point", 7.7102, 81.6924, "Trinity College Road, Batticaloa", "Batticaloa", StationType.AC, 4),
+        new("Ratnapura Gem City Station", 6.6828, 80.4126, "Main Street, Ratnapura", "Ratnapura", StationType.AC, 5),
+        new("Trincomalee Harbor Hub", 8.5874, 81.2152, "Dockyard Road, Trincomalee", "Trincomalee", StationType.DC, 6)
     };
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -65,7 +65,7 @@ internal sealed class ChargingStationSeeder(
             return;
         }
 
-        var location = new Location(stationData.Latitude, stationData.Longitude);
+        var location = new Location(stationData.Latitude, stationData.Longitude, stationData.City);
         
         var chargingStation = new ChargingStation(
             stationData.Name,
@@ -101,6 +101,7 @@ internal sealed class ChargingStationSeeder(
         double Latitude,
         double Longitude,
         string Address,
+        string City,
         StationType StationType,
         int TotalSlots);
 }

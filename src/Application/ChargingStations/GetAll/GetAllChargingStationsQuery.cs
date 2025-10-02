@@ -20,15 +20,37 @@ public sealed record ChargingStationResponse
 {
     public string Id { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
-    public Location Location { get; init; } = new();
-    public string Address { get; init; } = string.Empty;
-    public StationType StationType { get; init; }
+    public LocationResponse Location { get; init; } = new();
+    public string Type { get; init; } = string.Empty; // Changed from StationType to string
     public int TotalSlots { get; init; }
     public int AvailableSlots { get; init; }
-    public bool IsActive { get; init; }
-    public DateTime CreatedDate { get; init; }
-    public string CreatedBy { get; init; } = string.Empty;
-    public int ActiveBookingsCount { get; init; }
+    public decimal PricePerHour { get; init; } = 150m; // Added field
+    public string Status { get; init; } = string.Empty; // Changed from IsActive bool
+    public List<DailyScheduleResponse> Schedule { get; init; } = new(); // Added field
+    public string? OperatorId { get; init; } // Changed from CreatedBy
+    public DateTime CreatedAt { get; init; } // Changed from CreatedDate
+    public DateTime UpdatedAt { get; init; } // Added field
+}
+
+public sealed record LocationResponse
+{
+    public string Address { get; init; } = string.Empty;
+    public string City { get; init; } = string.Empty;
+    public double Latitude { get; init; }
+    public double Longitude { get; init; }
+}
+
+public sealed record DailyScheduleResponse
+{
+    public string DayOfWeek { get; init; } = string.Empty;
+    public bool IsOpen { get; init; }
+    public List<TimeSlotResponse> TimeSlots { get; init; } = new();
+}
+
+public sealed record TimeSlotResponse
+{
+    public string StartTime { get; init; } = string.Empty;
+    public string EndTime { get; init; } = string.Empty;
 }
 
 public sealed record PaginationInfo(
