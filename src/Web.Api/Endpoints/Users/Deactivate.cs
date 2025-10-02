@@ -25,8 +25,8 @@ internal sealed class Deactivate : IEndpoint
         .WithName("DeactivateUser")
         .WithSummary("Deactivate a user account")
         .WithDescription("Deactivates a user account by setting IsActive to false")
-        .Produces(200)
-        .Produces(400)
+        .Produces<bool>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404);

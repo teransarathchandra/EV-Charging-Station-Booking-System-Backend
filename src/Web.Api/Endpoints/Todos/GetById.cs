@@ -31,8 +31,8 @@ internal sealed class GetById : IEndpoint
         .WithName("GetTodoById")
         .WithSummary("Get todo item by ID")
         .WithDescription("Retrieves a specific todo item by its unique identifier")
-        .Produces(200)
-        .Produces(400)
+        .Produces<TodoResponse>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(404)
         .RequireAuthorization();

@@ -34,7 +34,7 @@ internal sealed class Reactivate : IEndpoint
         .WithSummary("Reactivate EV owner account")
         .WithDescription("Reactivates a previously deactivated EV owner account, restoring full access to login and booking features")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)

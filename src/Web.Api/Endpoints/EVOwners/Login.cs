@@ -29,8 +29,8 @@ internal sealed class Login : IEndpoint
         .WithName("LoginEVOwner")
         .WithSummary("Authenticate EV owner")
         .WithDescription("Authenticates an EV owner with email and password, returns JWT access token")
-        .Produces(200)
-        .Produces(400)
+        .Produces<string>()
+        .Produces<Error>(400)
         .Produces(401);
     }
 }

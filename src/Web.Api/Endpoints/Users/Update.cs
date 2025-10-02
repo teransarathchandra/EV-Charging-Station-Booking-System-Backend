@@ -41,11 +41,11 @@ internal sealed class Update : IEndpoint
         .WithName("UpdateUser")
         .WithSummary("Update an existing user")
         .WithDescription("Updates user information including email, name, role, and optionally password")
-        .Produces(200)
-        .Produces(400)
+        .Produces<bool>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)
-        .Produces(409);
+        .Produces<Error>(409);
     }
 }

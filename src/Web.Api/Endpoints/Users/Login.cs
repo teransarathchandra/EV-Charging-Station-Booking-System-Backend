@@ -27,8 +27,8 @@ internal sealed class Login : IEndpoint
         .WithName("LoginUser")
         .WithSummary("Authenticate admin user")
         .WithDescription("Authenticates an administrative user with email and password, returns JWT access token")
-        .Produces(200)
-        .Produces(400)
+        .Produces<string>()
+        .Produces<Error>(400)
         .Produces(401);
     }
 }

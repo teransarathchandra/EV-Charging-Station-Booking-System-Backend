@@ -32,7 +32,7 @@ internal sealed class Approve : IEndpoint
         .WithSummary("Approve a booking")
         .WithDescription("Approves a pending booking reservation, changing status from pending to approved")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)

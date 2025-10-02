@@ -39,8 +39,8 @@ internal sealed class Register : IEndpoint
         .WithName("RegisterEVOwner")
         .WithSummary("Register a new EV owner")
         .WithDescription("Creates a new EV owner account with NIC validation and password hashing")
-        .Produces(200)
-        .Produces(400)
-        .Produces(409);
+        .Produces<string>()
+        .Produces<Error>(400)
+        .Produces<Error>(409);
     }
 }

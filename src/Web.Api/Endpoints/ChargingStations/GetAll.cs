@@ -32,8 +32,8 @@ internal sealed class GetAll : IEndpoint
         .WithName("GetAllChargingStations")
         .WithSummary("Get all charging stations with pagination, search, and filtering")
         .WithDescription("Returns a paginated list of charging stations with support for search by name/address, station type filtering, active status filtering, and sorting")
-        .Produces(200)
-        .Produces(400)
+        .Produces<PaginatedChargingStationResponse>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .HasPermission(Permissions.ChargingStationsRead);

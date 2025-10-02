@@ -49,7 +49,7 @@ internal sealed class Update : IEndpoint
         .WithSummary("Update charging station")
         .WithDescription("Updates an existing charging station's details including name, location, type, and slot capacity")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)

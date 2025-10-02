@@ -27,8 +27,8 @@ internal sealed class SignIn : IEndpoint
         .WithName("SignInWithGoogle")
         .WithSummary("Sign in with Google OAuth")
         .WithDescription("Authenticates users (both EVOwners and Admin Users) using Google OAuth ID token and returns JWT access token")
-        .Produces(200)
-        .Produces(400)
+        .Produces<AuthTokenResponse>()
+        .Produces<Error>(400)
         .Produces(401);
     }
 }

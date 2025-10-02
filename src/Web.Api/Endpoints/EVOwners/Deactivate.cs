@@ -34,7 +34,7 @@ internal sealed class Deactivate : IEndpoint
         .WithSummary("Deactivate EV owner account")
         .WithDescription("Deactivates an EV owner account, preventing login and booking access until reactivated")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)

@@ -48,11 +48,11 @@ internal sealed class Create : IEndpoint
         .WithName("CreateChargingStation")
         .WithSummary("Create a new charging station")
         .WithDescription("Creates a new charging station with location details, station type (AC/DC), and slot capacity")
-        .Produces(200)
-        .Produces(400)
+        .Produces<ObjectId>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
-        .Produces(409)
+        .Produces<Error>(409)
         .HasPermission(Permissions.ChargingStationsCreate);
     }
 }

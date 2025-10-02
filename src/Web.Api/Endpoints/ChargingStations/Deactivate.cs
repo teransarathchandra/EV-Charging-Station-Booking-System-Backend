@@ -32,11 +32,11 @@ internal sealed class Deactivate : IEndpoint
         .WithSummary("Deactivate charging station")
         .WithDescription("Deactivates a charging station, preventing new bookings while preserving existing reservations")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)
-        .Produces(409)
+        .Produces<Error>(409)
         .HasPermission(Permissions.ChargingStationsDeactivate);
     }
 }

@@ -32,7 +32,7 @@ internal sealed class Delete : IEndpoint
         .WithSummary("Delete todo item")
         .WithDescription("Permanently deletes a todo item from the user's list")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(404)
         .RequireAuthorization();

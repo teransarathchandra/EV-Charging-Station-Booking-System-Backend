@@ -28,8 +28,8 @@ internal sealed class GetNearby : IEndpoint
         .WithName("GetNearbyChargingStations")
         .WithSummary("Get nearby charging stations")
         .WithDescription("Finds charging stations within a specified radius from given coordinates using geospatial search")
-        .Produces(200)
-        .Produces(400)
+        .Produces<IReadOnlyList<ChargingStation>>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .HasPermission(Permissions.ChargingStationsSearch);

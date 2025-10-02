@@ -31,8 +31,8 @@ internal sealed class GetAll : IEndpoint
         .WithName("GetAllUsers")
         .WithSummary("Get all users with pagination, search, and filtering")
         .WithDescription("Returns a paginated list of users with support for search by name/email, role filtering, active status filtering, and sorting")
-        .Produces(200)
-        .Produces(400)
+        .Produces<PaginatedUserResponse>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .HasPermission(Permissions.UsersAccess);

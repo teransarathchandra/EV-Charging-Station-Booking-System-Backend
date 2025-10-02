@@ -40,7 +40,7 @@ internal sealed class Cancel : IEndpoint
         .WithSummary("Cancel a booking")
         .WithDescription("Cancels an existing booking reservation, changing status to cancelled and freeing the time slot")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
         .Produces(404)

@@ -26,8 +26,8 @@ internal sealed class Get : IEndpoint
         .WithName("GetTodos")
         .WithSummary("Get user's todo items")
         .WithDescription("Retrieves all todo items for the authenticated user")
-        .Produces(200)
-        .Produces(400)
+        .Produces<List<TodoResponse>>()
+        .Produces<Error>(400)
         .Produces(401)
         .RequireAuthorization();
     }

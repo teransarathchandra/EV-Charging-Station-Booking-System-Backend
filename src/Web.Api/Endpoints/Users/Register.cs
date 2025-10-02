@@ -32,11 +32,11 @@ internal sealed class Register : IEndpoint
         .WithName("RegisterUser")
         .WithSummary("Register a new admin user")
         .WithDescription("Creates a new administrative user account with role-based access control")
-        .Produces(200)
-        .Produces(400)
+        .Produces<ObjectId>()
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
-        .Produces(409)
+        .Produces<Error>(409)
         .HasPermission(Permissions.UsersCreate);
     }
 }

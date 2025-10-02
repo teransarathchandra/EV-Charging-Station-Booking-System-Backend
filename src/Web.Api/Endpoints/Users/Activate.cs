@@ -25,8 +25,8 @@ internal sealed class Activate : IEndpoint
         .WithName("ActivateUser")
         .WithSummary("Activate a user account")
         .WithDescription("Activates a user account by setting IsActive to true")
-        .Produces(200)
-        .Produces(400)
+        .Produces<bool>()
+        .Produces<Error>(400)
         .Produces(404);
     }
 }

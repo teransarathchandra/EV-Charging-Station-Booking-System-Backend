@@ -32,7 +32,7 @@ internal sealed class Complete : IEndpoint
         .WithSummary("Mark todo as completed")
         .WithDescription("Marks a todo item as completed, updating its status and completion timestamp")
         .Produces(204)
-        .Produces(400)
+        .Produces<Error>(400)
         .Produces(401)
         .Produces(404)
         .RequireAuthorization();

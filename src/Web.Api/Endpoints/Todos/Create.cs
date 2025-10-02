@@ -44,8 +44,8 @@ internal sealed class Create : IEndpoint
         .WithName("CreateTodo")
         .WithSummary("Create a new todo item")
         .WithDescription("Creates a new todo item with description, due date, labels, and priority level")
-        .Produces(200)
-        .Produces(400)
+        .Produces<ObjectId>()
+        .Produces<Error>(400)
         .Produces(401)
         .RequireAuthorization();
     }
