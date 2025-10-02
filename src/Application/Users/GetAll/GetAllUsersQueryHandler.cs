@@ -82,12 +82,12 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
         // Map to response DTOs
         var userResponses = usersWithRolesList.Select(user => new UserResponse
         {
-            Id = user.Id,
+            Id = user.Id.ToString(),
             Email = user.Email,
             FirstName = user.FirstName,
             LastName = user.LastName,
             FullName = user.FullName,
-            RoleId = user.UserRoleId,
+            RoleId = user.UserRoleId.ToString(),
             RoleName = rolesDictionary.GetValueOrDefault(user.UserRoleId, "Unknown"),
             IsActive = user.IsActive,
             CreatedDate = user.CreatedDate,

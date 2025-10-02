@@ -1,0 +1,32 @@
+using Application.Abstractions.Messaging;
+using Application.Users.Activate;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.Users;
+
+internal sealed class Activate : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("users/{id}/activate", async (
+            string id, 
+            ICommandHandler<ActivateUserCommand, bool> handler,
+            CancellationToken cancellationToken) =>
+        {
+            var command = new ActivateUserCommand(id);
+
+            Result<bool> result = await handler.Handle(command, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .WithTags(Tags.Users)
+        .WithName("ActivateUser")
+        .WithSummary("Activate a user account")
+        .WithDescription("Activates a user account by setting IsActive to true")
+        .Produces(200)
+        .Produces(400)
+        .Produces(404);
+    }
+}

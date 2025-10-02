@@ -1,0 +1,32 @@
+using Application.Abstractions.Messaging;
+using Application.Users.Deactivate;
+using SharedKernel;
+using Web.Api.Extensions;
+using Web.Api.Infrastructure;
+
+namespace Web.Api.Endpoints.Users;
+
+internal sealed class Deactivate : IEndpoint
+{
+    public void MapEndpoint(IEndpointRouteBuilder app)
+    {
+        app.MapPost("users/{id}/deactivate", async (
+            string id, 
+            ICommandHandler<DeactivateUserCommand, bool> handler,
+            CancellationToken cancellationToken) =>
+        {
+            var command = new DeactivateUserCommand(id);
+
+            Result<bool> result = await handler.Handle(command, cancellationToken);
+
+            return result.Match(Results.Ok, CustomResults.Problem);
+        })
+        .WithTags(Tags.Users)
+        .WithName("DeactivateUser")
+        .WithSummary("Deactivate a user account")
+        .WithDescription("Deactivates a user account by setting IsActive to false")
+        .Produces(200)
+        .Produces(400)
+        .Produces(404);
+    }
+}
