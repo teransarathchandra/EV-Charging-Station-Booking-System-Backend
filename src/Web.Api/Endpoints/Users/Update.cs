@@ -43,6 +43,8 @@ internal sealed class Update : IEndpoint
         .WithDescription("Updates user information including email, name, role, and optionally password")
         .Produces(200)
         .Produces(400)
+        .Produces(401)
+        .Produces(403)
         .Produces(404)
         .Produces(409);
     }

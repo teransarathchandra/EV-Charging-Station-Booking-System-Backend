@@ -28,6 +28,15 @@ internal sealed class Deactivate : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
+        .WithName("DeactivateChargingStation")
+        .WithSummary("Deactivate charging station")
+        .WithDescription("Deactivates a charging station, preventing new bookings while preserving existing reservations")
+        .Produces(204)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
+        .Produces(409)
         .HasPermission(Permissions.ChargingStationsDeactivate);
     }
 }

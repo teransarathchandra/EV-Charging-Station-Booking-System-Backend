@@ -22,6 +22,14 @@ internal sealed class Delete : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
+        .WithName("DeleteEVOwner")
+        .WithSummary("Delete EV owner account")
+        .WithDescription("Permanently deletes an EV owner account and all associated data from the system")
+        .Produces(204)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.EVOwnersManage);
     }
 }

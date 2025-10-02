@@ -23,6 +23,12 @@ internal sealed class Login : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.Users);
+        .WithTags(Tags.Users)
+        .WithName("LoginUser")
+        .WithSummary("Authenticate admin user")
+        .WithDescription("Authenticates an administrative user with email and password, returns JWT access token")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401);
     }
 }

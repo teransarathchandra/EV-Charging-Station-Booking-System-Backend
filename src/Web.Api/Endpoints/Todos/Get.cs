@@ -23,6 +23,12 @@ internal sealed class Get : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Todos)
+        .WithName("GetTodos")
+        .WithSummary("Get user's todo items")
+        .WithDescription("Retrieves all todo items for the authenticated user")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
         .RequireAuthorization();
     }
 }

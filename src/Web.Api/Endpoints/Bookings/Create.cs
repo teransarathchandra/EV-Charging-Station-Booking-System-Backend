@@ -36,6 +36,14 @@ internal sealed class Create : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
+        .WithName("CreateBooking")
+        .WithSummary("Create a new booking")
+        .WithDescription("Creates a new charging station booking reservation with EV owner NIC and station ID")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.BookingsCreate);
     }
 }

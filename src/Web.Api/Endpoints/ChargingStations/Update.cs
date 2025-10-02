@@ -45,6 +45,14 @@ internal sealed class Update : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
+        .WithName("UpdateChargingStation")
+        .WithSummary("Update charging station")
+        .WithDescription("Updates an existing charging station's details including name, location, type, and slot capacity")
+        .Produces(204)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.ChargingStationsUpdate);
     }
 }

@@ -22,7 +22,15 @@ internal sealed class GetById : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .HasPermission(Permissions.UsersAccess)
-        .WithTags(Tags.Users);
+        .WithTags(Tags.Users)
+        .WithName("GetUserById")
+        .WithSummary("Get user by ID")
+        .WithDescription("Retrieves a specific administrative user by their unique identifier")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
+        .HasPermission(Permissions.UsersAccess);
     }
 }

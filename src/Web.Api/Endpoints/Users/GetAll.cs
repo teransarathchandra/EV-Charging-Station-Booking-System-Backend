@@ -27,11 +27,14 @@ internal sealed class GetAll : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .HasPermission(Permissions.UsersAccess)
         .WithTags(Tags.Users)
+        .WithName("GetAllUsers")
         .WithSummary("Get all users with pagination, search, and filtering")
         .WithDescription("Returns a paginated list of users with support for search by name/email, role filtering, active status filtering, and sorting")
-        .Produces<PaginatedUserResponse>()
-        .Produces<Error>(400);
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .HasPermission(Permissions.UsersAccess);
     }
 }

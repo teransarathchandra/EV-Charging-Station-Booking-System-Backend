@@ -41,6 +41,12 @@ internal sealed class Create : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Todos)
+        .WithName("CreateTodo")
+        .WithSummary("Create a new todo item")
+        .WithDescription("Creates a new todo item with description, due date, labels, and priority level")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
         .RequireAuthorization();
     }
 }

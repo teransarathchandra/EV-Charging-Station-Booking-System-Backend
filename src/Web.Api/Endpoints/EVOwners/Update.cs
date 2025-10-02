@@ -35,6 +35,14 @@ internal sealed class Update : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
+        .WithName("UpdateEVOwner")
+        .WithSummary("Update EV owner profile")
+        .WithDescription("Updates an existing EV owner's profile information including personal details and contact information")
+        .Produces(204)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.EVOwnersUpdate);
     }
 }

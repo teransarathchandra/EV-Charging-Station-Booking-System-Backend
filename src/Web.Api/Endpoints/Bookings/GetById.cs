@@ -29,6 +29,14 @@ internal sealed class GetById : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
+        .WithName("GetBookingById")
+        .WithSummary("Get booking by ID")
+        .WithDescription("Retrieves a specific booking reservation by its unique identifier")
+        .Produces(200)
+        .Produces(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.BookingsRead);
     }
 }
