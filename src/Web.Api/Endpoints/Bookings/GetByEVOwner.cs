@@ -23,6 +23,14 @@ internal sealed class GetByEVOwner : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
+        .WithName("GetBookingsByEVOwner")
+        .WithSummary("Get bookings by EV owner")
+        .WithDescription("Retrieves all booking reservations for a specific EV owner by their NIC")
+        .Produces<IReadOnlyList<Booking>>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.BookingsRead);
     }
 }

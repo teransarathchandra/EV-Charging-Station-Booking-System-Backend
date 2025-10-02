@@ -28,6 +28,13 @@ internal sealed class Delete : IEndpoint
             return result.Match(Results.NoContent, CustomResults.Problem);
         })
         .WithTags(Tags.Todos)
+        .WithName("DeleteTodo")
+        .WithSummary("Delete todo item")
+        .WithDescription("Permanently deletes a todo item from the user's list")
+        .Produces(204)
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(404)
         .RequireAuthorization();
     }
 }

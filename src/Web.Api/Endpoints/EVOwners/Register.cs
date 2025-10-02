@@ -35,6 +35,12 @@ internal sealed class Register : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
-        .WithTags(Tags.EVOwners);
+        .WithTags(Tags.EVOwners)
+        .WithName("RegisterEVOwner")
+        .WithSummary("Register a new EV owner")
+        .WithDescription("Creates a new EV owner account with NIC validation and password hashing")
+        .Produces<string>()
+        .Produces<Error>(400)
+        .Produces<Error>(409);
     }
 }

@@ -22,6 +22,14 @@ internal sealed class GetStats : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags("Dashboard")
+        .WithName("GetDashboardStats")
+        .WithSummary("Get dashboard statistics")
+        .WithDescription("Retrieves comprehensive dashboard statistics for an EV owner including booking counts, usage metrics, and performance data")
+        .Produces<DashboardStats>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.DashboardPersonal);
     }
 }

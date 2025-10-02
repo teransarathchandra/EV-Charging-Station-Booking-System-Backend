@@ -34,12 +34,17 @@ public static class QueryablePaginationExtensions
         foreach (Expression<Func<T, string>> property in searchProperties)
         {
             InvocationExpression propertyBody = Expression.Invoke(property, parameter);
-            System.Reflection.MethodInfo containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string), typeof(StringComparison) })!;
+            
+            // MongoDB doesn't support StringComparison.OrdinalIgnoreCase
+            // Use ToUpper() comparison instead for case-insensitive search
+            System.Reflection.MethodInfo toUpperMethod = typeof(string).GetMethod("ToUpper", Type.EmptyTypes)!;
+            MethodCallExpression propertyToUpper = Expression.Call(propertyBody, toUpperMethod);
+            
+            System.Reflection.MethodInfo containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) })!;
             MethodCallExpression containsCall = Expression.Call(
-                propertyBody,
+                propertyToUpper,
                 containsMethod,
-                Expression.Constant(searchTermUpper),
-                Expression.Constant(StringComparison.OrdinalIgnoreCase));
+                Expression.Constant(searchTermUpper));
             
             combinedExpression = combinedExpression == null 
                 ? containsCall 

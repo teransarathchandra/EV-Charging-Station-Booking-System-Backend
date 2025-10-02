@@ -25,6 +25,13 @@ internal sealed class GetNearby : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
+        .WithName("GetNearbyChargingStations")
+        .WithSummary("Get nearby charging stations")
+        .WithDescription("Finds charging stations within a specified radius from given coordinates using geospatial search")
+        .Produces<IReadOnlyList<ChargingStation>>()
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
         .HasPermission(Permissions.ChargingStationsSearch);
     }
 }

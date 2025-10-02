@@ -1,5 +1,5 @@
 using Application.Abstractions.Messaging;
-using MongoDB.Bson;
+using SharedKernel.Pagination;
 
 namespace Application.Users.GetAll;
 
@@ -18,13 +18,13 @@ public sealed record PaginatedUserResponse(
 
 public sealed record UserResponse
 {
-    public ObjectId Id { get; init; }
+    public string Id { get; init; } = string.Empty;
     public string Email { get; init; } = string.Empty;
     public string FirstName { get; init; } = string.Empty;
     public string LastName { get; init; } = string.Empty;
     public string FullName { get; init; } = string.Empty;
     public string RoleName { get; init; } = string.Empty;
-    public ObjectId RoleId { get; init; }
+    public string RoleId { get; init; } = string.Empty;
     public bool IsActive { get; init; }
     public DateTime CreatedDate { get; init; }
     public DateTime? LastLoginDate { get; init; }

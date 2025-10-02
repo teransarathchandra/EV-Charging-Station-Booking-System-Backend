@@ -28,6 +28,13 @@ internal sealed class Complete : IEndpoint
             return result.Match(Results.NoContent, CustomResults.Problem);
         })
         .WithTags(Tags.Todos)
+        .WithName("CompleteTodo")
+        .WithSummary("Mark todo as completed")
+        .WithDescription("Marks a todo item as completed, updating its status and completion timestamp")
+        .Produces(204)
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(404)
         .RequireAuthorization();
     }
 }

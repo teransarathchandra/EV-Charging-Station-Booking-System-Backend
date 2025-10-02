@@ -30,6 +30,14 @@ internal sealed class Reactivate : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.EVOwners)
+        .WithName("ReactivateEVOwner")
+        .WithSummary("Reactivate EV owner account")
+        .WithDescription("Reactivates a previously deactivated EV owner account, restoring full access to login and booking features")
+        .Produces(204)
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.EVOwnersManage);
     }
 }

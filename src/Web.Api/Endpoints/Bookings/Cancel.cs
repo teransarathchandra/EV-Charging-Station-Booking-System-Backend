@@ -36,6 +36,14 @@ internal sealed class Cancel : IEndpoint
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
+        .WithName("CancelBooking")
+        .WithSummary("Cancel a booking")
+        .WithDescription("Cancels an existing booking reservation, changing status to cancelled and freeing the time slot")
+        .Produces(204)
+        .Produces<Error>(400)
+        .Produces(401)
+        .Produces(403)
+        .Produces(404)
         .HasPermission(Permissions.BookingsCancel);
     }
 }

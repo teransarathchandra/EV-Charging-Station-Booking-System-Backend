@@ -114,6 +114,7 @@ public static class DependencyInjection
         services.AddScoped<UserSeeder>();
         services.AddScoped<EVOwnerSeeder>();
         services.AddScoped<ChargingStationSeeder>();
+        services.AddScoped<BookingSeeder>();
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<IDataSeeder>(sp => sp.GetRequiredService<DatabaseSeeder>());
 
