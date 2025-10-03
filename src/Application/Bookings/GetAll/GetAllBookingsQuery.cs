@@ -21,6 +21,9 @@ public sealed record BookingResponse
 {
     public string Id { get; init; } = string.Empty;
     public string EVOwnerNIC { get; init; } = string.Empty;
+    public string EVOwnerFirstName { get; init; } = string.Empty;
+    public string EVOwnerLastName { get; init; } = string.Empty;
+    public string EVOwnerFullName { get; init; } = string.Empty;
     public string ChargingStationId { get; init; } = string.Empty;
     public string ChargingStationName { get; init; } = string.Empty;
     public DateTime BookingDate { get; init; }
