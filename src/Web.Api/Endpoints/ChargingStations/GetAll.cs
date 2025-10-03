@@ -12,16 +12,23 @@ internal sealed class GetAll : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("charging-stations", async (
+            HttpContext context,
             IQueryHandler<GetAllChargingStationsQuery, PaginatedChargingStationResponse> handler,
             int page = 1,
             int pageSize = 10,
             string? search = null,
-            StationType? stationType = null,
             bool? isActive = null,
             string? sortBy = null,
             string? sortOrder = "asc",
             CancellationToken cancellationToken = default) =>
         {
+            // Manual parsing for case-insensitive StationType enum
+            string? typeParameter = context.Request.Query["type"];
+            if (!typeParameter.TryParseStationType(out StationType? stationType))
+            {
+                return Results.BadRequest($"Invalid station type: {typeParameter}. Valid values are: AC, DC");
+            }
+
             var query = new GetAllChargingStationsQuery(page, pageSize, search, stationType, isActive, sortBy, sortOrder);
 
             Result<PaginatedChargingStationResponse> result = await handler.Handle(query, cancellationToken);
