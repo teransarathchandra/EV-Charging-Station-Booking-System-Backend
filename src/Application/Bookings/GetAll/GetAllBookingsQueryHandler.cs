@@ -2,6 +2,7 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
 using SharedKernel;
 using SharedKernel.Pagination;
 using System.Linq.Expressions;
@@ -20,12 +21,6 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
         ["CREATEDDATE"] = b => b.CreatedDate,
         ["UPDATEDDATE"] = b => b.UpdatedDate ?? DateTime.MinValue
     };
-
-    private static readonly Expression<Func<Booking, string>>[] SearchProperties = 
-    [
-        b => b.EVOwnerNIC,
-        b => b.ChargingStationId.ToString()
-    ];
 
     public async Task<Result<PaginatedBookingResponse>> Handle(GetAllBookingsQuery query, CancellationToken cancellationToken)
     {
@@ -48,8 +43,28 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             queryable = queryable.Where(b => b.ReservationDateTime <= query.ToDate.Value);
         }
 
-        // Apply search using the generic infrastructure
-        queryable = queryable.ApplySearch(query.Search, SearchProperties);
+        // Apply search with custom logic to include station name search
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            string searchTerm = query.Search.ToUpperInvariant();
+            
+            // First, find station IDs that match the search term to avoid complex join translation issues
+            List<ObjectId> matchingStationIds = await context.ChargingStations.AsQueryable()
+#pragma warning disable CA1862 // Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+                .Where(s => s.Name.ToUpperInvariant().Contains(searchTerm))
+#pragma warning restore CA1862
+                .Select(s => s.Id)
+                .ToListAsync(cancellationToken);
+
+            // Apply search to booking fields and include bookings for matching stations
+            // This avoids the complex join that MongoDB EF Core cannot translate
+#pragma warning disable CA1862 // Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+            queryable = queryable.Where(b => 
+                b.EVOwnerNIC.ToUpperInvariant().Contains(searchTerm) ||
+                b.Id.ToString().ToUpperInvariant().Contains(searchTerm) ||
+                matchingStationIds.Contains(b.ChargingStationId));
+#pragma warning restore CA1862
+        }
 
         // Apply sorting using the generic infrastructure
         queryable = queryable.ApplySorting(query.SortBy, query.SortOrder, SortMappings);
