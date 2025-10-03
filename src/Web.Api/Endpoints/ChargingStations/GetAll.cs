@@ -12,16 +12,39 @@ internal sealed class GetAll : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("charging-stations", async (
+            HttpContext context,
             IQueryHandler<GetAllChargingStationsQuery, PaginatedChargingStationResponse> handler,
             int page = 1,
             int pageSize = 10,
             string? search = null,
-            StationType? stationType = null,
-            bool? isActive = null,
             string? sortBy = null,
             string? sortOrder = "asc",
             CancellationToken cancellationToken = default) =>
         {
+            // Manual parsing for case-insensitive StationType enum
+            string? typeParameter = context.Request.Query["type"];
+            if (!typeParameter.TryParseStationType(out StationType? stationType))
+            {
+                return Results.BadRequest($"Invalid station type: {typeParameter}. Valid values are: AC, DC");
+            }
+
+            // Manual parsing for case-insensitive StationStatus enum (status parameter)
+            string? statusParameter = context.Request.Query["status"];
+            if (!statusParameter.TryParseStationStatus(out StationStatus? stationStatus))
+            {
+                return Results.BadRequest($"Invalid station status: {statusParameter}. Valid values are: Active, Inactive, Maintenance");
+            }
+
+            // Convert StationStatus enum to IsActive boolean for the query
+            bool? isActive = stationStatus switch
+            {
+                StationStatus.Active => true,
+                StationStatus.Inactive => false,
+                StationStatus.Maintenance => false, // Treat maintenance as inactive
+                null => null, // No filter applied
+                _ => null // Handle any future enum values
+            };
+
             var query = new GetAllChargingStationsQuery(page, pageSize, search, stationType, isActive, sortBy, sortOrder);
 
             Result<PaginatedChargingStationResponse> result = await handler.Handle(query, cancellationToken);

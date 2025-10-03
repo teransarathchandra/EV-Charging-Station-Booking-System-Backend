@@ -16,14 +16,21 @@ internal sealed class GetAll : IEndpoint
             int page = 1,
             int pageSize = 10,
             string? search = null,
-            BookingStatus? status = null,
+            string? status = null,
             DateTime? fromDate = null,
             DateTime? toDate = null,
             string? sortBy = null,
             string? sortOrder = "desc",
             CancellationToken cancellationToken = default) =>
         {
-            var query = new GetAllBookingsQuery(page, pageSize, search, status, fromDate, toDate, sortBy, sortOrder);
+            // Parse status parameter manually with case-insensitive handling
+            BookingStatus? bookingStatus = null;
+            if (!string.IsNullOrWhiteSpace(status) && !status.TryParseBookingStatus(out bookingStatus))
+            {
+                return Results.BadRequest($"Invalid status value '{status}'. Valid values are: {string.Join(", ", Enum.GetNames<BookingStatus>())}");
+            }
+
+            var query = new GetAllBookingsQuery(page, pageSize, search, bookingStatus, fromDate, toDate, sortBy, sortOrder);
 
             Result<PaginatedBookingResponse> result = await handler.Handle(query, cancellationToken);
 
