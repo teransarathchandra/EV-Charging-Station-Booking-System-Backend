@@ -9,13 +9,10 @@ namespace Web.Api.Endpoints.Bookings;
 
 internal sealed class Cancel : IEndpoint
 {
-    public sealed record Request(string CancelledBy);
-
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPatch("bookings/{id}/cancel", async (
+        app.MapDelete("bookings/{id}", async (
             string id,
-            Request request,
             ICommandHandler<CancelBookingCommand> handler,
             CancellationToken cancellationToken) =>
         {
@@ -24,10 +21,7 @@ internal sealed class Cancel : IEndpoint
                 return Results.BadRequest("Invalid ID format");
             }
 
-            if (!ObjectId.TryParse(request.CancelledBy, out ObjectId cancelledBy))
-            {
-                return Results.BadRequest("Invalid CancelledBy format");
-            }
+            var cancelledBy = ObjectId.GenerateNewId();
 
             CancelBookingCommand command = new(objectId, cancelledBy);
 

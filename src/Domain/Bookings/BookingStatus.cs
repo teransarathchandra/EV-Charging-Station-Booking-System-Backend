@@ -6,9 +6,11 @@ public enum BookingStatus
     
     Approved = 1,
     
-    Cancelled = 2,
+    Rejected = 2,
     
-    Completed = 3,
+    Cancelled = 3,
     
-    InProgress = 4
+    Completed = 4,
+    
+    InProgress = 5
 }
