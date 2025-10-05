@@ -11,7 +11,7 @@ internal sealed class Approve : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPatch("bookings/{id}/approve", async (
+        app.MapPost("bookings/{id}/approve", async (
             string id,
             ICommandHandler<ApproveBookingCommand> handler,
             CancellationToken cancellationToken) =>

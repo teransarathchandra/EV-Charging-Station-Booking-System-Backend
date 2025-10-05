@@ -11,6 +11,11 @@ public sealed class Booking : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; set; }
 
+    [BsonElement("bookingNumber")]
+    [Required]
+    [StringLength(10)]
+    public string BookingNumber { get; set; }
+
     [BsonElement("evOwnerNIC")]
     [Required]
     [StringLength(20)]
@@ -53,11 +58,16 @@ public sealed class Booking : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId? CancelledBy { get; set; }
 
+    [BsonElement("cancellationReason")]
+    [StringLength(500)]
+    public string? CancellationReason { get; set; }
+
     public Booking()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         BookingDate = DateTime.UtcNow;
+        BookingNumber = GenerateBookingNumber();
     }
 
     public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime) : this()
@@ -65,6 +75,15 @@ public sealed class Booking : Entity
         EVOwnerNIC = evOwnerNIC;
         ChargingStationId = chargingStationId;
         ReservationDateTime = reservationDateTime;
+    }
+
+    private string GenerateBookingNumber()
+    {
+        DateTime timestamp = Id.CreationTime;
+        long ticks = timestamp.Ticks;
+        long remainder = ticks % 999999;
+        long bookingNumber = remainder + 1;
+        return $"B{bookingNumber:D6}";
     }
 
     public bool IsReservationWithinAllowedTimeframe()
@@ -92,7 +111,7 @@ public sealed class Booking : Entity
         UpdatedDate = DateTime.UtcNow;
     }
 
-    public void Cancel(ObjectId cancelledBy)
+    public void Cancel(ObjectId? cancelledBy, string cancellationReason)
     {
         if (!CanBeModified())
         {
@@ -102,25 +121,15 @@ public sealed class Booking : Entity
         Status = BookingStatus.Cancelled;
         CancelledDate = DateTime.UtcNow;
         CancelledBy = cancelledBy;
-        UpdatedDate = DateTime.UtcNow;
-    }
-
-    public void StartCharging()
-    {
-        if (Status != BookingStatus.Approved)
-        {
-            throw new InvalidOperationException("Only approved bookings can be started.");
-        }
-
-        Status = BookingStatus.InProgress;
+        CancellationReason = cancellationReason;
         UpdatedDate = DateTime.UtcNow;
     }
 
     public void Complete()
     {
-        if (Status != BookingStatus.InProgress)
+        if (Status != BookingStatus.Approved)
         {
-            throw new InvalidOperationException("Only in-progress bookings can be completed.");
+            throw new InvalidOperationException("Only approved bookings can be completed.");
         }
 
         Status = BookingStatus.Completed;

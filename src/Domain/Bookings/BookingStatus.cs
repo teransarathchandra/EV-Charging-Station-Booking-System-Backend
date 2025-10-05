@@ -8,7 +8,5 @@ public enum BookingStatus
     
     Cancelled = 2,
     
-    Completed = 3,
-    
-    InProgress = 4
+    Completed = 3
 }

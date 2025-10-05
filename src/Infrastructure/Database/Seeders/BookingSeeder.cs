@@ -23,9 +23,6 @@ internal sealed class BookingSeeder(
         new("987654321V", "BIA Airport EV Terminal", -2, 9, 0, BookingStatus.Cancelled, null),
         new("123456789V", "Kandy City Center Hub", -1, 11, 0, BookingStatus.Cancelled, null),
         
-        // Current/Today bookings - InProgress
-        new("987654321V", "Temple of Tooth EV Point", 0, 13, 0, BookingStatus.InProgress, "QR_INPROGRESS_001"),
-        
         // Future approved bookings (next few days)
         new("123456789V", "Galle Fort Heritage Station", 1, 10, 0, BookingStatus.Approved, "QR_APPROVED_001"),
         new("987654321V", "Negombo Beach Resort Hub", 1, 15, 0, BookingStatus.Approved, "QR_APPROVED_002"),
@@ -110,23 +107,21 @@ internal sealed class BookingSeeder(
         switch (bookingData.Status)
         {
             case BookingStatus.Approved:
-            case BookingStatus.InProgress:
-            case BookingStatus.Completed:
                 booking.QRCode = bookingData.QRCode;
                 booking.UpdatedDate = bookingDate.AddHours(1); // Approved 1 hour after booking
+                break;
+                
+            case BookingStatus.Completed:
+                booking.QRCode = bookingData.QRCode;
+                booking.UpdatedDate = reservationDateTime.AddHours(2); // Completed 2 hours after reservation time
                 break;
                 
             case BookingStatus.Cancelled:
                 booking.CancelledDate = bookingDate.AddHours(2); // Cancelled 2 hours after booking
                 booking.UpdatedDate = booking.CancelledDate;
+                booking.CancellationReason = "Seeded cancellation for testing purposes";
                 // Set cancelled by the user themselves (would need user ID, but using EVOwner for simplicity)
                 break;
-        }
-
-        // For completed bookings, set completion time
-        if (bookingData.Status == BookingStatus.Completed)
-        {
-            booking.UpdatedDate = reservationDateTime.AddHours(2); // Completed 2 hours after start time
         }
 
         context.Bookings.Add(booking);
