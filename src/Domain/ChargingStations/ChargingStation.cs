@@ -11,6 +11,11 @@ public sealed class ChargingStation : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; set; }
 
+    [BsonElement("stationCode")]
+    [Required]
+    [StringLength(10)]
+    public string StationCode { get; set; }
+
     [BsonElement("name")]
     [Required]
     [StringLength(200)]
@@ -57,6 +62,7 @@ public sealed class ChargingStation : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         Schedule = new List<TimeSlot>();
+        StationCode = string.Empty;
         InitializeDefaultSchedule();
     }
 
@@ -70,6 +76,7 @@ public sealed class ChargingStation : Entity
         TotalSlots = totalSlots;
         AvailableSlots = totalSlots;
         CreatedBy = createdBy;
+        StationCode = GenerateStationCode();
     }
 
     public void AddTimeSlot(TimeSlot timeSlot)
@@ -130,6 +137,17 @@ public sealed class ChargingStation : Entity
                 });
             }
         }
+    }
+
+    private string GenerateStationCode()
+    {
+        DateTime timestamp = Id.CreationTime;
+        long ticks = timestamp.Ticks;
+        long remainder = ticks % 999;
+        long stationNumber = remainder + 1;
+        
+        string prefix = StationType == StationType.AC ? "AC" : "DC";
+        return $"{prefix}{stationNumber:D3}";
     }
 }
 

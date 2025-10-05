@@ -11,6 +11,11 @@ public sealed class Booking : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId Id { get; set; }
 
+    [BsonElement("bookingNumber")]
+    [Required]
+    [StringLength(10)]
+    public string BookingNumber { get; set; }
+
     [BsonElement("evOwnerNIC")]
     [Required]
     [StringLength(20)]
@@ -58,6 +63,7 @@ public sealed class Booking : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         BookingDate = DateTime.UtcNow;
+        BookingNumber = GenerateBookingNumber();
     }
 
     public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime) : this()
@@ -65,6 +71,15 @@ public sealed class Booking : Entity
         EVOwnerNIC = evOwnerNIC;
         ChargingStationId = chargingStationId;
         ReservationDateTime = reservationDateTime;
+    }
+
+    private string GenerateBookingNumber()
+    {
+        DateTime timestamp = Id.CreationTime;
+        long ticks = timestamp.Ticks;
+        long remainder = ticks % 999999;
+        long bookingNumber = remainder + 1;
+        return $"B{bookingNumber:D6}";
     }
 
     public bool IsReservationWithinAllowedTimeframe()
