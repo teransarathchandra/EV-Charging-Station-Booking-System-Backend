@@ -111,7 +111,7 @@ public sealed class Booking : Entity
         UpdatedDate = DateTime.UtcNow;
     }
 
-    public void Cancel(ObjectId cancelledBy, string cancellationReason)
+    public void Cancel(ObjectId? cancelledBy, string cancellationReason)
     {
         if (!CanBeModified())
         {

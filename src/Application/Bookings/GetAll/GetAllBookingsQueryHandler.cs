@@ -136,6 +136,9 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
                 UpdatedDate = booking.UpdatedDate,
                 CancelledDate = booking.CancelledDate,
                 CancelledBy = booking.CancelledBy?.ToString(),
+                CancelledByName = null,
+                CancelledByRole = null,
+                CancellationReason = booking.CancellationReason,
                 CanBeModified = booking.CanBeModified()
             };
         }).ToList();

@@ -36,6 +36,9 @@ public sealed record BookingResponse
     public DateTime? UpdatedDate { get; init; }
     public DateTime? CancelledDate { get; init; }
     public string? CancelledBy { get; init; }
+    public string? CancelledByName { get; init; }
+    public string? CancelledByRole { get; init; }
+    public string? CancellationReason { get; init; }
     public bool CanBeModified { get; init; }
 }
 

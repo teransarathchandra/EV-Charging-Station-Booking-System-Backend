@@ -1,3 +1,4 @@
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.Bookings.Cancel;
 using MongoDB.Bson;
@@ -17,6 +18,7 @@ internal sealed class Cancel : IEndpoint
             string id,
             Request request,
             ICommandHandler<CancelBookingCommand> handler,
+            IUserContext userContext,
             CancellationToken cancellationToken) =>
         {
             if (!ObjectId.TryParse(id, out ObjectId objectId))
@@ -29,9 +31,9 @@ internal sealed class Cancel : IEndpoint
                 return Results.BadRequest("Cancellation reason is required");
             }
 
-            var cancelledBy = ObjectId.GenerateNewId();
+            ObjectId? cancelledByObjectId = userContext.IsAdminUser ? userContext.UserId : null;
 
-            CancelBookingCommand command = new(objectId, cancelledBy, request.CancellationReason);
+            CancelBookingCommand command = new(objectId, cancelledByObjectId, request.CancellationReason);
 
             Result result = await handler.Handle(command, cancellationToken);
 

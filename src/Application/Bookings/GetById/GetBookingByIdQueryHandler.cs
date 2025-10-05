@@ -37,6 +37,43 @@ internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
         string stationName = chargingStation?.Name ?? "Unknown Station";
         string stationCode = chargingStation?.StationCode ?? "UNKNOWN";
 
+        // Get cancellation user information if booking was cancelled
+        string? cancelledByName = null;
+        string? cancelledByRole = null;
+        if (booking.CancelledBy.HasValue)
+        {
+            // Check if cancelled by admin user first
+            Domain.Users.User? cancelUser = await context.Users
+                .FirstOrDefaultAsync(u => u.Id == booking.CancelledBy.Value, cancellationToken);
+            
+            if (cancelUser is not null)
+            {
+                Domain.UserRoles.UserRole? userRole = await context.UserRoles
+                    .FirstOrDefaultAsync(ur => ur.Id == cancelUser.UserRoleId, cancellationToken);
+                
+                cancelledByName = $"{cancelUser.FirstName} {cancelUser.LastName}".Trim();
+                cancelledByRole = userRole?.Name ?? "Admin";
+            }
+            else
+            {
+                cancelledByName = "Unknown User";
+                cancelledByRole = "Unknown";
+            }
+        }
+        else if (booking.Status == BookingStatus.Cancelled)
+        {
+            if (evOwner is not null)
+            {
+                cancelledByName = $"{evOwner.FirstName} {evOwner.LastName}".Trim();
+                cancelledByRole = "EV Owner";
+            }
+            else
+            {
+                cancelledByName = "Self-Cancelled";
+                cancelledByRole = "EV Owner";
+            }
+        }
+
         var response = new BookingResponse
         {
             Id = booking.Id.ToString(),
@@ -56,6 +93,9 @@ internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
             UpdatedDate = booking.UpdatedDate,
             CancelledDate = booking.CancelledDate,
             CancelledBy = booking.CancelledBy?.ToString(),
+            CancelledByName = cancelledByName,
+            CancelledByRole = cancelledByRole,
+            CancellationReason = booking.CancellationReason,
             CanBeModified = booking.CanBeModified()
         };
 
