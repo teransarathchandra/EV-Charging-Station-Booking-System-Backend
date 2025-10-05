@@ -1,6 +1,7 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Bson;
 using SharedKernel;
@@ -117,29 +118,17 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             string stationName = station?.Name ?? "Unknown Station";
             string stationCode = station?.StationCode ?? "UNKNOWN";
 
-            return new BookingResponse
+            BookingResponse mappedBooking = booking.Adapt<BookingResponse>();
+            
+            return mappedBooking with
             {
-                Id = booking.Id.ToString(),
-                BookingNumber = booking.BookingNumber,
-                EVOwnerNIC = booking.EVOwnerNIC,
                 EVOwnerFirstName = firstName,
                 EVOwnerLastName = lastName,
                 EVOwnerFullName = fullName,
-                ChargingStationId = booking.ChargingStationId.ToString(),
                 StationCode = stationCode,
                 ChargingStationName = stationName,
-                BookingDate = booking.BookingDate,
-                ReservationDateTime = booking.ReservationDateTime,
-                Status = booking.Status,
-                QRCode = booking.QRCode,
-                CreatedDate = booking.CreatedDate,
-                UpdatedDate = booking.UpdatedDate,
-                CancelledDate = booking.CancelledDate,
-                CancelledBy = booking.CancelledBy?.ToString(),
                 CancelledByName = null,
-                CancelledByRole = null,
-                CancellationReason = booking.CancellationReason,
-                CanBeModified = booking.CanBeModified()
+                CancelledByRole = null
             };
         }).ToList();
 

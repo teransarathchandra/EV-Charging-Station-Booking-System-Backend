@@ -1,9 +1,10 @@
 ﻿using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
+using Application.Todos.Get;
 using Domain.Todos;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
-using MongoDB.Bson;
 using SharedKernel;
 
 namespace Application.Todos.GetById;
@@ -15,17 +16,7 @@ internal sealed class GetTodoByIdQueryHandler(IApplicationDbContext context, IUs
     {
         TodoResponse? todo = await context.TodoItems
             .Where(todoItem => todoItem.Id == query.TodoItemId && todoItem.UserId == userContext.UserId)
-            .Select(todoItem => new TodoResponse
-            {
-                Id = todoItem.Id,
-                UserId = todoItem.UserId,
-                Description = todoItem.Description,
-                DueDate = todoItem.DueDate,
-                Labels = todoItem.Labels,
-                IsCompleted = todoItem.IsCompleted,
-                CreatedAt = todoItem.CreatedAt,
-                CompletedAt = todoItem.CompletedAt
-            })
+            .ProjectToType<TodoResponse>()
             .SingleOrDefaultAsync(cancellationToken);
 
         if (todo is null)

@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using Web.Api.Infrastructure;
+using Web.Api.Mappings;
 
 namespace Web.Api;
 
@@ -30,6 +31,8 @@ public static class DependencyInjection
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
+
+        WebApiMappingConfig.Configure();
 
         return services;
     }
