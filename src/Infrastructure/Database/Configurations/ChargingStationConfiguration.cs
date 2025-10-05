@@ -10,6 +10,10 @@ internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<Ch
     {
         builder.HasKey(cs => cs.Id);
 
+        builder.Property(cs => cs.StationCode)
+            .IsRequired()
+            .HasMaxLength(10);
+
         builder.Property(cs => cs.Name)
             .IsRequired()
             .HasMaxLength(200);

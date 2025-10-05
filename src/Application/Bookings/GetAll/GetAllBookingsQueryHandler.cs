@@ -95,7 +95,7 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             .Where(cs => chargingStationIds.Contains(cs.Id))
             .ToListAsync(cancellationToken);
         
-        var stationsDictionary = stations.ToDictionary(s => s.Id, s => s.Name);
+        var stationsDictionary = stations.ToDictionary(s => s.Id, s => new { s.Name, s.StationCode });
 
         // Get EV Owner information for mapping
         var evOwnerNICs = pagedResult.Data.Select(b => b.EVOwnerNIC).Distinct().ToList();
@@ -113,15 +113,21 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             string lastName = evOwner?.LastName ?? "User";
             string fullName = $"{firstName} {lastName}".Trim();
 
+            var station = stationsDictionary.GetValueOrDefault(booking.ChargingStationId);
+            string stationName = station?.Name ?? "Unknown Station";
+            string stationCode = station?.StationCode ?? "UNKNOWN";
+
             return new BookingResponse
             {
                 Id = booking.Id.ToString(),
+                BookingNumber = booking.BookingNumber,
                 EVOwnerNIC = booking.EVOwnerNIC,
                 EVOwnerFirstName = firstName,
                 EVOwnerLastName = lastName,
                 EVOwnerFullName = fullName,
                 ChargingStationId = booking.ChargingStationId.ToString(),
-                ChargingStationName = stationsDictionary.GetValueOrDefault(booking.ChargingStationId, "Unknown Station"),
+                StationCode = stationCode,
+                ChargingStationName = stationName,
                 BookingDate = booking.BookingDate,
                 ReservationDateTime = booking.ReservationDateTime,
                 Status = booking.Status,

@@ -10,6 +10,10 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
     {
         builder.HasKey(b => b.Id);
 
+        builder.Property(b => b.BookingNumber)
+            .IsRequired()
+            .HasMaxLength(10);
+
         builder.Property(b => b.EVOwnerNIC)
             .IsRequired()
             .HasMaxLength(20);
