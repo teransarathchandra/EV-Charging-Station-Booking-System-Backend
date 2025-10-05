@@ -6,7 +6,7 @@ build-docker-image:
   image: docker:20.10.7
   services:
     - docker:dind
-  variables:
+  variables:  
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
   script:
