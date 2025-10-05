@@ -1,3 +1,4 @@
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.Bookings.Cancel;
 using MongoDB.Bson;
@@ -9,14 +10,15 @@ namespace Web.Api.Endpoints.Bookings;
 
 internal sealed class Cancel : IEndpoint
 {
-    public sealed record Request(string CancelledBy);
+    public sealed record Request(string CancellationReason);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPatch("bookings/{id}/cancel", async (
+        app.MapPost("bookings/{id}/cancel", async (
             string id,
             Request request,
             ICommandHandler<CancelBookingCommand> handler,
+            IUserContext userContext,
             CancellationToken cancellationToken) =>
         {
             if (!ObjectId.TryParse(id, out ObjectId objectId))
@@ -24,12 +26,14 @@ internal sealed class Cancel : IEndpoint
                 return Results.BadRequest("Invalid ID format");
             }
 
-            if (!ObjectId.TryParse(request.CancelledBy, out ObjectId cancelledBy))
+            if (string.IsNullOrWhiteSpace(request.CancellationReason))
             {
-                return Results.BadRequest("Invalid CancelledBy format");
+                return Results.BadRequest("Cancellation reason is required");
             }
 
-            CancelBookingCommand command = new(objectId, cancelledBy);
+            ObjectId? cancelledByObjectId = userContext.IsAdminUser ? userContext.UserId : null;
+
+            CancelBookingCommand command = new(objectId, cancelledByObjectId, request.CancellationReason);
 
             Result result = await handler.Handle(command, cancellationToken);
 
@@ -38,7 +42,7 @@ internal sealed class Cancel : IEndpoint
         .WithTags(Tags.Bookings)
         .WithName("CancelBooking")
         .WithSummary("Cancel a booking")
-        .WithDescription("Cancels an existing booking reservation, changing status to cancelled and freeing the time slot")
+        .WithDescription("Cancels an existing booking reservation with a reason, changing status to cancelled and freeing the time slot")
         .Produces(204)
         .Produces<Error>(400)
         .Produces(401)

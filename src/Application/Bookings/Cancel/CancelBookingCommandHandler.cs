@@ -38,7 +38,7 @@ internal sealed class CancelBookingCommandHandler(IApplicationDbContext context)
                 Error.Conflict("Booking.AlreadyCompleted", "Cannot cancel a completed booking"));
         }
 
-        booking.Cancel(command.CancelledBy);
+        booking.Cancel(command.CancelledBy, command.CancellationReason);
 
         await context.SaveChangesAsync(cancellationToken);
 

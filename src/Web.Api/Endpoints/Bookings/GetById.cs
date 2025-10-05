@@ -1,6 +1,6 @@
 using Application.Abstractions.Messaging;
+using Application.Bookings.GetAll;
 using Application.Bookings.GetById;
-using Domain.Bookings;
 using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
@@ -14,7 +14,7 @@ internal sealed class GetById : IEndpoint
     {
         app.MapGet("bookings/{id}", async (
             string id,
-            IQueryHandler<GetBookingByIdQuery, Booking> handler,
+            IQueryHandler<GetBookingByIdQuery, BookingResponse> handler,
             CancellationToken cancellationToken) =>
         {
             if (!ObjectId.TryParse(id, out ObjectId objectId))
@@ -24,7 +24,7 @@ internal sealed class GetById : IEndpoint
 
             GetBookingByIdQuery query = new(objectId);
 
-            Result<Booking> result = await handler.Handle(query, cancellationToken);
+            Result<BookingResponse> result = await handler.Handle(query, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
@@ -32,7 +32,7 @@ internal sealed class GetById : IEndpoint
         .WithName("GetBookingById")
         .WithSummary("Get booking by ID")
         .WithDescription("Retrieves a specific booking reservation by its unique identifier")
-        .Produces<Booking>()
+        .Produces<BookingResponse>()
         .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
