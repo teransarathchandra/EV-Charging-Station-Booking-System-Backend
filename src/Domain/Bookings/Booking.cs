@@ -92,6 +92,17 @@ public sealed class Booking : Entity
         UpdatedDate = DateTime.UtcNow;
     }
 
+    public void Reject()
+    {
+        if (Status != BookingStatus.Pending)
+        {
+            throw new InvalidOperationException("Only pending bookings can be rejected.");
+        }
+
+        Status = BookingStatus.Rejected;
+        UpdatedDate = DateTime.UtcNow;
+    }
+
     public void Cancel(ObjectId cancelledBy)
     {
         if (!CanBeModified())
