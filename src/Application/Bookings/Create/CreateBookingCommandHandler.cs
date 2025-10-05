@@ -50,8 +50,7 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
         bool hasActiveBooking = await context.Bookings
             .AnyAsync(b => b.EVOwnerNIC == command.EVOwnerNIC &&
                           (b.Status == BookingStatus.Pending ||
-                           b.Status == BookingStatus.Approved ||
-                           b.Status == BookingStatus.InProgress), cancellationToken);
+                           b.Status == BookingStatus.Approved), cancellationToken);
 
         if (hasActiveBooking)
         {

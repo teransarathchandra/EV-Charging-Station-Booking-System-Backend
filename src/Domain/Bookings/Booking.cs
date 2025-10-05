@@ -58,6 +58,10 @@ public sealed class Booking : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public ObjectId? CancelledBy { get; set; }
 
+    [BsonElement("cancellationReason")]
+    [StringLength(500)]
+    public string? CancellationReason { get; set; }
+
     public Booking()
     {
         Id = ObjectId.GenerateNewId();
@@ -107,18 +111,7 @@ public sealed class Booking : Entity
         UpdatedDate = DateTime.UtcNow;
     }
 
-    public void Reject()
-    {
-        if (Status != BookingStatus.Pending)
-        {
-            throw new InvalidOperationException("Only pending bookings can be rejected.");
-        }
-
-        Status = BookingStatus.Rejected;
-        UpdatedDate = DateTime.UtcNow;
-    }
-
-    public void Cancel(ObjectId cancelledBy)
+    public void Cancel(ObjectId cancelledBy, string cancellationReason)
     {
         if (!CanBeModified())
         {
@@ -128,25 +121,15 @@ public sealed class Booking : Entity
         Status = BookingStatus.Cancelled;
         CancelledDate = DateTime.UtcNow;
         CancelledBy = cancelledBy;
-        UpdatedDate = DateTime.UtcNow;
-    }
-
-    public void StartCharging()
-    {
-        if (Status != BookingStatus.Approved)
-        {
-            throw new InvalidOperationException("Only approved bookings can be started.");
-        }
-
-        Status = BookingStatus.InProgress;
+        CancellationReason = cancellationReason;
         UpdatedDate = DateTime.UtcNow;
     }
 
     public void Complete()
     {
-        if (Status != BookingStatus.InProgress)
+        if (Status != BookingStatus.Approved)
         {
-            throw new InvalidOperationException("Only in-progress bookings can be completed.");
+            throw new InvalidOperationException("Only approved bookings can be completed.");
         }
 
         Status = BookingStatus.Completed;

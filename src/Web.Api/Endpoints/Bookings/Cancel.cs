@@ -9,10 +9,13 @@ namespace Web.Api.Endpoints.Bookings;
 
 internal sealed class Cancel : IEndpoint
 {
+    public sealed record Request(string CancellationReason);
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("bookings/{id}", async (
+        app.MapPost("bookings/{id}/cancel", async (
             string id,
+            Request request,
             ICommandHandler<CancelBookingCommand> handler,
             CancellationToken cancellationToken) =>
         {
@@ -21,9 +24,14 @@ internal sealed class Cancel : IEndpoint
                 return Results.BadRequest("Invalid ID format");
             }
 
+            if (string.IsNullOrWhiteSpace(request.CancellationReason))
+            {
+                return Results.BadRequest("Cancellation reason is required");
+            }
+
             var cancelledBy = ObjectId.GenerateNewId();
 
-            CancelBookingCommand command = new(objectId, cancelledBy);
+            CancelBookingCommand command = new(objectId, cancelledBy, request.CancellationReason);
 
             Result result = await handler.Handle(command, cancellationToken);
 
@@ -32,7 +40,7 @@ internal sealed class Cancel : IEndpoint
         .WithTags(Tags.Bookings)
         .WithName("CancelBooking")
         .WithSummary("Cancel a booking")
-        .WithDescription("Cancels an existing booking reservation, changing status to cancelled and freeing the time slot")
+        .WithDescription("Cancels an existing booking reservation with a reason, changing status to cancelled and freeing the time slot")
         .Produces(204)
         .Produces<Error>(400)
         .Produces(401)
