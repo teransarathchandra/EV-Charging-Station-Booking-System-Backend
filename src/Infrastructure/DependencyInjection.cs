@@ -8,6 +8,7 @@ using Infrastructure.Authorization;
 using Infrastructure.Database;
 using Infrastructure.Database.Seeders;
 using Infrastructure.DomainEvents;
+using Infrastructure.Maps;
 using Infrastructure.Services;
 using Infrastructure.Time;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -41,6 +42,8 @@ public static class DependencyInjection
 
         services.AddScoped<IQRCodeService, QRCodeService>();
 
+        services.AddHttpClient<IGooglePlacesService, GooglePlacesService>();
+       
         return services;
     }
 
