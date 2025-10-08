@@ -3,16 +3,16 @@ using Application.Abstractions.Messaging;
 namespace Application.Dashboard;
 
 public sealed record DailyTrendData(
-    string Date,
-    int Total,
-    int Completed,
-    int Cancelled);
+    string date,
+    int total,
+    int completed,
+    int cancelled);
 
 public sealed record GetDailyBookingsTrendQuery(int Days = 14) : IQuery<IReadOnlyList<DailyTrendData>>;
 
 public sealed record DistributionData(
-    string Label,
-    int Value);
+    string label,
+    int value);
 
 public sealed record GetAcDcDistributionQuery(int Days = 7) : IQuery<IReadOnlyList<DistributionData>>;
 
