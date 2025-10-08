@@ -1,4 +1,5 @@
 using MongoDB.Bson;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
@@ -8,13 +9,18 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
-internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext context)
+internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetDailyBookingsTrendQuery, IReadOnlyList<DailyTrendData>>
 {
     public async Task<Result<IReadOnlyList<DailyTrendData>>> Handle(GetDailyBookingsTrendQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
         DateTime startDate = utcNow.Date.AddDays(-query.Days);
+
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
 
         // Generate daily trend data
         List<DailyTrendData> trendData = new();
@@ -24,16 +30,23 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
             DateTime dayStart = startDate.AddDays(i);
             DateTime dayEnd = dayStart.AddDays(1);
             
-            int totalBookings = await context.Bookings
-                .CountAsync(b => b.CreatedDate >= dayStart && b.CreatedDate < dayEnd, cancellationToken);
+            IQueryable<Booking> bookingsQuery = context.Bookings
+                .Where(b => b.CreatedDate >= dayStart && b.CreatedDate < dayEnd);
+
+            // Apply station filtering for Station Operators
+            if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+            {
+                bookingsQuery = bookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+            }
+            
+            int totalBookings = await bookingsQuery
+                .CountAsync(cancellationToken);
                 
-            int completedBookings = await context.Bookings
-                .CountAsync(b => b.CreatedDate >= dayStart && b.CreatedDate < dayEnd &&
-                               b.Status == BookingStatus.Completed, cancellationToken);
+            int completedBookings = await bookingsQuery
+                .CountAsync(b => b.Status == BookingStatus.Completed, cancellationToken);
                                
-            int cancelledBookings = await context.Bookings
-                .CountAsync(b => b.CreatedDate >= dayStart && b.CreatedDate < dayEnd &&
-                               b.Status == BookingStatus.Cancelled, cancellationToken);
+            int cancelledBookings = await bookingsQuery
+                .CountAsync(b => b.Status == BookingStatus.Cancelled, cancellationToken);
 
             trendData.Add(new DailyTrendData(
                 dayStart.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
@@ -46,7 +59,7 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
     }
 }
 
-internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext context)
+internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetAcDcDistributionQuery, IReadOnlyList<DistributionData>>
 {
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetAcDcDistributionQuery query, CancellationToken cancellationToken)
@@ -55,17 +68,36 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
         DateTime startDate = utcNow.Date.AddDays(-query.Days);
         DateTime endDate = utcNow.Date.AddDays(1);
 
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
+
         // Get AC station IDs first
-        List<ObjectId> acStationIds = await context.ChargingStations
+        IQueryable<ObjectId> acStationQuery = context.ChargingStations
             .Where(s => s.StationType == StationType.AC)
-            .Select(s => s.Id)
-            .ToListAsync(cancellationToken);
+            .Select(s => s.Id);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            acStationQuery = acStationQuery.Where(id => assignedStationIds.Contains(id));
+        }
+
+        List<ObjectId> acStationIds = await acStationQuery.ToListAsync(cancellationToken);
 
         // Get DC station IDs first  
-        List<ObjectId> dcStationIds = await context.ChargingStations
+        IQueryable<ObjectId> dcStationQuery = context.ChargingStations
             .Where(s => s.StationType == StationType.DC)
-            .Select(s => s.Id)
-            .ToListAsync(cancellationToken);
+            .Select(s => s.Id);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            dcStationQuery = dcStationQuery.Where(id => assignedStationIds.Contains(id));
+        }
+
+        List<ObjectId> dcStationIds = await dcStationQuery.ToListAsync(cancellationToken);
 
         // Count AC sessions
         int acSessions = await context.Bookings
@@ -93,7 +125,7 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
     }
 }
 
-internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbContext context)
+internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetBookingStatusDistributionQuery, IReadOnlyList<DistributionData>>
 {
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetBookingStatusDistributionQuery query, CancellationToken cancellationToken)
@@ -102,25 +134,34 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
         DateTime todayStart = utcNow.Date;
         DateTime todayEnd = todayStart.AddDays(1);
 
-        int pendingCount = await context.Bookings
-            .CountAsync(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd &&
-                           b.Status == BookingStatus.Pending, cancellationToken);
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
 
-        int approvedCount = await context.Bookings
-            .CountAsync(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd &&
-                           b.Status == BookingStatus.Approved, cancellationToken);
+        IQueryable<Booking> bookingsQuery = context.Bookings
+            .Where(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd);
 
-        int inProgressCount = await context.Bookings
-            .CountAsync(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd &&
-                           b.Status == BookingStatus.Approved, cancellationToken);
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            bookingsQuery = bookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
 
-        int completedCount = await context.Bookings
-            .CountAsync(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd &&
-                           b.Status == BookingStatus.Completed, cancellationToken);
+        int pendingCount = await bookingsQuery
+            .CountAsync(b => b.Status == BookingStatus.Pending, cancellationToken);
 
-        int cancelledCount = await context.Bookings
-            .CountAsync(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd &&
-                           b.Status == BookingStatus.Cancelled, cancellationToken);
+        int approvedCount = await bookingsQuery
+            .CountAsync(b => b.Status == BookingStatus.Approved, cancellationToken);
+
+        int inProgressCount = await bookingsQuery
+            .CountAsync(b => b.Status == BookingStatus.Approved, cancellationToken);
+
+        int completedCount = await bookingsQuery
+            .CountAsync(b => b.Status == BookingStatus.Completed, cancellationToken);
+
+        int cancelledCount = await bookingsQuery
+            .CountAsync(b => b.Status == BookingStatus.Cancelled, cancellationToken);
 
         List<DistributionData> distribution = new()
         {
@@ -135,7 +176,7 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
     }
 }
 
-internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext context)
+internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetCancellationReasonsQuery, IReadOnlyList<DistributionData>>
 {
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetCancellationReasonsQuery query, CancellationToken cancellationToken)
@@ -144,14 +185,31 @@ internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext c
         DateTime startDate = utcNow.Date.AddDays(-query.Days);
         DateTime endDate = utcNow.Date.AddDays(1);
 
-        IReadOnlyList<DistributionData> reasonsDistribution = await context.Bookings
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
+
+        IQueryable<Booking> bookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Cancelled &&
-                       b.CancelledDate >= startDate &&
-                       b.CancelledDate < endDate)
+                       b.CancelledDate.HasValue &&
+                       b.CancelledDate.Value >= startDate &&
+                       b.CancelledDate.Value < endDate);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            bookingsQuery = bookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        // Get the data and perform grouping in memory to avoid MongoDB LINQ issues
+        List<Booking> cancelledBookings = await bookingsQuery.ToListAsync(cancellationToken);
+
+        IReadOnlyList<DistributionData> reasonsDistribution = cancelledBookings
             .GroupBy(b => b.CancellationReason ?? "No reason provided")
             .Select(g => new DistributionData(g.Key, g.Count()))
             .OrderByDescending(d => d.Value)
-            .ToListAsync(cancellationToken);
+            .ToList();
 
         return Result.Success(reasonsDistribution);
     }

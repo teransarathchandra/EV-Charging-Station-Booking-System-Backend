@@ -1,3 +1,4 @@
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
@@ -7,7 +8,7 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
-internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext context)
+internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetDashboardRecentQuery, DashboardRecent>
 {
     public async Task<Result<DashboardRecent>> Handle(GetDashboardRecentQuery query, CancellationToken cancellationToken)
@@ -15,6 +16,11 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
         DateTime utcNow = DateTime.UtcNow;
         DateTime twoHoursFromNow = utcNow.AddHours(2);
         
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
+
         // Recent EV Owners (last 5 registered) - Using AsEnumerable for string concatenation
         IReadOnlyList<RecentEvOwner> recentEvOwners = (await context.EVOwners
             .OrderByDescending(ev => ev.CreatedDate)
@@ -30,8 +36,16 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .ToList();
 
         // Latest Bookings (last 5 created) - Simplified to avoid complex join projection
-        List<Booking> latestBookingEntities = await context.Bookings
-            .OrderByDescending(b => b.CreatedDate)
+        IQueryable<Booking> latestBookingsQuery = context.Bookings
+            .OrderByDescending(b => b.CreatedDate);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            latestBookingsQuery = latestBookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        List<Booking> latestBookingEntities = await latestBookingsQuery
             .Take(query.Limit)
             .ToListAsync(cancellationToken);
 
@@ -53,9 +67,17 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .ToList();
 
         // Recent Completed Sessions (last 5) - Simplified to avoid complex join projection
-        List<Booking> completedBookingEntities = await context.Bookings
+        IQueryable<Booking> completedBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Completed)
-            .OrderByDescending(b => b.UpdatedDate)
+            .OrderByDescending(b => b.UpdatedDate);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            completedBookingsQuery = completedBookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        List<Booking> completedBookingEntities = await completedBookingsQuery
             .Take(query.Limit)
             .ToListAsync(cancellationToken);
 
@@ -77,9 +99,17 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .ToList();
 
         // Recent Cancellations (last 5) - Simplified to avoid complex join projection
-        List<Booking> cancelledBookingEntities = await context.Bookings
+        IQueryable<Booking> cancelledBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Cancelled)
-            .OrderByDescending(b => b.CancelledDate)
+            .OrderByDescending(b => b.CancelledDate);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            cancelledBookingsQuery = cancelledBookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        List<Booking> cancelledBookingEntities = await cancelledBookingsQuery
             .Take(query.Limit)
             .ToListAsync(cancellationToken);
 
@@ -100,9 +130,17 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .ToList();
 
         // Pending Approvals (oldest first) - Simplified to avoid complex join projection
-        List<Booking> pendingBookingEntities = await context.Bookings
+        IQueryable<Booking> pendingBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Pending)
-            .OrderBy(b => b.CreatedDate)
+            .OrderBy(b => b.CreatedDate);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            pendingBookingsQuery = pendingBookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        List<Booking> pendingBookingEntities = await pendingBookingsQuery
             .Take(query.Limit)
             .ToListAsync(cancellationToken);
 
@@ -123,11 +161,19 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .ToList();
 
         // Urgent Pending (starting within 2 hours and still pending) - Simplified to avoid complex join projection
-        List<Booking> urgentBookingEntities = await context.Bookings
+        IQueryable<Booking> urgentBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Pending &&
                        b.ReservationDateTime >= utcNow &&
                        b.ReservationDateTime <= twoHoursFromNow)
-            .OrderBy(b => b.ReservationDateTime)
+            .OrderBy(b => b.ReservationDateTime);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            urgentBookingsQuery = urgentBookingsQuery.Where(b => assignedStationIds.Contains(b.ChargingStationId));
+        }
+
+        List<Booking> urgentBookingEntities = await urgentBookingsQuery
             .Take(query.Limit)
             .ToListAsync(cancellationToken);
 

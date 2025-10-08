@@ -1,12 +1,14 @@
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
 using SharedKernel;
 
 namespace Application.Dashboard;
 
-internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext context)
+internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetTopBusiestStationsQuery, IReadOnlyList<BusyStation>>
 {
     public async Task<Result<IReadOnlyList<BusyStation>>> Handle(GetTopBusiestStationsQuery query, CancellationToken cancellationToken)
@@ -15,11 +17,24 @@ internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext co
         DateTime todayStart = utcNow.Date;
         DateTime todayEnd = todayStart.AddDays(1);
 
+        // Get assigned station IDs for Station Operators
+        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
+            ? await userContext.GetAssignedStationIdsAsync() 
+            : [];
+
         // Get stations with their booking counts for today
         List<BusyStation> busyStations = new();
 
-        IReadOnlyList<Domain.ChargingStations.ChargingStation> stations = await context.ChargingStations
-            .Where(s => s.IsActive)
+        IQueryable<Domain.ChargingStations.ChargingStation> stationsQuery = context.ChargingStations
+            .Where(s => s.IsActive);
+
+        // Apply station filtering for Station Operators
+        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        {
+            stationsQuery = stationsQuery.Where(s => assignedStationIds.Contains(s.Id));
+        }
+
+        IReadOnlyList<Domain.ChargingStations.ChargingStation> stations = await stationsQuery
             .ToListAsync(cancellationToken);
 
         foreach (Domain.ChargingStations.ChargingStation station in stations)
