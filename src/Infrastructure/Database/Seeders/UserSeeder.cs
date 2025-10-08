@@ -14,8 +14,8 @@ internal sealed class UserSeeder(
 {
     private static readonly List<SeedUserData> SeedUsers = new()
     {
-        new("Teran", "Sarathchandra", "teran8777@gmail.com", "password", Domain.UserRoles.UserRole.RoleNames.Backoffice),
-        new("Dulanga", "Wimalagunasekara", "master@dulanga.com", "password", Domain.UserRoles.UserRole.RoleNames.StationOperator)
+        new("Admin", "Backoffice", "admin@evcharging.com", "admin123", Domain.UserRoles.UserRole.RoleNames.Backoffice),
+        new("Station", "Manager", "stationmanager@evcharging.com", "station123", Domain.UserRoles.UserRole.RoleNames.StationOperator)
     };
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
