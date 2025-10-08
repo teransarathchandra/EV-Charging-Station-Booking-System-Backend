@@ -2,6 +2,7 @@
 using Application.Abstractions.Messaging;
 using Application.Todos.Create;
 using Domain.Todos;
+using Mapster;
 using MongoDB.Bson;
 using SharedKernel;
 using Web.Api.Extensions;
@@ -27,14 +28,8 @@ internal sealed class Create : IEndpoint
             ICommandHandler<CreateTodoCommand, ObjectId> handler,
             CancellationToken cancellationToken) =>
         {
-            var command = new CreateTodoCommand
-            {
-                UserId = userContext.UserId,
-                Description = request.Description,
-                DueDate = request.DueDate,
-                Labels = request.Labels,
-                Priority = (Priority)request.Priority
-            };
+            CreateTodoCommand command = request.Adapt<CreateTodoCommand>();
+            command.UserId = userContext.UserId;
 
             Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 

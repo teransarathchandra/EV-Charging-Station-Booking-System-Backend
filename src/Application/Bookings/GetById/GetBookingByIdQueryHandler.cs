@@ -77,7 +77,7 @@ internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
         var response = new BookingResponse
         {
             Id = booking.Id.ToString(),
-            BookingNumber = booking.BookingNumber,
+            BookingNumber = booking.EffectiveBookingNumber,
             EVOwnerNIC = booking.EVOwnerNIC,
             EVOwnerFirstName = firstName,
             EVOwnerLastName = lastName,
