@@ -12,9 +12,21 @@ public sealed class Booking : Entity
     public ObjectId Id { get; set; }
 
     [BsonElement("bookingNumber")]
-    [Required]
     [StringLength(10)]
-    public string BookingNumber { get; set; }
+    public string? BookingNumber { get; set; }
+
+    [BsonIgnore]
+    public string EffectiveBookingNumber 
+    { 
+        get 
+        {
+            if (string.IsNullOrEmpty(BookingNumber))
+            {
+                BookingNumber = GenerateBookingNumber();
+            }
+            return BookingNumber;
+        }
+    }
 
     [BsonElement("evOwnerNIC")]
     [Required]
@@ -67,7 +79,6 @@ public sealed class Booking : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         BookingDate = DateTime.UtcNow;
-        BookingNumber = GenerateBookingNumber();
     }
 
     public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime) : this()

@@ -1,5 +1,6 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
 
@@ -13,14 +14,7 @@ internal sealed class GetAllUserRolesQueryHandler(IApplicationDbContext context)
             .AsNoTracking()
             .Where(ur => ur.IsActive)
             .OrderBy(ur => ur.Name)
-            .Select(ur => new UserRoleResponse
-            {
-                Id = ur.Id.ToString(),
-                Name = ur.Name,
-                Description = ur.Description,
-                IsActive = ur.IsActive,
-                CreatedDate = ur.CreatedDate
-            })
+            .ProjectToType<UserRoleResponse>()
             .ToListAsync(cancellationToken);
 
         return userRoles;
