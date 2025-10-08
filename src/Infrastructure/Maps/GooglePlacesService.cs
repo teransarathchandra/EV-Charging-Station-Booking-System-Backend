@@ -1,11 +1,10 @@
 ﻿using System.Net;
 using Microsoft.Extensions.Configuration;
+using Application.Abstractions.Services;
+using System.Text.Json;
+using System.Text;
 
 namespace Infrastructure.Maps;
-
-using System.Net.Http;
-using System.Threading.Tasks;
-using Application.Abstractions.Services;
 
 public class GooglePlacesService : IGooglePlacesService
 {
@@ -24,18 +23,47 @@ public class GooglePlacesService : IGooglePlacesService
 
     public async Task<string> GetPlacesAsync(string input)
     {
-        string url = $"{_baseUrl}?input={WebUtility.UrlEncode(input)}&types=address&components=country:lk&key={_apiKey}";
+        // Build request body as per new API spec
+        var requestBody = new
+        {
+            input,
+            locationBias = new
+            {
+                circle = new
+                {
+                    center = new { latitude = 6.9271, longitude = 79.8612 }, // Default: Colombo, Sri Lanka
+                    radius = 50000.0 // 50 km
+                }
+            }
+        };
 
-        HttpResponseMessage response = await _httpClient.GetAsync(url);
+        // Serialize request body
+        string json = JsonSerializer.Serialize(requestBody);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        // Prepare the HTTP request
+        using var request = new HttpRequestMessage(HttpMethod.Post, _baseUrl);
+        request.Headers.Add("X-Goog-Api-Key", _apiKey);
+        request.Headers.Add("X-Goog-FieldMask", 
+            "suggestions.placePrediction.placeId," +
+            "suggestions.placePrediction.text," +
+            "suggestions.placePrediction.structuredFormat");        
+        request.Content = content;
+
+        // Send the request
+        HttpResponseMessage response = await _httpClient.SendAsync(request);
+        string result = await response.Content.ReadAsStringAsync();
+
+        // Handle error
         if (!response.IsSuccessStatusCode)
         {
-            string errorContent = await response.Content.ReadAsStringAsync();
-            throw new HttpRequestException($"Google Places API error ({response.StatusCode}): {errorContent}");
+            throw new HttpRequestException($"Google Places API error ({response.StatusCode}): {result}");
         }
 
-        string content = await response.Content.ReadAsStringAsync();
-        return content;
+        return result;
     }
+
+
 
     public async Task<string> GetPlaceDetailsByIdAsync(string placeId)
     {
