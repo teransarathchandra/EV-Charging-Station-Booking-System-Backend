@@ -10,7 +10,7 @@ internal sealed class GetAdminStats : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("api/v1/dashboard/admin/stats", async (
+        app.MapGet("dashboard/admin/stats", async (
             IQueryHandler<GetAdminStatsQuery, AdminStats> handler,
             CancellationToken cancellationToken) =>
         {
