@@ -154,9 +154,6 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
         int approvedCount = await bookingsQuery
             .CountAsync(b => b.Status == BookingStatus.Approved, cancellationToken);
 
-        int inProgressCount = await bookingsQuery
-            .CountAsync(b => b.Status == BookingStatus.Approved, cancellationToken);
-
         int completedCount = await bookingsQuery
             .CountAsync(b => b.Status == BookingStatus.Completed, cancellationToken);
 
@@ -167,7 +164,6 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
         {
             new DistributionData("Pending", pendingCount),
             new DistributionData("Approved", approvedCount),
-            new DistributionData("InProgress", inProgressCount),
             new DistributionData("Completed", completedCount),
             new DistributionData("Cancelled", cancelledCount)
         };

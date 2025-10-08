@@ -13,6 +13,7 @@ public sealed record RecentEvOwner(
 public sealed record RecentBooking(
     string Id,
     string OwnerNic,
+    string OwnerName,
     string StationId,
     string StationName,
     string Status,

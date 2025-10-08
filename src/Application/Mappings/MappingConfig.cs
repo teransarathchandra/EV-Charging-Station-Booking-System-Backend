@@ -73,7 +73,7 @@ public static class MappingConfig
         TypeAdapterConfig<Booking, BookingResponse>
             .NewConfig()
             .Map(dest => dest.Id, src => src.Id.ToString())
-            .Map(dest => dest.BookingNumber, src => src.BookingNumber)
+            .Map(dest => dest.BookingNumber, src => src.EffectiveBookingNumber)
             .Map(dest => dest.EVOwnerNIC, src => src.EVOwnerNIC)
             .Map(dest => dest.ChargingStationId, src => src.ChargingStationId.ToString())
             .Map(dest => dest.BookingDate, src => src.BookingDate)

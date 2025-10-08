@@ -79,7 +79,7 @@ internal sealed class GetBookingStatusDistribution : IEndpoint
         .WithTags("Dashboard")
         .WithName("GetBookingStatusDistribution")
         .WithSummary("Get booking status distribution for today")
-        .WithDescription("Shows the distribution of booking statuses (Pending, Approved, InProgress, Completed, Cancelled) for today")
+        .WithDescription("Shows the distribution of booking statuses (Pending, Approved, Completed, Cancelled) for today")
         .Produces<IReadOnlyList<DistributionData>>()
         .Produces<Error>(400)
         .Produces(401)

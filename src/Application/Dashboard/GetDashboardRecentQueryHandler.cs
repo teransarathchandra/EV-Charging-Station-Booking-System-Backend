@@ -55,10 +55,17 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
             .Where(s => stationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
 
+        // Get customer names separately
+        var evOwnerNics = latestBookingEntities.Select(b => b.EVOwnerNIC).Distinct().ToList();
+        Dictionary<string, string> evOwnerNames = await context.EVOwners
+            .Where(evo => evOwnerNics.Contains(evo.NIC))
+            .ToDictionaryAsync(evo => evo.NIC, evo => $"{evo.FirstName} {evo.LastName}", cancellationToken);
+
         IReadOnlyList<RecentBooking> latestBookings = latestBookingEntities
             .Select(booking => new RecentBooking(
                 booking.Id.ToString(),
                 booking.EVOwnerNIC,
+                evOwnerNames.GetValueOrDefault(booking.EVOwnerNIC, "Unknown Customer"),
                 booking.ChargingStationId.ToString(),
                 stationNames.GetValueOrDefault(booking.ChargingStationId, "Unknown Station"),
                 booking.Status.ToString(),
