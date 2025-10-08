@@ -1,6 +1,8 @@
 ﻿using Application.Abstractions.Behaviors;
 using Application.Abstractions.Messaging;
+using Application.Mappings;
 using FluentValidation;
+using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 using SharedKernel;
 
@@ -34,6 +36,9 @@ public static class DependencyInjection
             .WithScopedLifetime());
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+
+        services.AddSingleton<IMapper, Mapper>();
+        MappingConfig.Configure();
 
         return services;
     }

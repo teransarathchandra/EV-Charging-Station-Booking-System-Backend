@@ -1,6 +1,7 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
 using SharedKernel.Pagination;
@@ -61,26 +62,11 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
         PagedResponse<ChargingStation> pagedResult = await ApplyPaginationAsync(queryable, paginationRequest, cancellationToken);
 
         // Map to response DTOs with frontend-aligned structure (transform at DTO level)
-        var stationResponses = pagedResult.Data.Select(station => new ChargingStationResponse
+        var stationResponses = pagedResult.Data.Select(station =>
         {
-            Id = station.Id.ToString(),
-            Name = station.Name,
-            Location = new LocationResponse
-            {
-                Address = station.Address, // Address is separate from Location object
-                City = station.Location.City,
-                Latitude = station.Location.Latitude,
-                Longitude = station.Location.Longitude
-            },
-            Type = station.StationType.ToString().ToUpperInvariant(), // Transform to frontend format (fixed CA1308)
-            TotalSlots = station.TotalSlots,
-            AvailableSlots = station.AvailableSlots,
-            PricePerHour = 150m, // Default pricing - configurable later
-            Status = station.IsActive ? "active" : "inactive", // Transform bool to string
-            Schedule = GenerateScheduleFromTimeSlots(station.Schedule), // Convert TimeSlots to DailySchedule format
-            OperatorId = station.CreatedBy.ToString(), // Transform CreatedBy to OperatorId
-            CreatedAt = station.CreatedDate, // Transform CreatedDate to CreatedAt
-            UpdatedAt = station.CreatedDate // Use CreatedDate as fallback for UpdatedAt
+            ChargingStationResponse mappedStation = station.Adapt<ChargingStationResponse>();
+            mappedStation = mappedStation with { Schedule = GenerateScheduleFromTimeSlots(station.Schedule) };
+            return mappedStation;
         }).ToList();
 
         // Map to the existing response format
