@@ -15,7 +15,7 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
     public async Task<Result<IReadOnlyList<DailyTrendData>>> Handle(GetDailyBookingsTrendQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
-        DateTime startDate = utcNow.Date.AddDays(-query.Days);
+        DateTime startDate = utcNow.Date.AddDays(-query.Days + 1); // Fix: Include today in the range
 
         // Get assigned station IDs for Station Operators
         List<ObjectId> assignedStationIds = userContext.IsStationOperator 
@@ -27,11 +27,12 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
         
         for (int i = 0; i < query.Days; i++)
         {
-            DateTime dayStart = startDate.AddDays(i);
+            DateTime dayStart = startDate.AddDays(i).Date;
             DateTime dayEnd = dayStart.AddDays(1);
             
+            // Filter by CreatedDate to show when bookings were made
             IQueryable<Booking> bookingsQuery = context.Bookings
-                .Where(b => b.CreatedDate >= dayStart && b.CreatedDate < dayEnd);
+                .Where(b => b.CreatedDate.Date >= dayStart && b.CreatedDate.Date < dayEnd);
 
             // Apply station filtering for Station Operators
             if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -204,7 +205,7 @@ internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext c
         IReadOnlyList<DistributionData> reasonsDistribution = cancelledBookings
             .GroupBy(b => b.CancellationReason ?? "No reason provided")
             .Select(g => new DistributionData(g.Key, g.Count()))
-            .OrderByDescending(d => d.Value)
+            .OrderByDescending(d => d.value)
             .ToList();
 
         return Result.Success(reasonsDistribution);
