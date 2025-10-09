@@ -1,4 +1,5 @@
 ﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Services;
 using Application.Maps.GetPlaceDetails;
 using SharedKernel;
 using Web.Api.Extensions;
@@ -12,17 +13,17 @@ internal sealed class GetPlaceDetails : IEndpoint
     {
         app.MapGet("maps/places/{placeId}", async (
                 string placeId,
-                IQueryHandler<GetPlaceDetailsQuery, string> handler,
+                IQueryHandler<GetPlaceDetailsQuery, PlaceDetailsResponse> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new GetPlaceDetailsQuery(placeId);
-                Result<string> result = await handler.Handle(query, cancellationToken);
+                Result<PlaceDetailsResponse> result = await handler.Handle(query, cancellationToken);
                 return result.Match(Results.Ok, CustomResults.Problem);
             })
             .WithTags(Tags.Maps)
             .WithName("GetPlaceDetails")
             .WithSummary("Get place details from Google Places API")
-            .Produces<string>()
+            .Produces<PlaceDetailsResponse>()
             .Produces<Error>(400)
             .Produces(401)
             .Produces(403);

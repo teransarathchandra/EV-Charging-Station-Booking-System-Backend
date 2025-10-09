@@ -9,9 +9,15 @@ namespace Infrastructure.Maps;
 
 internal sealed class GooglePlacesService(
     HttpClient httpClient, 
-    IOptions<GooglePlacesOptions> options) : IGooglePlacesService
+    IOptions<GooglePlacesOptions> placesOptions) : IGooglePlacesService
 {
-    private readonly GooglePlacesOptions _options = options.Value;
+    private readonly GooglePlacesOptions _options = placesOptions.Value;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
 
     private static class FieldMasks
     {
@@ -24,28 +30,28 @@ internal sealed class GooglePlacesService(
             "displayName,formattedAddress,location";
     }
 
-    public async Task<Result<string>> GetPlacesAsync(string input)
+    public async Task<Result<PlaceAutocompleteResponse>> GetPlacesAsync(string input)
     {
         // Input validation
         if (string.IsNullOrWhiteSpace(input))
         {
-            return Result.Failure<string>(GooglePlacesErrors.InvalidInput);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.InvalidInput);
         }
 
         if (input.Length > 100)
         {
-            return Result.Failure<string>(GooglePlacesErrors.InputTooLong);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.InputTooLong);
         }
 
         // Configuration validation
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
         {
-            return Result.Failure<string>(GooglePlacesErrors.ConfigurationMissing);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ConfigurationMissing);
         }
 
         try
         {
-            var requestBody = new
+            object requestBody = new
             {
                 input,
                 locationBias = new
@@ -63,9 +69,9 @@ internal sealed class GooglePlacesService(
             };
 
             string json = JsonSerializer.Serialize(requestBody);
-            using var content = new StringContent(json, Encoding.UTF8, "application/json");
+            using StringContent content = new(json, Encoding.UTF8, "application/json");
 
-            using var request = new HttpRequestMessage(HttpMethod.Post, _options.BaseUrl);
+            using HttpRequestMessage request = new(HttpMethod.Post, _options.BaseUrl);
             request.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
             request.Headers.Add("X-Goog-FieldMask", FieldMasks.AutocompleteFields);
             request.Content = content;
@@ -76,45 +82,64 @@ internal sealed class GooglePlacesService(
             if (!response.IsSuccessStatusCode)
             {
                 return response.StatusCode == HttpStatusCode.Unauthorized 
-                    ? Result.Failure<string>(GooglePlacesErrors.ApiKeyInvalid)
-                    : Result.Failure<string>(GooglePlacesErrors.RequestFailed);
+                    ? Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ApiKeyInvalid)
+                    : Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.RequestFailed);
             }
 
-            return Result.Success(result);
+            // Parse the JSON response
+            GoogleAutocompleteResponse? googleResponse = JsonSerializer.Deserialize<GoogleAutocompleteResponse>(result, JsonOptions);
+            
+            if (googleResponse?.Suggestions == null)
+            {
+                return Result.Success(new PlaceAutocompleteResponse { Predictions = [] });
+            }
+
+            var predictions = googleResponse.Suggestions
+                .Where(s => s.PlacePrediction != null)
+                .Select(s => new PlacePrediction
+                {
+                    PlaceId = s.PlacePrediction!.PlaceId ?? string.Empty,
+                    Text = s.PlacePrediction.Text?.Text ?? string.Empty,
+                    MainText = s.PlacePrediction.StructuredFormat?.MainText?.Text ?? string.Empty,
+                    SecondaryText = s.PlacePrediction.StructuredFormat?.SecondaryText?.Text ?? string.Empty
+                })
+                .ToList();
+
+            return Result.Success(new PlaceAutocompleteResponse { Predictions = predictions });
         }
         catch (TaskCanceledException)
         {
-            return Result.Failure<string>(GooglePlacesErrors.ServiceUnavailable);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ServiceUnavailable);
         }
         catch (HttpRequestException)
         {
-            return Result.Failure<string>(GooglePlacesErrors.ServiceUnavailable);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ServiceUnavailable);
         }
         catch (Exception)
         {
-            return Result.Failure<string>(GooglePlacesErrors.RequestFailed);
+            return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.RequestFailed);
         }
     }
 
-    public async Task<Result<string>> GetPlaceDetailsByIdAsync(string placeId)
+    public async Task<Result<PlaceDetailsResponse>> GetPlaceDetailsByIdAsync(string placeId)
     {
         // Input validation
         if (string.IsNullOrWhiteSpace(placeId))
         {
-            return Result.Failure<string>(GooglePlacesErrors.InvalidPlaceId);
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.InvalidPlaceId);
         }
 
         // Configuration validation
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
         {
-            return Result.Failure<string>(GooglePlacesErrors.ConfigurationMissing);
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ConfigurationMissing);
         }
 
         try
         {
             string url = $"{_options.BaseUrlDetails}/{placeId}";
 
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            using HttpRequestMessage request = new(HttpMethod.Get, url);
             request.Headers.Add("X-Goog-Api-Key", _options.ApiKey);
             request.Headers.Add("X-Goog-FieldMask", FieldMasks.PlaceDetailsFields);
 
@@ -124,23 +149,85 @@ internal sealed class GooglePlacesService(
             if (!response.IsSuccessStatusCode)
             {
                 return response.StatusCode == HttpStatusCode.Unauthorized 
-                    ? Result.Failure<string>(GooglePlacesErrors.ApiKeyInvalid)
-                    : Result.Failure<string>(GooglePlacesErrors.RequestFailed);
+                    ? Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ApiKeyInvalid)
+                    : Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
             }
 
-            return Result.Success(result);
+            // Parse the JSON response
+            GooglePlaceDetailsResponse? googleResponse = JsonSerializer.Deserialize<GooglePlaceDetailsResponse>(result, JsonOptions);
+            
+            if (googleResponse is null)
+            {
+                return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+            }
+
+            PlaceDetailsResponse placeDetails = new()
+            {
+                PlaceId = placeId,
+                DisplayName = googleResponse.DisplayName?.Text ?? string.Empty,
+                FormattedAddress = googleResponse.FormattedAddress ?? string.Empty,
+                Location = new PlaceLocation
+                {
+                    Latitude = googleResponse.Location?.Latitude ?? 0,
+                    Longitude = googleResponse.Location?.Longitude ?? 0
+                }
+            };
+
+            return Result.Success(placeDetails);
         }
         catch (TaskCanceledException)
         {
-            return Result.Failure<string>(GooglePlacesErrors.ServiceUnavailable);
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
         }
         catch (HttpRequestException)
         {
-            return Result.Failure<string>(GooglePlacesErrors.ServiceUnavailable);
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
         }
         catch (Exception)
         {
-            return Result.Failure<string>(GooglePlacesErrors.RequestFailed);
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
         }
     }
+}
+
+// Internal classes for JSON deserialization
+internal sealed class GoogleAutocompleteResponse
+{
+    public List<Suggestion>? Suggestions { get; set; }
+}
+
+internal sealed class Suggestion
+{
+    public PlacePredictionData? PlacePrediction { get; set; }
+}
+
+internal sealed class PlacePredictionData
+{
+    public string? PlaceId { get; set; }
+    public TextData? Text { get; set; }
+    public StructuredFormatData? StructuredFormat { get; set; }
+}
+
+internal sealed class TextData
+{
+    public string? Text { get; set; }
+}
+
+internal sealed class StructuredFormatData
+{
+    public TextData? MainText { get; set; }
+    public TextData? SecondaryText { get; set; }
+}
+
+internal sealed class GooglePlaceDetailsResponse
+{
+    public TextData? DisplayName { get; set; }
+    public string? FormattedAddress { get; set; }
+    public LocationData? Location { get; set; }
+}
+
+internal sealed class LocationData
+{
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
 }

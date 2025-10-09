@@ -1,9 +1,9 @@
 ﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Services;
 using Application.Maps.GetPlaces;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
-
 
 namespace Web.Api.Endpoints.Maps;
 
@@ -13,17 +13,17 @@ internal sealed class GetPlaces : IEndpoint
     {
         app.MapGet("maps/places", async (
                 string input,
-                IQueryHandler<GetPlacesQuery, string> handler,
+                IQueryHandler<GetPlacesQuery, PlaceAutocompleteResponse> handler,
                 CancellationToken cancellationToken) =>
             {
                 var query = new GetPlacesQuery(input);
-                Result<string> result = await handler.Handle(query, cancellationToken);
+                Result<PlaceAutocompleteResponse> result = await handler.Handle(query, cancellationToken);
                 return result.Match(Results.Ok, CustomResults.Problem);
             })
             .WithTags(Tags.Maps)
             .WithName("GetPlaces")
             .WithSummary("Get address predictions from Google Places API")
-            .Produces<string>()
+            .Produces<PlaceAutocompleteResponse>()
             .Produces<Error>(400)
             .Produces(401)
             .Produces(403);
