@@ -8,6 +8,7 @@ public sealed record CreateChargingStationCommand(
     string Name,
     double Latitude,
     double Longitude,
+    string City,
     StationType StationType,
     int TotalSlots,
     ObjectId CreatedBy)

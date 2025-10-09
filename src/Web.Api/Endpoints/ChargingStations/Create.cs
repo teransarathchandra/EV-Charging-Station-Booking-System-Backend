@@ -1,3 +1,4 @@
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.Create;
 using Domain.ChargingStations;
@@ -14,26 +15,25 @@ internal sealed class Create : IEndpoint
         string Name,
         double Latitude,
         double Longitude,
+        string City,
         StationType StationType,
-        int TotalSlots,
-        string CreatedBy);
+        int TotalSlots);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("charging-stations", async (
             Request request,
             ICommandHandler<CreateChargingStationCommand, ObjectId> handler,
+            IUserContext userContext,
             CancellationToken cancellationToken) =>
         {
-            if (!ObjectId.TryParse(request.CreatedBy, out ObjectId createdBy))
-            {
-                return Results.BadRequest("Invalid CreatedBy format");
-            }
+            ObjectId createdBy = userContext.UserId;
 
             CreateChargingStationCommand command = new(
                 request.Name,
                 request.Latitude,
                 request.Longitude,
+                request.City,
                 request.StationType,
                 request.TotalSlots,
                 createdBy);

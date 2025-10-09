@@ -16,6 +16,10 @@ internal sealed class CreateChargingStationCommandValidator : AbstractValidator<
         RuleFor(x => x.Longitude)
             .InclusiveBetween(-180, 180);
 
+        RuleFor(x => x.City)
+            .NotEmpty()
+            .MaximumLength(100);
+
         RuleFor(x => x.TotalSlots)
             .GreaterThan(0)
             .LessThanOrEqualTo(50);
