@@ -23,8 +23,5 @@ internal sealed class CreateChargingStationCommandValidator : AbstractValidator<
         RuleFor(x => x.TotalSlots)
             .GreaterThan(0)
             .LessThanOrEqualTo(50);
-
-        RuleFor(x => x.CreatedBy)
-            .NotEmpty();
     }
 }
