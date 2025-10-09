@@ -47,7 +47,10 @@ public static class DependencyInjection
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddScoped<IEmailService, EmailService>();
 
-        services.AddHttpClient<IGooglePlacesService, GooglePlacesService>();
+        // Configure Google Places service
+        services.Configure<GooglePlacesOptions>(configuration.GetSection(GooglePlacesOptions.SectionName));
+        services.AddHttpClient<IGooglePlacesService, GooglePlacesService>(client =>
+            client.Timeout = TimeSpan.FromSeconds(30));
        
         return services;
     }

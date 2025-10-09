@@ -9,7 +9,7 @@ internal sealed class GetPlaceDetailsQueryHandler(IGooglePlacesService googlePla
 {
     public async Task<Result<string>> Handle(GetPlaceDetailsQuery query, CancellationToken cancellationToken)
     {
-        string? response = await googlePlacesService.GetPlaceDetailsByIdAsync(query.PlaceId);
-        return Result.Success(response);
+        Result<string> result = await googlePlacesService.GetPlaceDetailsByIdAsync(query.PlaceId);
+        return result;
     }
 }

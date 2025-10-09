@@ -1,7 +1,9 @@
-﻿namespace Application.Abstractions.Services;
+﻿using SharedKernel;
+
+namespace Application.Abstractions.Services;
 
 public interface IGooglePlacesService
 {
-    Task<string> GetPlacesAsync(string input);
-    Task<string> GetPlaceDetailsByIdAsync(string placeId);
+    Task<Result<string>> GetPlacesAsync(string input);
+    Task<Result<string>> GetPlaceDetailsByIdAsync(string placeId);
 }

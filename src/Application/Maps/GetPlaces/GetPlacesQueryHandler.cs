@@ -9,8 +9,8 @@ internal sealed class GetPlacesQueryHandler(IGooglePlacesService googlePlacesSer
 {
     public async Task<Result<string>> Handle(GetPlacesQuery query, CancellationToken cancellationToken)
     {
-        string? response = await googlePlacesService.GetPlacesAsync(query.Input);
-        return Result.Success(response);
+        Result<string> result = await googlePlacesService.GetPlacesAsync(query.Input);
+        return result;
     }
 }
 
