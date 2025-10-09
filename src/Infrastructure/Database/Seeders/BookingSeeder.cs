@@ -14,27 +14,27 @@ internal sealed class BookingSeeder(
 {
     private static readonly List<SeedBookingData> SeedBookings = new()
     {
-        // Past completed bookings (last week)
-        new("123456789V", "Colombo Fort EV Hub", -5, 10, 0, BookingStatus.Completed, "QR_COMPLETED_001"),
-        new("987654321V", "Independence Square Charging Point", -4, 14, 0, BookingStatus.Completed, "QR_COMPLETED_002"),
-        new("123456789V", "Galle Face Green Station", -3, 16, 0, BookingStatus.Completed, "QR_COMPLETED_003"),
+        // Past completed bookings (last week) - using Prashan's NIC
+        new("199734567890V", "Colombo Fort EV Hub", -5, 10, 0, BookingStatus.Completed, "QR_COMPLETED_001"),
+        new("199845678901V", "Independence Square Charging Point", -4, 14, 0, BookingStatus.Completed, "QR_COMPLETED_002"),
+        new("199734567890V", "Galle Face Green Station", -3, 16, 0, BookingStatus.Completed, "QR_COMPLETED_003"),
         
-        // Past cancelled bookings
-        new("987654321V", "BIA Airport EV Terminal", -2, 9, 0, BookingStatus.Cancelled, null),
-        new("123456789V", "Kandy City Center Hub", -1, 11, 0, BookingStatus.Cancelled, null),
+        // Past cancelled bookings - using Yethmi's NIC
+        new("199845678901V", "BIA Airport EV Terminal", -2, 9, 0, BookingStatus.Cancelled, null),
+        new("199734567890V", "Kandy City Center Hub", -1, 11, 0, BookingStatus.Cancelled, null),
         
-        // Future approved bookings (next few days)
-        new("123456789V", "Galle Fort Heritage Station", 1, 10, 0, BookingStatus.Approved, "QR_APPROVED_001"),
-        new("987654321V", "Negombo Beach Resort Hub", 1, 15, 0, BookingStatus.Approved, "QR_APPROVED_002"),
-        new("123456789V", "Jaffna Town Central", 2, 9, 0, BookingStatus.Approved, "QR_APPROVED_003"),
-        new("987654321V", "Anuradhapura Sacred City", 2, 17, 0, BookingStatus.Approved, "QR_APPROVED_004"),
+        // Future approved bookings (next few days) - using Teran's and Dulanga's NICs
+        new("199912345678V", "Galle Fort Heritage Station", 1, 10, 0, BookingStatus.Approved, "QR_APPROVED_001"),
+        new("199823456789V", "Negombo Beach Resort Hub", 1, 15, 0, BookingStatus.Approved, "QR_APPROVED_002"),
+        new("199912345678V", "Jaffna Town Central", 2, 9, 0, BookingStatus.Approved, "QR_APPROVED_003"),
+        new("199823456789V", "Anuradhapura Sacred City", 2, 17, 0, BookingStatus.Approved, "QR_APPROVED_004"),
         
-        // Future pending bookings (awaiting approval)
-        new("123456789V", "Nuwara Eliya Hill Station", 3, 11, 0, BookingStatus.Pending, null),
-        new("987654321V", "Matara Town Center Hub", 4, 13, 0, BookingStatus.Pending, null),
-        new("123456789V", "Batticaloa Lagoon Point", 5, 15, 0, BookingStatus.Pending, null),
-        new("987654321V", "Ratnapura Gem City Station", 6, 9, 0, BookingStatus.Pending, null),
-        new("123456789V", "Trincomalee Harbor Hub", 6, 17, 0, BookingStatus.Pending, null),
+        // Future pending bookings (awaiting approval) - mixing all four users
+        new("199734567890V", "Nuwara Eliya Hill Station", 3, 11, 0, BookingStatus.Pending, null),
+        new("199845678901V", "Matara Town Center Hub", 4, 13, 0, BookingStatus.Pending, null),
+        new("199912345678V", "Batticaloa Lagoon Point", 5, 15, 0, BookingStatus.Pending, null),
+        new("199823456789V", "Ratnapura Gem City Station", 6, 9, 0, BookingStatus.Pending, null),
+        new("199734567890V", "Trincomalee Harbor Hub", 6, 17, 0, BookingStatus.Pending, null),
     };
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
