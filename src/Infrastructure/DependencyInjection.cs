@@ -8,6 +8,7 @@ using Infrastructure.Authorization;
 using Infrastructure.Database;
 using Infrastructure.Database.Seeders;
 using Infrastructure.DomainEvents;
+using Infrastructure.Maps;
 using Infrastructure.Services;
 using Infrastructure.Services.Email;
 using Infrastructure.Time;
@@ -46,6 +47,8 @@ public static class DependencyInjection
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.AddScoped<IEmailService, EmailService>();
 
+        services.AddHttpClient<IGooglePlacesService, GooglePlacesService>();
+       
         return services;
     }
 
