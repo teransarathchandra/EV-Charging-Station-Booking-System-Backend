@@ -34,15 +34,15 @@ internal sealed class ChargingStationSeeder(
     {
         logger.LogInformation("Starting ChargingStation seeding...");
 
-        // Get the first admin user to use as CreatedBy
+        // Get the backoffice admin user to use as CreatedBy
         User? adminUser = await context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Email == "teran8777@gmail.com", cancellationToken);
+            .FirstOrDefaultAsync(u => u.Email == "admin@evcharging.com", cancellationToken);
 
         if (adminUser is null)
         {
-            logger.LogError("Admin user not found. Please ensure User seeding runs before ChargingStation seeding");
-            throw new InvalidOperationException("Admin user not found. Users must be seeded first.");
+            logger.LogWarning("Backoffice admin user not found. Skipping ChargingStation seeding. Please ensure User seeding runs before ChargingStation seeding");
+            return;
         }
 
         foreach (SeedChargingStationData stationData in SeedChargingStations)
