@@ -172,6 +172,8 @@ internal sealed class GooglePlacesService(
                 FormattedAddress = googleResponse.FormattedAddress ?? string.Empty,
                 City = ExtractCityFromAddressComponents(googleResponse.AddressComponents ?? []) 
                        ?? googleResponse.DisplayName?.Text ?? "Unknown City",
+                DetectedCity = ExtractCityFromAddressComponents(googleResponse.AddressComponents ?? []) 
+                              ?? googleResponse.DisplayName?.Text ?? "Unknown City",
                 Location = new PlaceLocation
                 {
                     Latitude = googleResponse.Location?.Latitude ?? 0,
@@ -242,6 +244,7 @@ internal sealed class GooglePlacesService(
                 DisplayName = ExtractCityFromAddressComponents(firstResult.AddressComponents ?? new List<AddressComponentData>()) ?? "Unknown Location",
                 FormattedAddress = firstResult.FormattedAddress ?? string.Empty,
                 City = ExtractCityFromAddressComponents(firstResult.AddressComponents ?? new List<AddressComponentData>()) ?? "Unknown City",
+                DetectedCity = ExtractCityFromAddressComponents(firstResult.AddressComponents ?? new List<AddressComponentData>()) ?? "Unknown City",
                 Location = new PlaceLocation
                 {
                     Latitude = latitude,

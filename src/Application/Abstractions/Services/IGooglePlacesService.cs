@@ -28,6 +28,7 @@ public sealed record PlaceDetailsResponse
     public string DisplayName { get; init; } = string.Empty;
     public string FormattedAddress { get; init; } = string.Empty;
     public string City { get; init; } = string.Empty;
+    public string DetectedCity { get; init; } = string.Empty;
     public PlaceLocation Location { get; init; } = new();
     public List<AddressComponent> AddressComponents { get; init; } = [];
 }
