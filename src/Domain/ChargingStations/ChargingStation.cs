@@ -79,6 +79,20 @@ public sealed class ChargingStation : Entity
         StationCode = GenerateStationCode();
     }
 
+    // New constructor without address parameter
+    public ChargingStation(string name, Location location, StationType stationType, 
+                          int totalSlots, ObjectId createdBy) : this()
+    {
+        Name = name;
+        Location = location;
+        Address = string.Empty; // Use empty string as default
+        StationType = stationType;
+        TotalSlots = totalSlots;
+        AvailableSlots = totalSlots;
+        CreatedBy = createdBy;
+        StationCode = GenerateStationCode();
+    }
+
     public void AddTimeSlot(TimeSlot timeSlot)
     {
         Schedule.Add(timeSlot);

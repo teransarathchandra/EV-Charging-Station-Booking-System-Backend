@@ -10,10 +10,6 @@ internal sealed class CreateChargingStationCommandValidator : AbstractValidator<
             .NotEmpty()
             .MaximumLength(200);
 
-        RuleFor(x => x.Address)
-            .NotEmpty()
-            .MaximumLength(500);
-
         RuleFor(x => x.Latitude)
             .InclusiveBetween(-90, 90);
 

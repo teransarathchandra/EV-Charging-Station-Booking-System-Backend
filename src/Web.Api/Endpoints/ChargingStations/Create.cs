@@ -12,7 +12,6 @@ internal sealed class Create : IEndpoint
 {
     public sealed record Request(
         string Name,
-        string Address,
         double Latitude,
         double Longitude,
         StationType StationType,
@@ -33,7 +32,6 @@ internal sealed class Create : IEndpoint
 
             CreateChargingStationCommand command = new(
                 request.Name,
-                request.Address,
                 request.Latitude,
                 request.Longitude,
                 request.StationType,

@@ -27,7 +27,7 @@ internal sealed class GooglePlacesService(
             "suggestions.placePrediction.structuredFormat";
             
         public const string PlaceDetailsFields = 
-            "displayName,formattedAddress,location";
+            "displayName,formattedAddress,location,addressComponents";
     }
 
     public async Task<Result<PlaceAutocompleteResponse>> GetPlacesAsync(string input)
@@ -170,11 +170,19 @@ internal sealed class GooglePlacesService(
                 PlaceId = placeId,
                 DisplayName = googleResponse.DisplayName?.Text ?? string.Empty,
                 FormattedAddress = googleResponse.FormattedAddress ?? string.Empty,
+                City = ExtractCityFromAddressComponents(googleResponse.AddressComponents ?? []) 
+                       ?? googleResponse.DisplayName?.Text ?? "Unknown City",
                 Location = new PlaceLocation
                 {
                     Latitude = googleResponse.Location?.Latitude ?? 0,
                     Longitude = googleResponse.Location?.Longitude ?? 0
-                }
+                },
+                AddressComponents = googleResponse.AddressComponents?.Select(ac => new AddressComponent
+                {
+                    LongName = ac.LongName ?? string.Empty,
+                    ShortName = ac.ShortName ?? string.Empty,
+                    Types = ac.Types ?? []
+                }).ToList() ?? []
             };
 
             return Result.Success(placeDetails);
@@ -191,6 +199,121 @@ internal sealed class GooglePlacesService(
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
         }
+    }
+
+    public async Task<Result<PlaceDetailsResponse>> GetPlaceDetailsFromCoordinatesAsync(double latitude, double longitude, CancellationToken cancellationToken = default)
+    {
+        // Configuration validation
+        if (string.IsNullOrWhiteSpace(_options.ApiKey))
+        {
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ConfigurationMissing);
+        }
+
+        try
+        {
+            // Use Google Geocoding API to get place details from coordinates
+            string geocodingUrl = $"https://maps.googleapis.com/maps/api/geocode/json?latlng={latitude},{longitude}&key={_options.ApiKey}";
+
+            using HttpRequestMessage request = new(HttpMethod.Get, geocodingUrl);
+            HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
+            string result = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return response.StatusCode == HttpStatusCode.Unauthorized 
+                    ? Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ApiKeyInvalid)
+                    : Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+            }
+
+            // Parse the geocoding response
+            GeocodingResponse? geocodingResponse = JsonSerializer.Deserialize<GeocodingResponse>(result, JsonOptions);
+            
+            if (geocodingResponse?.Results == null || !geocodingResponse.Results.Any())
+            {
+                return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+            }
+
+            // Get the first result
+            GeocodingResult firstResult = geocodingResponse.Results[0];
+
+            PlaceDetailsResponse placeDetails = new()
+            {
+                PlaceId = firstResult.PlaceId ?? string.Empty,
+                DisplayName = ExtractCityFromAddressComponents(firstResult.AddressComponents ?? new List<AddressComponentData>()) ?? "Unknown Location",
+                FormattedAddress = firstResult.FormattedAddress ?? string.Empty,
+                City = ExtractCityFromAddressComponents(firstResult.AddressComponents ?? new List<AddressComponentData>()) ?? "Unknown City",
+                Location = new PlaceLocation
+                {
+                    Latitude = latitude,
+                    Longitude = longitude
+                },
+                AddressComponents = firstResult.AddressComponents?.Select(ac => new AddressComponent
+                {
+                    LongName = ac.LongName ?? string.Empty,
+                    ShortName = ac.ShortName ?? string.Empty,
+                    Types = ac.Types ?? new List<string>()
+                }).ToList() ?? new List<AddressComponent>()
+            };
+
+            return Result.Success(placeDetails);
+        }
+        catch (TaskCanceledException)
+        {
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        }
+        catch (HttpRequestException)
+        {
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        }
+        catch (Exception)
+        {
+            return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+        }
+    }
+
+    private static readonly string[] LocalityTypes = { "locality" };
+    private static readonly string[] AdminLevel2Types = { "administrative_area_level_2" };
+    private static readonly string[] SublocalityTypes = { "sublocality", "sublocality_level_1" };
+    private static readonly string[] AdminLevel1Types = { "administrative_area_level_1" };
+
+    private static string? ExtractCityFromAddressComponents(List<AddressComponentData> addressComponents)
+    {
+        // Look for city in address components with proper priority
+        // Priority: locality > administrative_area_level_2 > sublocality
+        
+        Func<string[], AddressComponentData?> findComponent = types =>
+            addressComponents.FirstOrDefault(component => 
+                component.Types != null && types.Any(type => component.Types.Contains(type)));
+
+        // Try locality first (most accurate for cities)
+        AddressComponentData? cityComponent = findComponent(LocalityTypes);
+        if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
+        {
+            return cityComponent.LongName;
+        }
+
+        // Try administrative_area_level_2 (like county, but sometimes contains city)
+        cityComponent = findComponent(AdminLevel2Types);
+        if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
+        {
+            return cityComponent.LongName;
+        }
+
+        // Try sublocality as fallback
+        cityComponent = findComponent(SublocalityTypes);
+        if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
+        {
+            return cityComponent.LongName;
+        }
+
+        // Last resort: try administrative_area_level_1 (state/province)
+        cityComponent = findComponent(AdminLevel1Types);
+        if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
+        {
+            return cityComponent.LongName;
+        }
+
+        return null; // Return null when no city found
     }
 }
 
@@ -228,10 +351,31 @@ internal sealed class GooglePlaceDetailsResponse
     public TextData? DisplayName { get; set; }
     public string? FormattedAddress { get; set; }
     public LocationData? Location { get; set; }
+    public List<AddressComponentData>? AddressComponents { get; set; }
+}
+
+internal sealed class AddressComponentData
+{
+    public string? LongName { get; set; }
+    public string? ShortName { get; set; }
+    public List<string>? Types { get; set; }
 }
 
 internal sealed class LocationData
 {
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+}
+
+// Geocoding API response classes
+internal sealed class GeocodingResponse
+{
+    public List<GeocodingResult>? Results { get; set; }
+}
+
+internal sealed class GeocodingResult
+{
+    public string? PlaceId { get; set; }
+    public string? FormattedAddress { get; set; }
+    public List<AddressComponentData>? AddressComponents { get; set; }
 }

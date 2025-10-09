@@ -6,7 +6,6 @@ namespace Application.ChargingStations.Create;
 
 public sealed record CreateChargingStationCommand(
     string Name,
-    string Address,
     double Latitude,
     double Longitude,
     StationType StationType,
