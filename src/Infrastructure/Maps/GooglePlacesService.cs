@@ -66,25 +66,10 @@ internal sealed class GooglePlacesService(
                         radius = _options.DefaultLocation.Radius
                     }
                 },
-                // Add country restriction to Sri Lanka
-                locationRestriction = new
-                {
-                    country = new[] { "LK" } // ISO country code for Sri Lanka
-                },
+                // Add country restriction to Sri Lanka using includedRegionCodes
+                includedRegionCodes = new[] { "LK" }, // ISO 3166-1 Alpha-2 country code for Sri Lanka
                 // Specify language preference
-                languageCode = "en",
-                // Add place types to focus on establishments and geographic areas
-                includedPrimaryTypes = new[]
-                {
-                    "locality",
-                    "sublocality",
-                    "administrative_area_level_1",
-                    "administrative_area_level_2",
-                    "country",
-                    "establishment",
-                    "point_of_interest",
-                    "tourist_attraction"
-                }
+                languageCode = "en"
             };
 
             string json = JsonSerializer.Serialize(requestBody);
