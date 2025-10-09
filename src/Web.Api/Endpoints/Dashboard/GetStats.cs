@@ -10,7 +10,7 @@ internal sealed class GetStats : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("api/v1/dashboard/stats/{evOwnerNIC}", async (
+        app.MapGet("dashboard/stats/{evOwnerNIC}", async (
             string evOwnerNIC,
             IQueryHandler<GetDashboardStatsQuery, DashboardStats> handler,
             CancellationToken cancellationToken) =>

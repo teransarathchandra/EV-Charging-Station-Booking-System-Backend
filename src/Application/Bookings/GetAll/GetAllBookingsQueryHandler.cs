@@ -1,6 +1,7 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Bson;
 using SharedKernel;
@@ -95,7 +96,7 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             .Where(cs => chargingStationIds.Contains(cs.Id))
             .ToListAsync(cancellationToken);
         
-        var stationsDictionary = stations.ToDictionary(s => s.Id, s => s.Name);
+        var stationsDictionary = stations.ToDictionary(s => s.Id, s => new { s.Name, s.StationCode });
 
         // Get EV Owner information for mapping
         var evOwnerNICs = pagedResult.Data.Select(b => b.EVOwnerNIC).Distinct().ToList();
@@ -113,24 +114,21 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
             string lastName = evOwner?.LastName ?? "User";
             string fullName = $"{firstName} {lastName}".Trim();
 
-            return new BookingResponse
+            var station = stationsDictionary.GetValueOrDefault(booking.ChargingStationId);
+            string stationName = station?.Name ?? "Unknown Station";
+            string stationCode = station?.StationCode ?? "UNKNOWN";
+
+            BookingResponse mappedBooking = booking.Adapt<BookingResponse>();
+            
+            return mappedBooking with
             {
-                Id = booking.Id.ToString(),
-                EVOwnerNIC = booking.EVOwnerNIC,
                 EVOwnerFirstName = firstName,
                 EVOwnerLastName = lastName,
                 EVOwnerFullName = fullName,
-                ChargingStationId = booking.ChargingStationId.ToString(),
-                ChargingStationName = stationsDictionary.GetValueOrDefault(booking.ChargingStationId, "Unknown Station"),
-                BookingDate = booking.BookingDate,
-                ReservationDateTime = booking.ReservationDateTime,
-                Status = booking.Status,
-                QRCode = booking.QRCode,
-                CreatedDate = booking.CreatedDate,
-                UpdatedDate = booking.UpdatedDate,
-                CancelledDate = booking.CancelledDate,
-                CancelledBy = booking.CancelledBy?.ToString(),
-                CanBeModified = booking.CanBeModified()
+                StationCode = stationCode,
+                ChargingStationName = stationName,
+                CancelledByName = null,
+                CancelledByRole = null
             };
         }).ToList();
 

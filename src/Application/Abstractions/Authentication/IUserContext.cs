@@ -13,4 +13,6 @@ public interface IUserContext
     bool IsBackoffice { get; }
     bool IsStationOperator { get; }
     bool IsAdminUser { get; }
+    Task<List<ObjectId>> GetAssignedStationIdsAsync();
+    Task<bool> IsAssignedToStationAsync(ObjectId stationId);
 }

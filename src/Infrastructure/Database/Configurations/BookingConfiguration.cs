@@ -10,6 +10,10 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
     {
         builder.HasKey(b => b.Id);
 
+        builder.Property(b => b.BookingNumber)
+            .HasMaxLength(10)
+            .IsRequired(false);
+
         builder.Property(b => b.EVOwnerNIC)
             .IsRequired()
             .HasMaxLength(20);
@@ -25,7 +29,10 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
 
         builder.Property(b => b.Status)
             .IsRequired()
-            .HasConversion<string>();
+            .HasConversion(
+                v => v.ToString(),
+                v => ParseBookingStatus(v)
+            );
 
         builder.Property(b => b.QRCode)
             .HasMaxLength(500);
@@ -44,5 +51,18 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(b => b.ChargingStationId);
         builder.HasIndex(b => b.Status);
         builder.HasIndex(b => b.ReservationDateTime);
+    }
+
+    private static BookingStatus ParseBookingStatus(string value)
+    {
+        return value switch
+        {
+            "Pending" => BookingStatus.Pending,
+            "Approved" => BookingStatus.Approved,
+            "Cancelled" => BookingStatus.Cancelled, 
+            "Completed" => BookingStatus.Completed,
+            "InProgress" => BookingStatus.Approved,
+            _ => BookingStatus.Pending
+        };
     }
 }

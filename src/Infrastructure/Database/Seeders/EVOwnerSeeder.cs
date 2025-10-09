@@ -13,8 +13,10 @@ internal sealed class EVOwnerSeeder(
 {
     private static readonly List<SeedEVOwnerData> SeedEVOwners = new()
     {
-        new("Prashan", "Samarathunge", "prashansamarathunge@gmail.com", "123456789V", "password", "+94771234567"),
-        new("Yethmi", "Gamage", "yethmigamage@gmail.com", "987654321V", "password", "+94777654321")
+        new("Teran", "Sarathchandra", "teran8777@gmail.com", "199912345678V", "evowner123", "+94771111111"),
+        new("Dulanga", "Wimalagunasekara", "master@dulanga.com", "199823456789V", "evowner123", "+94772222222"),
+        new("Prashan", "Samarathunge", "prashansamarathunge@gmail.com", "199734567890V", "evowner123", "+94773333333"),
+        new("Yethmi", "Gamage", "yethmigamage@gmail.com", "199845678901V", "evowner123", "+94774444444")
     };
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
