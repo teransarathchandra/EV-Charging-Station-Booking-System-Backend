@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     LoginEVOwnerCommandHandler.cs
+ * Purpose:  Handles commands for EV owner authentication and login.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     03-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;

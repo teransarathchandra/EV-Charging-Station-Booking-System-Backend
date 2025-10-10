@@ -1,4 +1,14 @@
-﻿using Application.Abstractions.Messaging;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     RegisterUserCommand.cs
+ * Purpose:  Command for registering new users.
+ * Author:   Prashan Samarathunge
+ * Date:     28-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Application.Abstractions.Messaging;
 using MongoDB.Bson;
 
 namespace Application.Users.Register;

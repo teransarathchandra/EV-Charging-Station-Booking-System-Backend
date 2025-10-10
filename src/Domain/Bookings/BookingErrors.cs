@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     BookingErrors.cs
+ * Purpose:  Defines domain errors for booking-related operations.
+ * Author:   Teran Sarathchandra
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using SharedKernel;
 
 namespace Domain.Bookings;

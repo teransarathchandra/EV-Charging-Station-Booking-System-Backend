@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     EVOwner.cs
+ * Purpose:  Domain entity representing electric vehicle owners.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;

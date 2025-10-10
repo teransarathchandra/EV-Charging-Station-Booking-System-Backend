@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Booking.cs
+ * Purpose:  Domain entity representing charging station booking reservations.
+ * Author:   Teran Sarathchandra
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;

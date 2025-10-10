@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllChargingStationsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving all charging stations with pagination and filtering.
+ * Author:   Yethmi Gamage
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;

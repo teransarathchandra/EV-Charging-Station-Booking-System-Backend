@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     EVOwnerErrors.cs
+ * Purpose:  Defines domain errors for EV owner-related operations.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using SharedKernel;
 

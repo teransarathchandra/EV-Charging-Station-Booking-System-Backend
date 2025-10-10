@@ -5,6 +5,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Domain.Users;
 
+/*
+ * -----------------------------------------------------------
+ * File:     User.cs
+ * Purpose:  Domain entity representing system users.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 public sealed class User : Entity
 {
     [BsonId]

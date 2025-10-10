@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateEVOwnerCommandValidator.cs
+ * Purpose:  Validates commands for updating EV owner information.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     08-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using FluentValidation;
 

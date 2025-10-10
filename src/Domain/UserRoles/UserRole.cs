@@ -5,6 +5,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Domain.UserRoles;
 
+/*
+ * -----------------------------------------------------------
+ * File:     UserRole.cs
+ * Purpose:  Domain entity representing electric vehicle owners.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 public sealed class UserRole : Entity
 {
     [BsonId]

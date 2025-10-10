@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Approve.cs
+ * Purpose:  Handles HTTP requests for approving booking reservations.
+ * Author:   Teran Sarathchandra
+ * Date:     22-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Bookings.Approve;
 using MongoDB.Bson;

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetBookingByIdQueryHandler.cs
+ * Purpose:  Handles queries for retrieving a booking by ID.
+ * Author:   Teran Sarathchandra
+ * Date:     24-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Application.Bookings.GetAll;

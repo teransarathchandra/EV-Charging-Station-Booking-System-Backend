@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     SignInWithGoogleCommandHandler.cs
+ * Purpose:  Handles commands for Google OAuth authentication.
+ * Author:   Prashan Samarathunge
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;

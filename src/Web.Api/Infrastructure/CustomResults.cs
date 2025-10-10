@@ -1,4 +1,14 @@
-﻿using SharedKernel;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     CustomResults.cs
+ * Purpose:  Provides custom HTTP result methods for consistent API responses.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     24-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using SharedKernel;
 
 namespace Web.Api.Infrastructure;
 

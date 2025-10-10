@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     DeactivateEVOwnerCommandHandler.cs
+ * Purpose:  Handles commands for deactivating EV owner accounts.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.EVOwners;

@@ -1,4 +1,14 @@
-﻿using Application.Abstractions.Messaging;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     Login.cs
+ * Purpose:  Handles HTTP requests for user authentication and login.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Application.Abstractions.Messaging;
 using Application.Users.Login;
 using SharedKernel;
 using Web.Api.Extensions;

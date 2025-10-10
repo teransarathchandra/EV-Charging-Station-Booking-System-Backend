@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetDashboardChartsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving dashboard chart data.
+ * Author:   Teran Sarathchandra
+ * Date:     06-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetTopBusiestStationsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving top busiest charging stations.
+ * Author:   Teran Sarathchandra
+ * Date:     27-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;

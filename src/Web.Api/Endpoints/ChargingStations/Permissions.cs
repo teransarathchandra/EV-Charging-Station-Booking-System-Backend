@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Permissions.cs
+ * Purpose:  Defines charging station-related permission constants for authorization.
+ * Author:   Yethmi Gamage
+ * Date:     04-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 namespace Web.Api.Endpoints.ChargingStations;
 
 internal static class Permissions

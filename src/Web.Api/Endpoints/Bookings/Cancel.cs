@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Cancel.cs
+ * Purpose:  Handles HTTP requests for cancelling booking reservations.
+ * Author:   Teran Sarathchandra
+ * Date:     27-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.Bookings.Cancel;

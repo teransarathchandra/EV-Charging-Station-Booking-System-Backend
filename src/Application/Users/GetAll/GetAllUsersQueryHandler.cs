@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllUsersQueryHandler.cs
+ * Purpose:  Handles queries for retrieving all users with pagination and filtering.
+ * Author:   Prashan Samarathunge
+ * Date:     25-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Users;

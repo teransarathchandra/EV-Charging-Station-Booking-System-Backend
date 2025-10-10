@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllBookingsQuery.cs
+ * Purpose:  Query for retrieving all bookings with pagination and filtering.
+ * Author:   Teran Sarathchandra
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
 

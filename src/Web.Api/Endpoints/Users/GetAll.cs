@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAll.cs
+ * Purpose:  Handles HTTP requests for retrieving all users.
+ * Author:   Prashan Samarathunge
+ * Date:     25-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Users.GetAll;
 using SharedKernel;

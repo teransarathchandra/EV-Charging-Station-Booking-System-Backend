@@ -1,4 +1,14 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     GlobalExceptionHandler.cs
+ * Purpose:  Handles unhandled exceptions globally and provides consistent error responses.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     25-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Api.Infrastructure;

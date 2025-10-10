@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateUserCommandValidator.cs
+ * Purpose:  Validates commands for updating user information.
+ * Author:   Prashan Samarathunge
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.Users.Update;

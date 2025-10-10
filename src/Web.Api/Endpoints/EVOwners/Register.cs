@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Register.cs
+ * Purpose:  Handles HTTP requests for EV owner registration.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Register;
 using SharedKernel;

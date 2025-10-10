@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     WebApiMappingConfig.cs
+ * Purpose:  Configures object mapping settings for the Web API layer.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     27-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Todos.Create;
 using Application.Users.Register;
 using Domain.Todos;

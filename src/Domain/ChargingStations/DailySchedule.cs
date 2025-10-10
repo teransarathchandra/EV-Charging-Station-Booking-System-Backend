@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     DailySchedule.cs
+ * Purpose:  Value object representing daily schedule for charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;
 

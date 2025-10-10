@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateUserCommandHandler.cs
+ * Purpose:  Handles commands for updating user information.
+ * Author:   Prashan Samarathunge
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;

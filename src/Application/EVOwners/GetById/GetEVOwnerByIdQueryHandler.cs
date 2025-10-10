@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetEVOwnerByIdQueryHandler.cs
+ * Purpose:  Handles queries for retrieving an EV owner by ID.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.EVOwners;

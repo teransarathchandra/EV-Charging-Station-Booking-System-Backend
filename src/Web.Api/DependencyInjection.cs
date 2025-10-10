@@ -1,4 +1,14 @@
-﻿using System.Text.Json;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     DependencyInjection.cs
+ * Purpose:  Configures dependency injection for Web API layer services.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Web.Api.Infrastructure;
 using Web.Api.Mappings;

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Create.cs
+ * Purpose:  Handles HTTP requests for creating new charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.Create;

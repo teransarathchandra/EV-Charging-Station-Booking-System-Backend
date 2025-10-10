@@ -1,4 +1,14 @@
-﻿using Asp.Versioning.ApiExplorer;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     ApplicationBuilderExtensions.cs
+ * Purpose:  Provides extension methods for IApplicationBuilder configuration.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     28-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Asp.Versioning.ApiExplorer;
 
 namespace Web.Api.Extensions;
 

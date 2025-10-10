@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetStats.cs
+ * Purpose:  Handles HTTP requests for retrieving charging station statistics.
+ * Author:   Yethmi Gamage
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.GetStats;
 using SharedKernel;

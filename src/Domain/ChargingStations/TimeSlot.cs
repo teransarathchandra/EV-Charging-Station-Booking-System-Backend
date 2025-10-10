@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     TimeSlot.cs
+ * Purpose:  Value object representing time slots for charging station availability.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;

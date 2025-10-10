@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateChargingStationCommandHandler.cs
+ * Purpose:  Handles commands for updating charging station information.
+ * Author:   Yethmi Gamage
+ * Date:     08-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;

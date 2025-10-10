@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetChargingStationStatsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving charging station statistics.
+ * Author:   Yethmi Gamage
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.GetStats;

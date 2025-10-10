@@ -3,6 +3,15 @@ using SharedKernel;
 
 namespace Domain.Users;
 
+/*
+ * -----------------------------------------------------------
+ * File:     UserErrors.cs
+ * Purpose:  Defines domain errors for user-related operations.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 public static class UserErrors
 {
     public static Error NotFound(ObjectId userId) => Error.NotFound(

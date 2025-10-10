@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Program.cs
+ * Purpose:  Application entry point and service configuration for the EV Backend API.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using System.Reflection;
 using Application;
 using HealthChecks.UI.Client;

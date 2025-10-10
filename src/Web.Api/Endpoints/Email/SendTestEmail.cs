@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     SendTestEmail.cs
+ * Purpose:  Handles HTTP requests for sending test emails.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     04-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Services;
 using Microsoft.AspNetCore.Mvc;
 using Web.Api.Infrastructure;

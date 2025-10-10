@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     DeactivateChargingStationCommandHandler.cs
+ * Purpose:  Handles commands for deactivating charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;

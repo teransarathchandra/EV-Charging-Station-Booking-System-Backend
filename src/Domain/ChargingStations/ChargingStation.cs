@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     ChargingStation.cs
+ * Purpose:  Domain entity representing charging stations for electric vehicles.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;

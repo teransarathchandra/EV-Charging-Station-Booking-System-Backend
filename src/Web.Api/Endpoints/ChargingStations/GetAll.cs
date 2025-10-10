@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAll.cs
+ * Purpose:  Handles HTTP requests for retrieving all charging stations with pagination and filtering.
+ * Author:   Yethmi Gamage
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.GetAll;
 using Domain.ChargingStations;

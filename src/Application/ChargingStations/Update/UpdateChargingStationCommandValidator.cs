@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateChargingStationCommandValidator.cs
+ * Purpose:  Validates commands for updating charging station information.
+ * Author:   Yethmi Gamage
+ * Date:     08-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.ChargingStations.Update;

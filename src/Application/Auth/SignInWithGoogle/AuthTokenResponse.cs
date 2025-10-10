@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     AuthTokenResponse.cs
+ * Purpose:  Response model for authentication token data transfer.
+ * Author:   Prashan Samarathunge
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 namespace Application.Auth.SignInWithGoogle;
 
 public sealed record AuthTokenResponse

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Deactivate.cs
+ * Purpose:  Handles HTTP requests for deactivating charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.Deactivate;
 using MongoDB.Bson;

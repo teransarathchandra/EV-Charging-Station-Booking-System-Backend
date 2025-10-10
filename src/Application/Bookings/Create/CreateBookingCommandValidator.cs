@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     CreateBookingCommandValidator.cs
+ * Purpose:  Validates commands for creating new charging station booking reservations.
+ * Author:   Teran Sarathchandra
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.Bookings.Create;

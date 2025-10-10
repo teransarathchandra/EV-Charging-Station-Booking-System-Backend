@@ -1,4 +1,14 @@
-﻿using Asp.Versioning.ApiExplorer;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     ServiceCollectionExtensions.cs
+ * Purpose:  Provides extension methods for IServiceCollection configuration.
+ * Author:   Prashan Samarathunge
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi.Models;
 

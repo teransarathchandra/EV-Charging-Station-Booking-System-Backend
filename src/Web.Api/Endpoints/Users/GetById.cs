@@ -1,4 +1,14 @@
-﻿using Application.Abstractions.Messaging;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     GetById.cs
+ * Purpose:  Handles HTTP requests for retrieving a user by ID.
+ * Author:   Prashan Samarathunge
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Application.Abstractions.Messaging;
 using Application.Users.GetById;
 using MongoDB.Bson;
 using SharedKernel;

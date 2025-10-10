@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Create.cs
+ * Purpose:  Handles HTTP requests for creating new charging station bookings.
+ * Author:   Teran Sarathchandra
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Bookings.Create;
 using MongoDB.Bson;

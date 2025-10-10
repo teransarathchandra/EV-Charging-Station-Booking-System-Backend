@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     RegisterEVOwnerCommandHandler.cs
+ * Purpose:  Handles commands for registering new EV owners.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;

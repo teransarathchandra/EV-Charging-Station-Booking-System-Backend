@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetById.cs
+ * Purpose:  Handles HTTP requests for retrieving a booking by ID.
+ * Author:   Teran Sarathchandra
+ * Date:     24-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Bookings.GetAll;
 using Application.Bookings.GetById;

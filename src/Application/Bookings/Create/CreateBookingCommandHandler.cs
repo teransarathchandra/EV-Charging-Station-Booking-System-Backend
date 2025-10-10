@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     CreateBookingCommandHandler.cs
+ * Purpose:  Handles commands for creating new charging station booking reservations.
+ * Author:   Teran Sarathchandra
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;

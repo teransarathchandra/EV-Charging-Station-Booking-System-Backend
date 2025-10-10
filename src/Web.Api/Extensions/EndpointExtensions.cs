@@ -1,4 +1,14 @@
-﻿using System.Reflection;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     EndpointExtensions.cs
+ * Purpose:  Provides extension methods for endpoint registration and mapping.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     04-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using System.Reflection;
 using Asp.Versioning;
 using Asp.Versioning.Builder;
 using Microsoft.Extensions.DependencyInjection.Extensions;

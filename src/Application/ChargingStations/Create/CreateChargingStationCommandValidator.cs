@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     CreateChargingStationCommandValidator.cs
+ * Purpose:  Validates commands for creating new charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.ChargingStations.Create;

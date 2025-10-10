@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetDashboardRecentQuery.cs
+ * Purpose:  Query for retrieving recent dashboard activities.
+ * Author:   Teran Sarathchandra
+ * Date:     24-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 
 namespace Application.Dashboard;
