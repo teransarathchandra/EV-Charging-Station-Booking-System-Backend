@@ -28,8 +28,11 @@ internal sealed class Update : IEndpoint
         StationType StationType,
         int TotalSlots);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP PUT request to update a charging station with specified ID using provided command handler
         app.MapPut("charging-stations/{id}", async (
             string id,
             Request request,
@@ -51,6 +54,8 @@ internal sealed class Update : IEndpoint
                 request.TotalSlots);
 
             Result result = await handler.Handle(command, cancellationToken);
+
+            // Returns the value when the result is a success case using pattern matching.
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

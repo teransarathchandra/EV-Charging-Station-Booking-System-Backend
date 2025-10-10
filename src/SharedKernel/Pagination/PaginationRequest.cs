@@ -16,6 +16,8 @@ public sealed record PaginationRequest
     /// </summary>
     public const int MaxPageSize = 100;
     
+    // Retrieves pagination parameters after validating and applying size limits
+    
     /// <summary>
     /// Gets validated pagination parameters with size limits
     /// </summary>
@@ -44,6 +46,8 @@ public sealed record CursorPaginationRequest
     /// Maximum allowed page size to prevent performance issues
     /// </summary>
     public const int MaxPageSize = 100;
+    
+    // Retrieves validated pagination parameters within size limits
     
     /// <summary>
     /// Gets validated pagination parameters with size limits

@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
 
+// Sets up the endpoint to retrieve statistical data
+
 internal sealed class GetStats : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

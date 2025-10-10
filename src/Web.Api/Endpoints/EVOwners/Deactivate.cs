@@ -18,6 +18,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.EVOwners;
 
+// Maps the deactivate endpoint to the application's route builder
+
 internal sealed class Deactivate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -28,6 +30,7 @@ internal sealed class Deactivate : IEndpoint
             ICommandHandler<DeactivateEVOwnerCommand> handler) =>
         {
             string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            // Checks if userIdClaim is null, empty, or not a valid ObjectId before proceeding
             if (string.IsNullOrEmpty(userIdClaim) || !ObjectId.TryParse(userIdClaim, out ObjectId userId))
             {
                 return Results.Unauthorized();
@@ -36,6 +39,8 @@ internal sealed class Deactivate : IEndpoint
             var command = new DeactivateEVOwnerCommand(nic, userId);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the value when the result is a success case using pattern matching
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

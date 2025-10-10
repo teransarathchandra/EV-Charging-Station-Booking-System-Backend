@@ -12,6 +12,8 @@ using Asp.Versioning.ApiExplorer;
 
 namespace Web.Api.Extensions;
 
+// Configures Swagger middleware and UI for the web application.
+
 public static class ApplicationBuilderExtensions
 {
     public static IApplicationBuilder UseSwaggerWithUi(this WebApplication app)
@@ -20,12 +22,15 @@ public static class ApplicationBuilderExtensions
             app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
 
         app.UseSwagger();
+        // Configures Swagger UI to include documentation for each API version.
         app.UseSwaggerUI(options =>
         {
             foreach (ApiVersionDescription description in apiVersionDescriptionProvider.ApiVersionDescriptions)
             {
                 string url = $"/swagger/{description.GroupName}/swagger.json";
                 string name = $"EV Booking API {description.GroupName.ToUpperInvariant()}";
+                
+                // Checks if the description indicates a deprecated item
                 
                 if (description.IsDeprecated)
                 {

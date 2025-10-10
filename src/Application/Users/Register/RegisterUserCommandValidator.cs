@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.Users.Register;
 
+// Validates the RegisterUserCommand to ensure user registration data meets specified rules
+
 internal sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {
     public RegisterUserCommandValidator()

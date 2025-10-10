@@ -75,6 +75,8 @@ public sealed class ChargingStation : Entity
     [BsonElement("operatingHours")]
     private List<OperatingHours>? _operatingHours;
     
+    // Gets the list of operating hours, initializing it if null to prevent null reference issues.
+    
     public List<OperatingHours> OperatingHours 
     { 
         get 
@@ -88,6 +90,7 @@ public sealed class ChargingStation : Entity
             return _operatingHours;
         }
         set => _operatingHours = value;
+    // Initializes a new instance of the ChargingStation class.
     }
 
     public ChargingStation()
@@ -97,6 +100,7 @@ public sealed class ChargingStation : Entity
         _operatingHours = new List<OperatingHours>();
         StationCode = string.Empty;
         InitializeDefaultOperatingHours();
+    // Initializes a new ChargingStation instance with specified details and default constructor.
     }
 
     public ChargingStation(string name, Location location, string address, StationType stationType, 
@@ -111,6 +115,7 @@ public sealed class ChargingStation : Entity
         PricePerHour = pricePerHour;
         CreatedBy = createdBy;
         StationCode = GenerateStationCode();
+    // Initializes a new ChargingStation with specified details and default settings
     }
 
     public ChargingStation(string name, Location location, StationType stationType, 
@@ -125,6 +130,7 @@ public sealed class ChargingStation : Entity
         PricePerHour = pricePerHour;
         CreatedBy = createdBy;
         StationCode = GenerateStationCode();
+    // Sets the operating hours for the charging station based on the provided list
     }
 
     /// <summary>
@@ -132,12 +138,14 @@ public sealed class ChargingStation : Entity
     /// </summary>
     public void SetOperatingHours(List<OperatingHours> operatingHours)
     {
+        // Checks if the operating hours list is null or empty before proceeding
         if (operatingHours == null || !operatingHours.Any())
         {
             throw new ArgumentException("Operating hours cannot be null or empty");
         }
 
         OperatingHours = operatingHours;
+    // Checks if the station is open at the specified date and time
     }
 
     /// <summary>
@@ -145,6 +153,7 @@ public sealed class ChargingStation : Entity
     /// </summary>
     public bool IsOpenAt(DateTime dateTime)
     {
+        // Checks if the current object or process is not active before proceeding
         if (!IsActive) 
         {
             return false;
@@ -155,6 +164,7 @@ public sealed class ChargingStation : Entity
 
         OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
         return operatingHour?.IsTimeWithinOperatingHours(timeOnly) ?? false;
+    // Checks if the specified time range falls within the operating hours for the given date
     }
 
     /// <summary>
@@ -162,9 +172,11 @@ public sealed class ChargingStation : Entity
     /// </summary>
     public bool IsTimeRangeWithinOperatingHours(DateTime startTime, DateTime endTime)
     {
+        // Checks if the current object or process is not active before proceeding
         if (!IsActive) 
         {
             return false;
+        // Checks if start and end times are on the same day to ensure valid operating hours comparison
         }
 
         // Check if both times are within the same day and operating hours
@@ -180,11 +192,16 @@ public sealed class ChargingStation : Entity
 
         OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
         return operatingHour?.IsTimeRangeWithinOperatingHours(startTimeOnly, endTimeOnly) ?? false;
+    // Activates or enables the associated component or feature.
     }
 
     public void Activate() => IsActive = true;
     
+    // Deactivates the current object or component.
+    
     public void Deactivate() => IsActive = false;
+
+    // Sets default operating hours with 24/7 on weekdays and shorter hours on weekends
 
     /// <summary>
     /// Initializes default operating hours (24/7 for weekdays, shorter hours for weekends).
@@ -193,6 +210,8 @@ public sealed class ChargingStation : Entity
     {
         // Clear any existing operating hours to prevent duplicates
         OperatingHours.Clear();
+
+        // Loop through weekdays Monday to Friday from 00:00 to 23:59
 
         // Weekdays: 00:00 - 23:59
         for (int i = 1; i <= 5; i++) // Monday to Friday
@@ -207,6 +226,7 @@ public sealed class ChargingStation : Entity
         // Weekends: 00:00 - 17:00
         OperatingHours.Add(new OperatingHours(System.DayOfWeek.Saturday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
         OperatingHours.Add(new OperatingHours(System.DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+    // Generates and returns a unique station code based on specific logic
     }
 
     private string GenerateStationCode()
@@ -236,13 +256,18 @@ public class Location
     [StringLength(100)]
     public string City { get; set; } = string.Empty;
 
+    // Initializes a new instance of the Location class.
+
     public Location() { }
+
+    // Initializes a Location object with specified latitude, longitude, and city name
 
     public Location(double latitude, double longitude, string city)
     {
         Latitude = latitude;
         Longitude = longitude;
         City = city;
+    // Constructor maintaining backwards compatibility by initializing Location with latitude and longitude only
     }
 
     // Keep backwards compatibility constructor

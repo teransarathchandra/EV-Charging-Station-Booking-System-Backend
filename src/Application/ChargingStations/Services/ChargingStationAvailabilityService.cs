@@ -5,6 +5,8 @@ using MongoDB.Bson;
 
 namespace Application.ChargingStations.Services;
 
+// Service for real-time availability checking without pre-generated schedules using dynamic calculations
+
 /// <summary>
 /// Service for real-time availability checking without pre-generated schedules.
 /// This replaces the massive TimeSlot/Schedule approach with dynamic calculations.
@@ -25,9 +27,12 @@ internal sealed class ChargingStationAvailabilityService(IApplicationDbContext c
         ChargingStation? station = await context.ChargingStations
             .FirstOrDefaultAsync(s => s.Id == stationId, cancellationToken);
 
+        // Checks if the station is null or inactive before proceeding
+
         if (station == null || !station.IsActive)
         {
             return new List<int>();
+        // Checks if the specified time range falls within the station's operating hours
         }
 
         // Check if the time range is within operating hours
@@ -65,6 +70,7 @@ internal sealed class ChargingStationAvailabilityService(IApplicationDbContext c
     {
         List<int> availableSlots = await GetAvailablePhysicalSlotsAsync(stationId, startTime, endTime, cancellationToken);
         return availableSlots.Contains(physicalSlot);
+    // Checks if the specified station has any active bookings for deactivation purposes
     }
 
     /// <summary>

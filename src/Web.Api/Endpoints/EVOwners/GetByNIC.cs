@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.EVOwners;
 
+// Maps the endpoint for retrieving data by NIC within the application.
+
 internal sealed class GetByNic : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

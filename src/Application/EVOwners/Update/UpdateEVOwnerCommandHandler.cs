@@ -16,13 +16,18 @@ using SharedKernel;
 
 namespace Application.EVOwners.Update;
 
+// Handles the command to update an EV owner's information using the application's database context.
+
 internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context) 
     : ICommandHandler<UpdateEVOwnerCommand>
 {
+    // Handles the update of an EVOwner based on the provided command asynchronously
     public async Task<Result> Handle(UpdateEVOwnerCommand command, CancellationToken cancellationToken)
     {
         EVOwner? evOwner = await context.EVOwners
             .SingleOrDefaultAsync(e => e.NIC == command.CurrentNIC, cancellationToken);
+
+        // Checks if the event owner is null to handle the null case appropriately
 
         if (evOwner is null)
         {
@@ -32,6 +37,8 @@ internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context)
         EVOwner? existingEVOwnerByEmail = await context.EVOwners
             .SingleOrDefaultAsync(e => e.Email == command.Email && e.NIC != command.CurrentNIC, cancellationToken);
 
+        // Checks if an existing EVOwner with the specified email already exists
+
         if (existingEVOwnerByEmail is not null)
         {
             return Result.Failure(EVOwnerErrors.EmailNotUnique);
@@ -39,6 +46,8 @@ internal sealed class UpdateEVOwnerCommandHandler(IApplicationDbContext context)
 
         EVOwner? existingEVOwnerByNIC = await context.EVOwners
             .SingleOrDefaultAsync(e => e.NIC == command.NIC && e.NIC != command.CurrentNIC, cancellationToken);
+
+        // Checks if an existing EVOwner with the specified NIC already exists
 
         if (existingEVOwnerByNIC is not null)
         {

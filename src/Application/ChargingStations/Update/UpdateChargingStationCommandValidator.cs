@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.ChargingStations.Update;
 
+// Validates the UpdateChargingStationCommand to ensure its data is correct before processing
+
 internal sealed class UpdateChargingStationCommandValidator : AbstractValidator<UpdateChargingStationCommand>
 {
     public UpdateChargingStationCommandValidator()

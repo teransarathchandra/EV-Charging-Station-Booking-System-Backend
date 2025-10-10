@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Users;
 
+// Maps the endpoint for retrieving all items to the application's route builder
+
 internal sealed class GetAll : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

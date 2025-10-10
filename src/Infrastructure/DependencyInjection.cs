@@ -35,6 +35,8 @@ public static class DependencyInjection
             .AddAuthorizationInternal()
             .AddSeeding();
 
+    // Adds and configures application services to the dependency injection container.
+
     private static IServiceCollection AddServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
@@ -53,6 +55,7 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(30));
        
         return services;
+    // Adds database-related services to the dependency injection container using configuration settings
     }
 
     private static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
@@ -65,15 +68,18 @@ public static class DependencyInjection
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
         return services;
+    // Adds health check services to the dependency injection container using the provided configuration
     }
 
     private static IServiceCollection AddHealthChecks(this IServiceCollection services, IConfiguration configuration)
     {
+        // Configures health checks and adds MongoDB health monitoring to the service collection
         services
             .AddHealthChecks()
             .AddMongoDb(_ => new MongoDB.Driver.MongoClient(configuration.GetConnectionString("Database")!), name: "mongodb");
 
         return services;
+    // Configures JWT Bearer authentication services within the dependency injection container
     }
 
     private static IServiceCollection AddAuthenticationInternal(
@@ -103,6 +109,7 @@ public static class DependencyInjection
         services.AddScoped<IGoogleTokenVerifier, GoogleTokenVerifier>();
 
         return services;
+    // Adds internal authorization services to the dependency injection container
     }
 
     private static IServiceCollection AddAuthorizationInternal(this IServiceCollection services)
@@ -117,6 +124,7 @@ public static class DependencyInjection
         services.AddTransient<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
 
         return services;
+    // Adds seeding-related services to the dependency injection container
     }
 
     private static IServiceCollection AddSeeding(this IServiceCollection services)

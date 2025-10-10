@@ -16,10 +16,14 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
+// Handles the GetAdminStatsQuery to retrieve administrative statistics from the database.
+
 internal sealed class GetAdminStatsQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAdminStatsQuery, AdminStats>
 {
     private const decimal BookingFee = 150m; // LKR per booking
+
+    // Handles the GetAdminStatsQuery asynchronously to retrieve administrative statistics and returns the result.
 
     public async Task<Result<AdminStats>> Handle(GetAdminStatsQuery query, CancellationToken cancellationToken)
     {

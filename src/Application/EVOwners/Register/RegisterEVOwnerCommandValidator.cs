@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.EVOwners.Register;
 
+// Validates the RegisterEVOwnerCommand to ensure it meets required criteria before processing
+
 internal sealed class RegisterEVOwnerCommandValidator : AbstractValidator<RegisterEVOwnerCommand>
 {
     public RegisterEVOwnerCommandValidator()

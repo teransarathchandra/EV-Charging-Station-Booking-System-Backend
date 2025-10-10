@@ -26,8 +26,11 @@ internal sealed class Create : IEndpoint
         int PhysicalSlot,
         int DurationMinutes);
 
+    // Sets up route mappings for application endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP POST request to create a new booking, parsing the ChargingStationId from the request.
         app.MapPost("bookings", async (
             Request request,
             ICommandHandler<CreateBookingCommand, ObjectId> handler,

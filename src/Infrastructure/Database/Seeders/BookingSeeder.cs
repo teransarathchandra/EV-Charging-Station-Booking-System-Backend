@@ -8,6 +8,8 @@ using System.Globalization;
 
 namespace Infrastructure.Database.Seeders;
 
+// Initializes the BookingSeeder class with database context and logger for seeding booking data.
+
 internal sealed class BookingSeeder(
     IApplicationDbContext context,
     ILogger<BookingSeeder> logger) : IDataSeeder
@@ -37,9 +39,13 @@ internal sealed class BookingSeeder(
         new("199734567890V", "Trincomalee Harbor Hub", 6, 17, 0, BookingStatus.Pending, null),
     };
 
+    // Seeds initial data asynchronously during application startup or setup
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Starting Booking seeding...");
+
+        // Iterates through each SeedBookingData item in the SeedBookings collection
 
         foreach (SeedBookingData bookingData in SeedBookings)
         {
@@ -48,25 +54,32 @@ internal sealed class BookingSeeder(
 
         await context.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Booking seeding completed successfully. Seeded {BookingCount} bookings", SeedBookings.Count);
+    // Seeds a booking record asynchronously if it does not already exist in the database
     }
 
     private async Task SeedBookingIfNotExistsAsync(SeedBookingData bookingData, CancellationToken cancellationToken)
     {
+        // Checks if an EVOwner exists in the database asynchronously
         // Verify EVOwner exists
         EVOwner? evOwner = await context.EVOwners
             .AsNoTracking()
             .FirstOrDefaultAsync(evo => evo.NIC == bookingData.EVOwnerNIC, cancellationToken);
 
+        // Checks if the event owner is null before proceeding
+
         if (evOwner is null)
         {
             logger.LogWarning("EVOwner with NIC '{NIC}' not found, skipping booking", bookingData.EVOwnerNIC);
             return;
+        // Checks if a ChargingStation exists in the database asynchronously
         }
 
         // Verify ChargingStation exists
         ChargingStation? chargingStation = await context.ChargingStations
             .AsNoTracking()
             .FirstOrDefaultAsync(cs => cs.Name == bookingData.ChargingStationName, cancellationToken);
+
+        // Checks if the chargingStation object is null before proceeding
 
         if (chargingStation is null)
         {
@@ -90,6 +103,8 @@ internal sealed class BookingSeeder(
                           b.ReservationDateTime.Date == reservationDateTime.Date, 
                      cancellationToken);
 
+        // Checks if there is an existing similar booking to handle accordingly
+
         if (existingSimilarBooking)
         {
             logger.LogDebug("Similar booking already exists for EVOwner '{NIC}' at station '{StationName}' on {Date}, skipping", 
@@ -101,11 +116,15 @@ internal sealed class BookingSeeder(
         int physicalSlot = 1; // Use physical slot 1 as default
         int durationMinutes = 60; // Default 1 hour duration
 
+        // Creates a new Booking instance with specified owner NIC, station ID, reservation time, physical slot, and duration
+
         var booking = new Booking(bookingData.EVOwnerNIC, chargingStation.Id, reservationDateTime, physicalSlot, durationMinutes)
         {
             BookingDate = bookingDate,
             Status = bookingData.Status
         };
+
+        // Sets additional properties depending on the current booking status
 
         // Set additional properties based on status
         switch (bookingData.Status)

@@ -18,9 +18,12 @@ using System.Linq.Expressions;
 
 namespace Application.Users.GetAll;
 
+// Handles the query to retrieve all users with pagination from the database context
+
 internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAllUsersQuery, PaginatedUserResponse>
 {
+    // Defines a case-insensitive dictionary mapping sort keys to user property expressions for sorting.
     private static readonly Dictionary<string, Expression<Func<User, object>>> SortMappings = new(StringComparer.OrdinalIgnoreCase)
     {
         ["FIRSTNAME"] = u => u.FirstName,
@@ -40,9 +43,13 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
         u => u.FirstName + " " + u.LastName // Full name search
     ];
 
+    // Handles the GetAllUsersQuery to retrieve a paginated list of users asynchronously.
+
     public async Task<Result<PaginatedUserResponse>> Handle(GetAllUsersQuery query, CancellationToken cancellationToken)
     {
         IQueryable<User> queryable = context.Users.AsQueryable();
+
+        // Applies the active status filter to the query for improved performance before role filtering
 
         // Apply active status filter first (before role filter for better performance)
         if (query.IsActive.HasValue)
@@ -72,8 +79,11 @@ internal sealed class GetAllUsersQueryHandler(IApplicationDbContext context)
         // Apply role filter after getting the data (MongoDB EF Core limitation)
         IEnumerable<User> usersWithRoles = pagedResult.Data.AsEnumerable();
         
+        // Checks if the 'Role' property of 'query' is not null, empty, or whitespace before proceeding
+        
         if (!string.IsNullOrWhiteSpace(query.Role))
         {
+            // Filters roles in memory based on case-insensitive role name matching due to MongoDB EF Core limitations
             // Filter by role name in memory since MongoDB EF Core Join is limited
             // Note: Cannot use StringComparison.OrdinalIgnoreCase with MongoDB EF Core
 #pragma warning disable CA1862 // Use the 'StringComparison' method overloads to perform case-insensitive string comparisons

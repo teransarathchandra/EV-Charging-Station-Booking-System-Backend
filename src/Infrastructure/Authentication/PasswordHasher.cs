@@ -11,12 +11,17 @@ internal sealed class PasswordHasher : IPasswordHasher
 
     private static readonly HashAlgorithmName Algorithm = HashAlgorithmName.SHA512;
 
+    // Generates a hash string from the provided password.
+
     public string Hash(string password)
     {
         byte[] salt = RandomNumberGenerator.GetBytes(SaltSize);
         byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, Algorithm, HashSize);
 
+        // Returns a formatted string combining the hexadecimal representation of the hash with additional data
+
         return $"{Convert.ToHexString(hash)}-{Convert.ToHexString(salt)}";
+    // Verifies if the provided password matches the stored password hash
     }
 
     public bool Verify(string password, string passwordHash)

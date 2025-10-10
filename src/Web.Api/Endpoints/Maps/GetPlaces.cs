@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Maps;
 
+// Sets up the endpoint for retrieving places within the application
+
 internal sealed class GetPlaces : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

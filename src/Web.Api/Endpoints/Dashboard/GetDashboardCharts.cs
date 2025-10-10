@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
 
+// Sets up the endpoint for retrieving daily bookings trend data
+
 internal sealed class GetDailyBookingsTrend : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -41,6 +43,7 @@ internal sealed class GetDailyBookingsTrend : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardAnalytics);
+    // Maps the GetAcDcDistribution endpoint to the application's route configuration
     }
 }
 
@@ -69,6 +72,7 @@ internal sealed class GetAcDcDistribution : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardAnalytics);
+    // Defines an endpoint for retrieving booking status distribution data
     }
 }
 
@@ -96,6 +100,7 @@ internal sealed class GetBookingStatusDistribution : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardOperational);
+    // Defines an endpoint for retrieving cancellation reasons in the application
     }
 }
 

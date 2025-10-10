@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.Users.Update;
 
+// Validates the UpdateUserCommand to ensure it meets all required criteria before processing
+
 internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
     public UpdateUserCommandValidator()
@@ -41,6 +43,8 @@ internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserC
         RuleFor(u => u.RoleId)
             .NotEmpty()
             .WithMessage("Role is required");
+
+        // Validates that the Password property has at least 6 characters when the specified condition is met
 
         RuleFor(u => u.Password)
             .MinimumLength(6)

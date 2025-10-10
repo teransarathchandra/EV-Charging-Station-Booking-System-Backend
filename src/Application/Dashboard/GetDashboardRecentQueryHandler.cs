@@ -18,9 +18,12 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
+// Handles the retrieval of recent dashboard data for the current user from the database.
+
 internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetDashboardRecentQuery, DashboardRecent>
 {
+    // Handles the query to retrieve recent dashboard data asynchronously
     public async Task<Result<DashboardRecent>> Handle(GetDashboardRecentQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -30,6 +33,8 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
         List<ObjectId> assignedStationIds = userContext.IsStationOperator 
             ? await userContext.GetAssignedStationIdsAsync() 
             : [];
+
+        // Retrieves the most recent EV owners up to the specified limit, ordered by creation date
 
         // Recent EV Owners (last 5 registered) - Using AsEnumerable for string concatenation
         IReadOnlyList<RecentEvOwner> recentEvOwners = (await context.EVOwners
@@ -49,6 +54,8 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
         IQueryable<Booking> latestBookingsQuery = context.Bookings
             .OrderByDescending(b => b.CreatedDate);
 
+        // Filters data based on assigned stations for station operators
+
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
         {
@@ -61,12 +68,14 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
 
         // Get station names separately
         var stationIds = latestBookingEntities.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Creates a dictionary mapping station IDs to their names for specified charging stations asynchronously
         Dictionary<ObjectId, string> stationNames = await context.ChargingStations
             .Where(s => stationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
 
         // Get customer names separately
         var evOwnerNics = latestBookingEntities.Select(b => b.EVOwnerNIC).Distinct().ToList();
+        // Creates a dictionary mapping NICs to owner names for EVOwners with NICs in the specified list
         Dictionary<string, string> evOwnerNames = await context.EVOwners
             .Where(evo => evOwnerNics.Contains(evo.NIC))
             .ToDictionaryAsync(evo => evo.NIC, evo => $"{evo.FirstName} {evo.LastName}", cancellationToken);
@@ -83,10 +92,14 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
                 booking.CreatedDate))
             .ToList();
 
+        // Retrieves the most recent 5 completed booking sessions from the database without complex join projections
+
         // Recent Completed Sessions (last 5) - Simplified to avoid complex join projection
         IQueryable<Booking> completedBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Completed)
             .OrderByDescending(b => b.UpdatedDate);
+
+        // Filters data based on assigned stations for station operators
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -100,6 +113,7 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
 
         // Get station names for completed sessions
         var completedStationIds = completedBookingEntities.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Creates a dictionary mapping completed station IDs to their names from the database asynchronously
         Dictionary<ObjectId, string> completedStationNames = await context.ChargingStations
             .Where(s => completedStationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
@@ -115,10 +129,14 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
                 (int)((booking.UpdatedDate ?? booking.CreatedDate) - booking.ReservationDateTime).TotalMinutes))
             .ToList();
 
+        // Retrieves the most recent five cancelled bookings without complex join projections
+
         // Recent Cancellations (last 5) - Simplified to avoid complex join projection
         IQueryable<Booking> cancelledBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Cancelled)
             .OrderByDescending(b => b.CancelledDate);
+
+        // Filters data based on assigned stations for station operators
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -132,6 +150,7 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
 
         // Get station names for cancellations
         var cancelledStationIds = cancelledBookingEntities.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Creates a dictionary mapping cancelled station IDs to their names from the database asynchronously
         Dictionary<ObjectId, string> cancelledStationNames = await context.ChargingStations
             .Where(s => cancelledStationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
@@ -146,10 +165,14 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
                 booking.CancellationReason ?? "User cancellation"))
             .ToList();
 
+        // Retrieves pending bookings ordered by oldest first, simplified without complex join projection
+
         // Pending Approvals (oldest first) - Simplified to avoid complex join projection
         IQueryable<Booking> pendingBookingsQuery = context.Bookings
             .Where(b => b.Status == BookingStatus.Pending)
             .OrderBy(b => b.CreatedDate);
+
+        // Filters data based on assigned station IDs for station operators
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -163,6 +186,7 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
 
         // Get station names for pending approvals
         var pendingStationIds = pendingBookingEntities.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Creates a dictionary mapping pending station IDs to their names from the database asynchronously
         Dictionary<ObjectId, string> pendingStationNames = await context.ChargingStations
             .Where(s => pendingStationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
@@ -184,6 +208,8 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
                        b.ReservationDateTime <= twoHoursFromNow)
             .OrderBy(b => b.ReservationDateTime);
 
+        // Filters data based on assigned stations for station operators
+
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
         {
@@ -196,6 +222,7 @@ internal sealed class GetDashboardRecentQueryHandler(IApplicationDbContext conte
 
         // Get station names for urgent pending
         var urgentStationIds = urgentBookingEntities.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Creates a dictionary mapping urgent station IDs to their names from the database query
         Dictionary<ObjectId, string> urgentStationNames = await context.ChargingStations
             .Where(s => urgentStationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);

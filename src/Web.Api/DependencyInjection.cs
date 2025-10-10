@@ -15,6 +15,8 @@ using Web.Api.Mappings;
 
 namespace Web.Api;
 
+// Adds presentation layer services to the dependency injection container
+
 public static class DependencyInjection
 {
     public static IServiceCollection AddPresentation(this IServiceCollection services)
@@ -28,6 +30,8 @@ public static class DependencyInjection
             options.SerializerOptions.PropertyNameCaseInsensitive = true;
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         });
+
+        // Configures the services to add controllers with custom JSON serialization options.
 
         // REMARK: If you want to use Controllers, you'll need this.
         services.AddControllers()

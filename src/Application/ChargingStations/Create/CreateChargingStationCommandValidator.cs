@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.ChargingStations.Create;
 
+// Validates CreateChargingStationCommand instances to ensure they meet required criteria before processing
+
 internal sealed class CreateChargingStationCommandValidator : AbstractValidator<CreateChargingStationCommand>
 {
     public CreateChargingStationCommandValidator()

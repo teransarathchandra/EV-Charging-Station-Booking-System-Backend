@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Users;
 
+// Maps the activation endpoint to the application's route builder
+
 internal sealed class Activate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

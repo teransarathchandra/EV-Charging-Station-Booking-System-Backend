@@ -20,6 +20,8 @@ using MongoDB.Bson;
 
 namespace Application.Bookings.Create;
 
+// Handles the creation of a booking by processing the command and interacting with the database and availability service
+
 internal sealed class CreateBookingCommandHandler(
     IApplicationDbContext context,
     ChargingStationAvailabilityService availabilityService)
@@ -31,10 +33,13 @@ internal sealed class CreateBookingCommandHandler(
         EVOwner? evOwner = await context.EVOwners
             .FirstOrDefaultAsync(ev => ev.NIC == command.EVOwnerNIC, cancellationToken);
 
+        // Checks if the event owner is null before proceeding
+
         if (evOwner is null)
         {
             return Result.Failure<ObjectId>(
                 Error.NotFound("EVOwner.NotFound", "EV owner not found"));
+        // Checks if the event owner is not active before proceeding
         }
 
         if (!evOwner.IsActive)
@@ -47,10 +52,13 @@ internal sealed class CreateBookingCommandHandler(
         ChargingStation? chargingStation = await context.ChargingStations
             .FirstOrDefaultAsync(cs => cs.Id == command.ChargingStationId, cancellationToken);
 
+        // Checks if the chargingStation object is null before proceeding
+
         if (chargingStation is null)
         {
             return Result.Failure<ObjectId>(
                 Error.NotFound("ChargingStation.NotFound", "Charging station not found"));
+        // Checks if the charging station is inactive before proceeding
         }
 
         if (!chargingStation.IsActive)
@@ -63,10 +71,13 @@ internal sealed class CreateBookingCommandHandler(
         DateTime now = DateTime.UtcNow;
         DateTime endTime = command.ReservationDateTime.AddMinutes(command.DurationMinutes);
 
+        // Checks if the reservation date and time is in the past or now
+
         if (command.ReservationDateTime <= now)
         {
             return Result.Failure<ObjectId>(
                 Error.Failure("Booking.InThePast", "Reservation cannot be in the past"));
+        // Checks if the reservation date is more than seven days from now
         }
 
         if (command.ReservationDateTime > now.AddDays(7))
@@ -81,6 +92,8 @@ internal sealed class CreateBookingCommandHandler(
                           (b.Status == BookingStatus.Pending ||
                            b.Status == BookingStatus.Approved), cancellationToken);
 
+        // Checks if there is an active booking present
+
         if (hasActiveBooking)
         {
             return Result.Failure<ObjectId>(
@@ -94,6 +107,8 @@ internal sealed class CreateBookingCommandHandler(
             command.ReservationDateTime,
             endTime,
             cancellationToken);
+
+        // Checks if the slot is not available before proceeding
 
         if (!isSlotAvailable)
         {

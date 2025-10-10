@@ -16,6 +16,8 @@ using SharedKernel;
 
 namespace Application.ChargingStations.Create;
 
+// Handles the creation of a new charging station and returns its ObjectId.
+
 internal sealed class CreateChargingStationCommandHandler(
     IApplicationDbContext context)
     : ICommandHandler<CreateChargingStationCommand, ObjectId>

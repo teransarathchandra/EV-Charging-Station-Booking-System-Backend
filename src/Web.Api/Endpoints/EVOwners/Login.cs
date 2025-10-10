@@ -20,6 +20,8 @@ internal sealed class Login : IEndpoint
 {
     public sealed record Request(string Email, string Password);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("evowners/login", async (

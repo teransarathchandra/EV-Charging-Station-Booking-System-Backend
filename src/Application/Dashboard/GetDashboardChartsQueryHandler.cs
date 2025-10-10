@@ -19,9 +19,12 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
+// Handles queries to retrieve daily bookings trend data for the current user from the database.
+
 internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetDailyBookingsTrendQuery, IReadOnlyList<DailyTrendData>>
 {
+    // Handles the query to retrieve daily booking trend data asynchronously
     public async Task<Result<IReadOnlyList<DailyTrendData>>> Handle(GetDailyBookingsTrendQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -35,6 +38,8 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
         // Generate daily trend data
         List<DailyTrendData> trendData = new();
         
+        // Loop to iterate through each day in the specified range based on query.Days
+        
         for (int i = 0; i < query.Days; i++)
         {
             DateTime dayStart = startDate.AddDays(i).Date;
@@ -43,6 +48,8 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
             // Filter by CreatedDate to show when bookings were made
             IQueryable<Booking> bookingsQuery = context.Bookings
                 .Where(b => b.CreatedDate.Date >= dayStart && b.CreatedDate.Date < dayEnd);
+
+            // Filters data based on assigned station IDs for station operators
 
             // Apply station filtering for Station Operators
             if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -67,12 +74,14 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
         }
 
         return Result.Success<IReadOnlyList<DailyTrendData>>(trendData);
+    // Handles queries to retrieve AC/DC distribution data using the application's database context and user context
     }
 }
 
 internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetAcDcDistributionQuery, IReadOnlyList<DistributionData>>
 {
+    // Handles the query to asynchronously retrieve a read-only list of distribution data results.
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetAcDcDistributionQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -84,10 +93,14 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
             ? await userContext.GetAssignedStationIdsAsync() 
             : [];
 
+        // Retrieves IDs of all AC charging stations from the database
+
         // Get AC station IDs first
         IQueryable<ObjectId> acStationQuery = context.ChargingStations
             .Where(s => s.StationType == StationType.AC)
             .Select(s => s.Id);
+
+        // Applies station filtering for users with station operator privileges when assigned stations are specified
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -97,10 +110,14 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
 
         List<ObjectId> acStationIds = await acStationQuery.ToListAsync(cancellationToken);
 
+        // Query to retrieve ObjectIds of DC charging stations from the database
+
         // Get DC station IDs first  
         IQueryable<ObjectId> dcStationQuery = context.ChargingStations
             .Where(s => s.StationType == StationType.DC)
             .Select(s => s.Id);
+
+        // Filters data based on assigned stations for station operators
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -126,6 +143,8 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
                        dcStationIds.Contains(b.ChargingStationId))
             .CountAsync(cancellationToken);
 
+        // Initializes a list of DistributionData objects with predefined elements
+
         List<DistributionData> distribution = new()
         {
             new DistributionData("AC", acSessions),
@@ -133,12 +152,14 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
         };
 
         return Result.Success<IReadOnlyList<DistributionData>>(distribution);
+    // Handles the GetBookingStatusDistributionQuery to retrieve booking status distribution data.
     }
 }
 
 internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetBookingStatusDistributionQuery, IReadOnlyList<DistributionData>>
 {
+    // Handles the query to retrieve booking status distribution data asynchronously
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetBookingStatusDistributionQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -152,6 +173,8 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
 
         IQueryable<Booking> bookingsQuery = context.Bookings
             .Where(b => b.CreatedDate >= todayStart && b.CreatedDate < todayEnd);
+
+        // Filters data based on assigned stations for station operators
 
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
@@ -171,6 +194,8 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
         int cancelledCount = await bookingsQuery
             .CountAsync(b => b.Status == BookingStatus.Cancelled, cancellationToken);
 
+        // Initializes a list of DistributionData objects with predefined elements
+
         List<DistributionData> distribution = new()
         {
             new DistributionData("Pending", pendingCount),
@@ -180,12 +205,14 @@ internal sealed class GetBookingStatusDistributionQueryHandler(IApplicationDbCon
         };
 
         return Result.Success<IReadOnlyList<DistributionData>>(distribution);
+    // Handles queries to retrieve cancellation reasons using the application's database context and user context
     }
 }
 
 internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetCancellationReasonsQuery, IReadOnlyList<DistributionData>>
 {
+    // Handles the query to retrieve a list of cancellation reasons asynchronously.
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetCancellationReasonsQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -203,6 +230,8 @@ internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext c
                        b.CancelledDate.Value >= startDate &&
                        b.CancelledDate.Value < endDate);
 
+        // Filters data based on assigned stations for station operators
+
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
         {
@@ -211,6 +240,8 @@ internal sealed class GetCancellationReasonsQueryHandler(IApplicationDbContext c
 
         // Get the data and perform grouping in memory to avoid MongoDB LINQ issues
         List<Booking> cancelledBookings = await bookingsQuery.ToListAsync(cancellationToken);
+
+        // Groups cancelled bookings by reason and prepares data for distribution analysis
 
         IReadOnlyList<DistributionData> reasonsDistribution = cancelledBookings
             .GroupBy(b => b.CancellationReason ?? "No reason provided")

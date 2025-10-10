@@ -13,10 +13,13 @@ using FluentValidation;
 
 namespace Application.EVOwners.Update;
 
+// Validates the UpdateEVOwnerCommand using user context information
+
 internal sealed class UpdateEVOwnerCommandValidator : AbstractValidator<UpdateEVOwnerCommand>
 {
     public UpdateEVOwnerCommandValidator(IUserContext userContext)
     {
+        // Validates that the CurrentNIC property meets specific criteria using a custom rule.
         RuleFor(x => x.CurrentNIC)
             .Must(nic => !userContext.IsEVOwner || userContext.UserIdentifier == nic)
             .WithMessage("You can only update your own profile");

@@ -21,6 +21,8 @@ internal sealed class Register : IEndpoint
 {
     public sealed record Request(string Email, string FirstName, string LastName, string Password);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("users/register", async (

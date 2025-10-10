@@ -17,10 +17,13 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
 
+// Sets up the endpoint for approval-related routes in the application.
+
 internal sealed class Approve : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP POST request to approve a booking with the specified ID.
         app.MapPost("bookings/{id}/approve", async (
             string id,
             ICommandHandler<ApproveBookingCommand> handler,
@@ -34,6 +37,8 @@ internal sealed class Approve : IEndpoint
             ApproveBookingCommand command = new(objectId);
 
             Result result = await handler.Handle(command, cancellationToken);
+
+            // Returns the value from the Match method when the pattern matches successfully
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

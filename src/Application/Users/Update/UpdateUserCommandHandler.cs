@@ -18,6 +18,8 @@ using SharedKernel;
 
 namespace Application.Users.Update;
 
+// Handles the update user command by processing the provided data and interacting with the database context.
+
 internal sealed class UpdateUserCommandHandler(
     IApplicationDbContext context,
     IPasswordHasher passwordHasher)
@@ -25,9 +27,11 @@ internal sealed class UpdateUserCommandHandler(
 {
     public async Task<Result<bool>> Handle(UpdateUserCommand command, CancellationToken cancellationToken)
     {
+        // Attempts to parse the UserId string into an ObjectId and checks for success
         if (!ObjectId.TryParse(command.UserId, out ObjectId userId))
         {
             return Result.Failure<bool>(UserErrors.NotFoundById);
+        // Attempts to parse the RoleId string into an ObjectId and checks for success
         }
 
         if (!ObjectId.TryParse(command.RoleId, out ObjectId roleId))
@@ -38,6 +42,8 @@ internal sealed class UpdateUserCommandHandler(
         User? user = await context.Users
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
+        // Checks if the user object is null before proceeding
+
         if (user is null)
         {
             return Result.Failure<bool>(UserErrors.NotFoundById);
@@ -47,6 +53,8 @@ internal sealed class UpdateUserCommandHandler(
         bool emailExists = await context.Users
             .AnyAsync(u => u.Email == command.Email && u.Id != userId, cancellationToken);
 
+        // Checks if the email already exists in the system
+
         if (emailExists)
         {
             return Result.Failure<bool>(UserErrors.EmailNotUnique);
@@ -55,6 +63,8 @@ internal sealed class UpdateUserCommandHandler(
         // Check if role exists
         bool roleExists = await context.UserRoles
             .AnyAsync(r => r.Id == roleId, cancellationToken);
+
+        // Checks if the specified role does not already exist
 
         if (!roleExists)
         {
@@ -66,6 +76,8 @@ internal sealed class UpdateUserCommandHandler(
         user.FirstName = command.FirstName;
         user.LastName = command.LastName;
         user.UserRoleId = roleId;
+
+        // Checks if a new password is provided to update the current password
 
         // Update password if provided
         if (!string.IsNullOrWhiteSpace(command.Password))

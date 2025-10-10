@@ -30,19 +30,26 @@ internal sealed class ChargingStationSeeder(
         new("Trincomalee Harbor Hub", 8.5874, 81.2152, "Dockyard Road, Trincomalee", "Trincomalee", StationType.DC, 6, 270)
     };
 
+    // Asynchronously seeds initial data into the database or application context
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Starting ChargingStation seeding...");
+
+        // Retrieve the backoffice admin user asynchronously for setting the CreatedBy field
 
         // Get the backoffice admin user to use as CreatedBy
         User? adminUser = await context.Users
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Email == "admin@evcharging.com", cancellationToken);
 
+        // Checks if the adminUser object is null before proceeding
+
         if (adminUser is null)
         {
             logger.LogWarning("Backoffice admin user not found. Skipping ChargingStation seeding. Please ensure User seeding runs before ChargingStation seeding");
             return;
+        // Iterates through each SeedChargingStationData object in the stationsData collection
         }
 
         foreach (SeedChargingStationData stationData in stationsData)
@@ -52,12 +59,15 @@ internal sealed class ChargingStationSeeder(
 
         await context.SaveChangesAsync(cancellationToken);
         logger.LogInformation("ChargingStation seeding completed successfully. Seeded {StationCount} charging stations", stationsData.Length);
+    // Asynchronously seeds a charging station in the database if it does not already exist
     }
 
     private async Task SeedChargingStationIfNotExistsAsync(SeedChargingStationData stationData, ObjectId createdBy, CancellationToken cancellationToken)
     {
         bool exists = await context.ChargingStations
             .AnyAsync(cs => cs.Name == stationData.Name, cancellationToken);
+
+        // Checks if the specified condition or item exists before executing subsequent code
 
         if (exists)
         {

@@ -16,13 +16,18 @@ using SharedKernel;
 
 namespace Application.ChargingStations.GetById;
 
+// Handles queries to retrieve a ChargingStation by its ID from the database context.
+
 internal sealed class GetChargingStationByIdQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetChargingStationByIdQuery, ChargingStation>
 {
+    // Handles the query to retrieve a charging station by its ID asynchronously.
     public async Task<Result<ChargingStation>> Handle(GetChargingStationByIdQuery query, CancellationToken cancellationToken)
     {
         ChargingStation? chargingStation = await context.ChargingStations
             .FirstOrDefaultAsync(cs => cs.Id == query.Id, cancellationToken);
+
+        // Checks if the chargingStation object is null before proceeding
 
         if (chargingStation is null)
         {

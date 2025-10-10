@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
 
+// Maps the GetStats endpoint to the application's route configuration
+
 internal sealed class GetStats : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

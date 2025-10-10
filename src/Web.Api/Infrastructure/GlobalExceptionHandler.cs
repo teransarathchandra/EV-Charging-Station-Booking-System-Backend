@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.Api.Infrastructure;
 
+// Initializes a global exception handler class with logging and environment context for handling exceptions.
+
 internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger, IWebHostEnvironment environment)
     : IExceptionHandler
 {
@@ -29,6 +31,8 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
             Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
             Title = "Server failure"
         };
+
+        // Checks if the current environment is set to Development mode
 
         if (environment.IsDevelopment())
         {

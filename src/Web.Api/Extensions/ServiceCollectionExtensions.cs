@@ -14,6 +14,8 @@ using Microsoft.OpenApi.Models;
 
 namespace Web.Api.Extensions;
 
+// Adds Swagger generation with authentication support to the service collection
+
 internal static class ServiceCollectionExtensions
 {
     internal static IServiceCollection AddSwaggerGenWithAuth(this IServiceCollection services)
@@ -23,6 +25,8 @@ internal static class ServiceCollectionExtensions
             o.CustomSchemaIds(id => id.FullName!.Replace('+', '-'));
 
             IApiVersionDescriptionProvider provider = services.BuildServiceProvider().GetRequiredService<IApiVersionDescriptionProvider>();
+            
+            // Iterates through each API version description provided by the API version provider
             
             foreach (ApiVersionDescription description in provider.ApiVersionDescriptions)
             {

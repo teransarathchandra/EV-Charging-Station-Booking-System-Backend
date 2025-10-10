@@ -17,14 +17,20 @@ using SharedKernel;
 
 namespace Application.EVOwners.GetByNIC;
 
+// Handles queries to retrieve EV owner information by NIC from the database
+
 internal sealed class GetEvOwnerByNicQueryHandler(IApplicationDbContext context) 
     : IQueryHandler<GetEvOwnerByNicQuery, EVOwnerResponse>
 {
+    // Handles the query to retrieve an EV owner by NIC asynchronously and returns the result.
     public async Task<Result<EVOwnerResponse>> Handle(GetEvOwnerByNicQuery query, CancellationToken cancellationToken)
     {
+        // Asynchronously retrieves a single EVOwner entity matching the specified condition without tracking.
         EVOwner? evOwner = await context.EVOwners
             .AsNoTracking()
             .SingleOrDefaultAsync(e => e.NIC == query.NIC, cancellationToken);
+
+        // Checks if the event owner is null before proceeding
 
         if (evOwner is null)
         {

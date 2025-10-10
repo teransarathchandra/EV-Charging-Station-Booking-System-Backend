@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.Configurations;
 
+// Configures the entity type for Booking in the Entity Framework model
+
 internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
 {
     public void Configure(EntityTypeBuilder<Booking> builder)
@@ -51,6 +53,7 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasIndex(b => b.ChargingStationId);
         builder.HasIndex(b => b.Status);
         builder.HasIndex(b => b.ReservationDateTime);
+    // Parses a string to its corresponding BookingStatus enumeration value
     }
 
     private static BookingStatus ParseBookingStatus(string value)

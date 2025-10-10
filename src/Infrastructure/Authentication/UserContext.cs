@@ -15,6 +15,8 @@ internal sealed class UserContext : IUserContext
     private readonly PermissionProvider _permissionProvider;
     private readonly IApplicationDbContext _context;
 
+    // Initializes a new UserContext with HTTP context, permission provider, and database context dependencies
+
     public UserContext(IHttpContextAccessor httpContextAccessor, PermissionProvider permissionProvider, IApplicationDbContext context)
     {
         _httpContextAccessor = httpContextAccessor;
@@ -42,9 +44,12 @@ internal sealed class UserContext : IUserContext
             .User
             .FindFirstValue(ClaimTypes.Role);
 
+    // Asynchronously retrieves a set of permission strings.
+
     public async Task<HashSet<string>> GetPermissionsAsync()
     {
         return await _permissionProvider.GetForUserIdAsync();
+    // Checks asynchronously if the user has the specified permission
     }
 
     public async Task<bool> HasPermissionAsync(string permission)
@@ -67,8 +72,11 @@ internal sealed class UserContext : IUserContext
     public bool IsAdminUser =>
         IsBackoffice || IsStationOperator;
 
+    // Asynchronously retrieves a list of ObjectIds representing assigned stations.
+
     public async Task<List<ObjectId>> GetAssignedStationIdsAsync()
     {
+        // Checks if the current user is not a station operator
         if (!IsStationOperator)
         {
             return [];
@@ -78,13 +86,16 @@ internal sealed class UserContext : IUserContext
             .FirstOrDefaultAsync(u => u.Id == UserId);
 
         return user?.AssignedStationIds ?? [];
+    // Checks asynchronously if the object is assigned to the specified station ID
     }
 
     public async Task<bool> IsAssignedToStationAsync(ObjectId stationId)
     {
+        // Checks if the current context is within the backoffice environment
         if (IsBackoffice)
         {
             return true; // Backoffice users have access to all stations
+        // Checks if the current user is not a station operator before executing subsequent logic
         }
 
         if (!IsStationOperator)

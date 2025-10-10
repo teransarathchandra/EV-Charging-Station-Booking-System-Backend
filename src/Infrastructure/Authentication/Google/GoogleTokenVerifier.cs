@@ -5,9 +5,13 @@ using SharedKernel;
 
 namespace Infrastructure.Authentication.Google;
 
+// Constructor initializing GoogleTokenVerifier with injected Google OAuth options
+
 internal sealed class GoogleTokenVerifier(IOptions<GoogleOAuthOptions> options) : IGoogleTokenVerifier
 {
     private readonly GoogleOAuthOptions _options = options.Value;
+
+    // Asynchronously verifies the provided Google ID token and returns the verification result.
 
     public async Task<Result<GoogleIdPayload>> VerifyIdTokenAsync(string idToken, CancellationToken cancellationToken = default)
     {
@@ -27,10 +31,12 @@ internal sealed class GoogleTokenVerifier(IOptions<GoogleOAuthOptions> options) 
                 GivenName: payload.GivenName,
                 FamilyName: payload.FamilyName,
                 Picture: payload.Picture);
+        // Handles exceptions thrown when the JWT token is invalid
         }
         catch (InvalidJwtException)
         {
             return Result.Failure<GoogleIdPayload>(GoogleTokenVerificationErrors.InvalidToken);
+        // Handles exceptions that occur within the try block
         }
         catch (Exception)
         {

@@ -17,6 +17,8 @@ using SharedKernel;
 
 namespace Application.ChargingStations.Deactivate;
 
+// Handles the deactivation process for a charging station command.
+
 internal sealed class DeactivateChargingStationCommandHandler(
     IApplicationDbContext context,
     ChargingStationAvailabilityService availabilityService)
@@ -27,10 +29,13 @@ internal sealed class DeactivateChargingStationCommandHandler(
         ChargingStation? chargingStation = await context.ChargingStations
             .FirstOrDefaultAsync(cs => cs.Id == command.Id, cancellationToken);
 
+        // Checks if the chargingStation object is null before proceeding
+
         if (chargingStation is null)
         {
             return Result.Failure(
                 Error.NotFound("ChargingStation.NotFound", "Charging station not found"));
+        // Checks if the charging station is not active before proceeding
         }
 
         if (!chargingStation.IsActive)
@@ -40,6 +45,7 @@ internal sealed class DeactivateChargingStationCommandHandler(
         }
 
         bool hasActiveBookings = await availabilityService.HasActiveBookingsAsync(chargingStation.Id, cancellationToken);
+        // Checks if there are any active bookings to process
         if (hasActiveBookings)
         {
             return Result.Failure(

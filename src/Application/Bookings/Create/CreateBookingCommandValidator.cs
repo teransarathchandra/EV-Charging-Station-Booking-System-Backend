@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.Bookings.Create;
 
+// Validates the CreateBookingCommand to ensure it meets all required criteria before processing
+
 internal sealed class CreateBookingCommandValidator : AbstractValidator<CreateBookingCommand>
 {
     public CreateBookingCommandValidator()
@@ -36,6 +38,7 @@ internal sealed class CreateBookingCommandValidator : AbstractValidator<CreateBo
             .GreaterThan(DateTime.UtcNow)
             .Must(BeWithinSevenDays)
             .WithMessage("Reservation date must be within 7 days from now");
+    // Checks if the reservation date is within seven days from the current date
     }
 
     private static bool BeWithinSevenDays(DateTime reservationDateTime)

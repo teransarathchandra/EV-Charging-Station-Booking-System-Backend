@@ -67,10 +67,13 @@ public sealed class EVOwner : Entity
     [BsonElement("externalLogins")]
     public List<ExternalLogin>? ExternalLogins { get; set; }
 
+    // Initializes a new instance of the EVOwner class.
+
     public EVOwner()
     {
         CreatedDate = DateTime.UtcNow;
         ExternalLogins = [];
+    // Constructor to initialize an EVOwner object with personal and contact details
     }
 
     public EVOwner(string nic, string firstName, string lastName, string email, string phoneNumber, string passwordHash) : this()
@@ -81,6 +84,7 @@ public sealed class EVOwner : Entity
         Email = email;
         PhoneNumber = phoneNumber;
         PasswordHash = passwordHash;
+    // Creates a new EVOwner instance from external login details including first name, last name, and email
     }
 
     public static EVOwner CreateFromExternalLogin(string firstName, string lastName, string email) 
@@ -100,16 +104,20 @@ public sealed class EVOwner : Entity
 
     public string FullName => $"{FirstName} {LastName}";
 
+    // Deactivates the object, recording the user who performed the deactivation
+
     public void Deactivate(ObjectId deactivatedByUserId)
     {
         IsActive = false;
         DeactivatedDate = DateTime.UtcNow;
         DeactivatedBy = deactivatedByUserId;
         Raise(new EVOwnerDeactivatedDomainEvent(NIC, deactivatedByUserId));
+    // Reactivates the current entity, recording the user who performed the reactivation
     }
 
     public Result Reactivate(ObjectId reactivatedByUserId)
     {
+        // Checks if the current object or process is active before executing subsequent code
         if (IsActive)
         {
             return Result.Failure(EVOwnerErrors.AccountAlreadyActive);
@@ -121,10 +129,12 @@ public sealed class EVOwner : Entity
         Raise(new EVOwnerReactivatedDomainEvent(NIC, reactivatedByUserId));
         
         return Result.Success();
+    // Activates the user account and returns the result of the operation
     }
 
     public Result ActivateAccount()
     {
+        // Checks if the current object or feature is active before executing subsequent code
         if (IsActive)
         {
             return Result.Failure(EVOwnerErrors.AccountAlreadyActive);
@@ -135,10 +145,12 @@ public sealed class EVOwner : Entity
         DeactivatedBy = null;
         
         return Result.Success();
+    // Initiates the self-deactivation process and returns the result.
     }
 
     public Result SelfDeactivate()
     {
+        // Checks if the current object or process is not active before proceeding
         if (!IsActive)
         {
             return Result.Failure(EVOwnerErrors.AccountAlreadyDeactivated);
@@ -150,6 +162,7 @@ public sealed class EVOwner : Entity
         Raise(new EVOwnerDeactivatedDomainEvent(NIC, ObjectId.Empty)); // Use ObjectId.Empty for self-deactivation
         
         return Result.Success();
+    // Links an external login to the current user account
     }
 
     public void LinkExternalLogin(ExternalLogin externalLogin)
@@ -158,6 +171,7 @@ public sealed class EVOwner : Entity
         ExternalLogins.RemoveAll(el => el.Provider == externalLogin.Provider);
         
         ExternalLogins.Add(externalLogin);
+    // Updates the external login information for a user in the system
     }
 
     public void UpdateExternalLogin(ExternalLogin externalLogin)
@@ -165,6 +179,8 @@ public sealed class EVOwner : Entity
         ExternalLogins ??= [];
         ExternalLogin? existingLogin = ExternalLogins.FirstOrDefault(el => 
             el.Provider == externalLogin.Provider && el.ProviderUserId == externalLogin.ProviderUserId);
+
+        // Checks if an existing login object is not null before proceeding
 
         if (existingLogin is not null)
         {
@@ -178,6 +194,7 @@ public sealed class EVOwner : Entity
         else
         {
             LinkExternalLogin(externalLogin);
+        // Retrieves an external login record matching the specified provider and user ID.
         }
     }
 
@@ -185,11 +202,13 @@ public sealed class EVOwner : Entity
     {
         return ExternalLogins?.FirstOrDefault(el => 
             el.Provider == provider && el.ProviderUserId == providerUserId);
+    // Checks if Google login option is available or enabled
     }
 
     public bool HasGoogleLogin()
     {
         return ExternalLogins?.Any(el => el.Provider == "Google") ?? false;
+    // Checks whether the user profile has all required information completed
     }
 
     public bool IsProfileComplete()

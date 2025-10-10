@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.Configurations;
 
+// Configures the entity type for ChargingStation in the Entity Framework model
+
 internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<ChargingStation>
 {
     public void Configure(EntityTypeBuilder<ChargingStation> builder)

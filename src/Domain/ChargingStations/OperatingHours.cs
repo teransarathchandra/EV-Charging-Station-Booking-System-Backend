@@ -26,8 +26,11 @@ public sealed class OperatingHours
     /// </summary>
     public bool IsOpen { get; init; }
 
+    // Initializes an OperatingHours instance with specified day, start/end times, and open status
+
     public OperatingHours(System.DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime, bool isOpen = true)
     {
+        // Checks if the window is open and the start time is on or after the end time
         if (isOpen && startTime >= endTime)
         {
             throw new ArgumentException("Start time must be before end time when the station is open.");
@@ -37,6 +40,7 @@ public sealed class OperatingHours
         StartTime = startTime;
         EndTime = endTime;
         IsOpen = isOpen;
+    // Creates an OperatingHours instance representing a closed day for the specified day of the week
     }
 
     /// <summary>
@@ -45,6 +49,7 @@ public sealed class OperatingHours
     public static OperatingHours CreateClosedDay(System.DayOfWeek dayOfWeek)
     {
         return new OperatingHours(dayOfWeek, TimeOnly.MinValue, TimeOnly.MinValue, false);
+    // Creates an OperatingHours instance representing a 24-hour day for the specified day of the week
     }
 
     /// <summary>
@@ -53,6 +58,7 @@ public sealed class OperatingHours
     public static OperatingHours Create24Hour(System.DayOfWeek dayOfWeek)
     {
         return new OperatingHours(dayOfWeek, new TimeOnly(0, 0), new TimeOnly(23, 59));
+    // Checks if the specified time is within the operating hours for this day
     }
 
     /// <summary>
@@ -60,11 +66,13 @@ public sealed class OperatingHours
     /// </summary>
     public bool IsTimeWithinOperatingHours(TimeOnly time)
     {
+        // Checks if the current state is not open before executing the following block
         if (!IsOpen) 
         {
             return false;
         }
         return time >= StartTime && time <= EndTime;
+    // Checks if a given time range is completely within the defined operating hours
     }
 
     /// <summary>
@@ -72,6 +80,7 @@ public sealed class OperatingHours
     /// </summary>
     public bool IsTimeRangeWithinOperatingHours(TimeOnly startTime, TimeOnly endTime)
     {
+        // Checks if the resource or window is not open before proceeding
         if (!IsOpen) 
         {
             return false;

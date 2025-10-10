@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
 
+// Maps the endpoint for retrieving entities by EVOwner to the route builder
+
 internal sealed class GetByEVOwner : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

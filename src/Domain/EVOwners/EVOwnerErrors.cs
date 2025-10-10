@@ -13,11 +13,15 @@ using SharedKernel;
 
 namespace Domain.EVOwners;
 
+// Returns an Error indicating that the specified EV owner was not found based on the provided ObjectId
+
 public static class EVOwnerErrors
 {
     public static Error NotFound(ObjectId evOwnerId) => Error.NotFound(
         "EVOwners.NotFound",
         $"The EV owner with the Id = '{evOwnerId}' was not found");
+
+    // Returns an Error indicating a NIC was not found.
 
     public static Error NotFoundByNIC(string nic) => Error.NotFound(
         "EVOwners.NotFoundByNIC",

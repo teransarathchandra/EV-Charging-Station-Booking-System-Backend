@@ -13,6 +13,8 @@ using SharedKernel;
 
 namespace Application.Users.Register;
 
+// Handles the UserRegisteredDomainEvent when a user registration occurs
+
 internal sealed class UserRegisteredDomainEventHandler : IDomainEventHandler<UserRegisteredDomainEvent>
 {
     public Task Handle(UserRegisteredDomainEvent domainEvent, CancellationToken cancellationToken)

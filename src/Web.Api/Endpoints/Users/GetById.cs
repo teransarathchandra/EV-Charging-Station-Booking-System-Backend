@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Users;
 
+// Maps the endpoint for retrieving an entity by its ID
+
 internal sealed class GetById : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

@@ -25,6 +25,8 @@ internal sealed class Update : IEndpoint
         string Email,
         string PhoneNumber);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPut("evowners/{nic}", async (
@@ -41,6 +43,8 @@ internal sealed class Update : IEndpoint
                 request.PhoneNumber);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the result of the match operation with the specified function for the success case
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

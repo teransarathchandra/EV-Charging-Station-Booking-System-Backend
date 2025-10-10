@@ -17,6 +17,8 @@ using SharedKernel;
 
 namespace Application.EVOwners.Login;
 
+// Handles login commands for EV owners by authenticating and generating tokens
+
 internal sealed class LoginEVOwnerCommandHandler(
     IApplicationDbContext context,
     IPasswordHasher passwordHasher,
@@ -24,13 +26,17 @@ internal sealed class LoginEVOwnerCommandHandler(
 {
     public async Task<Result<string>> Handle(LoginEVOwnerCommand command, CancellationToken cancellationToken)
     {
+        // Asynchronously retrieves a single EVOwner entity matching a specified condition without tracking.
         EVOwner? evOwner = await context.EVOwners
             .AsNoTracking()
             .SingleOrDefaultAsync(e => e.Email == command.Email, cancellationToken);
 
+        // Checks if the event owner is null before proceeding
+
         if (evOwner is null)
         {
             return Result.Failure<string>(EVOwnerErrors.NotFoundByEmail);
+        // Checks if the event owner is not active before proceeding
         }
 
         if (!evOwner.IsActive)
@@ -39,6 +45,8 @@ internal sealed class LoginEVOwnerCommandHandler(
         }
 
         bool verified = passwordHasher.Verify(command.Password, evOwner.PasswordHash);
+
+        // Checks if the verification has not been completed yet
 
         if (!verified)
         {

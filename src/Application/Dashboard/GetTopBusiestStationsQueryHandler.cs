@@ -18,9 +18,12 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
+// Handles queries to retrieve the top busiest stations using the application's database context and user context.
+
 internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetTopBusiestStationsQuery, IReadOnlyList<BusyStation>>
 {
+    // Handles the query to retrieve the list of the busiest stations asynchronously
     public async Task<Result<IReadOnlyList<BusyStation>>> Handle(GetTopBusiestStationsQuery query, CancellationToken cancellationToken)
     {
         DateTime utcNow = DateTime.UtcNow;
@@ -38,6 +41,8 @@ internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext co
         IQueryable<Domain.ChargingStations.ChargingStation> stationsQuery = context.ChargingStations
             .Where(s => s.IsActive);
 
+        // Filters data based on assigned stations for station operators
+
         // Apply station filtering for Station Operators
         if (userContext.IsStationOperator && assignedStationIds.Count > 0)
         {
@@ -46,6 +51,8 @@ internal sealed class GetTopBusiestStationsQueryHandler(IApplicationDbContext co
 
         IReadOnlyList<Domain.ChargingStations.ChargingStation> stations = await stationsQuery
             .ToListAsync(cancellationToken);
+
+        // Iterates through each charging station in the collection of stations
 
         foreach (Domain.ChargingStations.ChargingStation station in stations)
         {

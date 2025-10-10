@@ -18,6 +18,8 @@ using SharedKernel;
 
 namespace Application.Auth.SignInWithGoogle;
 
+// Handles the sign-in process with Google, verifying tokens and returning authentication tokens.
+
 internal sealed class SignInWithGoogleCommandHandler(
     IGoogleTokenVerifier googleTokenVerifier,
     IApplicationDbContext context,
@@ -26,6 +28,7 @@ internal sealed class SignInWithGoogleCommandHandler(
     public async Task<Result<AuthTokenResponse>> Handle(SignInWithGoogleCommand command, CancellationToken cancellationToken)
     {
         Result<GoogleIdPayload> verificationResult = await googleTokenVerifier.VerifyIdTokenAsync(command.IdToken, cancellationToken);
+        // Checks if the verification result indicates a failure before proceeding
         if (verificationResult.IsFailure)
         {
             return Result.Failure<AuthTokenResponse>(verificationResult.Error);
@@ -33,13 +36,19 @@ internal sealed class SignInWithGoogleCommandHandler(
 
         GoogleIdPayload payload = verificationResult.Value;
 
+        // Asynchronously retrieves the first EVOwner with included ExternalLogins matching a specific condition or null if none found
+
         EVOwner? existingEVOwner = await context.EVOwners
             .Include(e => e.ExternalLogins)
             .FirstOrDefaultAsync(e => e.ExternalLogins != null && e.ExternalLogins.Any(l => l.Provider == "Google" && l.ProviderUserId == payload.Email), cancellationToken);
 
+        // Assigns existingEVOwner to the first matching EVOwner from the database or null if none found, including related ExternalLogins asynchronously
+
         existingEVOwner ??= await context.EVOwners
             .Include(e => e.ExternalLogins)
             .FirstOrDefaultAsync(e => e.Email == payload.Email, cancellationToken);
+
+        // Checks if the existing EVOwner object is null before proceeding
 
         if (existingEVOwner is null)
         {
@@ -75,6 +84,8 @@ internal sealed class SignInWithGoogleCommandHandler(
 
             existingEVOwner.UpdateExternalLogin(googleLogin);
 
+            // Updates the owner's first name if it is not already set and a new value is provided
+
             // Update profile information if available and not set
             if (string.IsNullOrWhiteSpace(existingEVOwner.FirstName) && !string.IsNullOrWhiteSpace(payload.GivenName))
             {
@@ -99,6 +110,7 @@ internal sealed class SignInWithGoogleCommandHandler(
                     PictureUrl = existingEVOwner.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
                 }
             };
+        // Creates a new EVOwner instance based on the provided Google ID payload
         }
     }
 

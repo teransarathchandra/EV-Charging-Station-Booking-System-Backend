@@ -3,6 +3,8 @@ using System.Linq.Expressions;
 
 namespace SharedKernel.Pagination;
 
+// Applies search filtering to an IQueryable based on specified search properties and term
+
 /// <summary>
 /// Base extension methods for IQueryable to support pagination
 /// </summary>
@@ -31,6 +33,8 @@ public static class QueryablePaginationExtensions
         
         Expression? combinedExpression = null;
         
+        // Iterates over each search property expression to process or evaluate them.
+        
         foreach (Expression<Func<T, string>> property in searchProperties)
         {
             InvocationExpression propertyBody = Expression.Invoke(property, parameter);
@@ -39,6 +43,8 @@ public static class QueryablePaginationExtensions
             // Use ToUpper() comparison instead for case-insensitive search
             System.Reflection.MethodInfo toUpperMethod = typeof(string).GetMethod("ToUpper", Type.EmptyTypes)!;
             MethodCallExpression propertyToUpper = Expression.Call(propertyBody, toUpperMethod);
+            
+            // Retrieves the MethodInfo for the String.Contains method with a specific parameter type.
             
             System.Reflection.MethodInfo containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) })!;
             MethodCallExpression containsCall = Expression.Call(
@@ -49,6 +55,7 @@ public static class QueryablePaginationExtensions
             combinedExpression = combinedExpression == null 
                 ? containsCall 
                 : Expression.OrElse(combinedExpression, containsCall);
+        // Checks if the combined expression is not null before proceeding
         }
         
         if (combinedExpression != null)
@@ -58,6 +65,7 @@ public static class QueryablePaginationExtensions
         }
         
         return queryable;
+    // Applies dynamic sorting to an IQueryable based on specified sort parameters and mappings
     }
     
     /// <summary>
@@ -81,6 +89,7 @@ public static class QueryablePaginationExtensions
         }
         
         string sortKey = sortBy.ToUpperInvariant();
+        // Attempts to retrieve the sort expression associated with the specified sort key from the sortMappings dictionary.
         if (!sortMappings.TryGetValue(sortKey, out Expression<Func<T, object>>? sortExpression))
         {
             return queryable;

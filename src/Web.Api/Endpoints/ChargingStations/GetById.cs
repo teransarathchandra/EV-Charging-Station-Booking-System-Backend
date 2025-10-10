@@ -18,10 +18,13 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
 
+// Sets up the endpoint to retrieve an entity by its ID in the application routing.
+
 internal sealed class GetById : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP GET request to retrieve a charging station by ID, parsing the string ID to ObjectId.
         app.MapGet("charging-stations/{id}", async (
             string id,
             IQueryHandler<GetChargingStationByIdQuery, ChargingStation> handler,

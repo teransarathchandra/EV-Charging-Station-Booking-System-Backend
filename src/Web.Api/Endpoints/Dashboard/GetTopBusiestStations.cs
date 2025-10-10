@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
 
+// Sets up the endpoint to retrieve the top busiest stations in the application
+
 internal sealed class GetTopBusiestStations : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

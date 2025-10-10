@@ -20,6 +20,8 @@ internal sealed class SignIn : IEndpoint
 {
     public sealed record Request(string IdToken);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("auth/google/sign-in", async (

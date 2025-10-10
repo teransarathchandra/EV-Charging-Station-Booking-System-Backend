@@ -14,6 +14,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Email;
 
+// Sets up the endpoint for sending a test email within the application.
+
 internal sealed class SendTestEmail : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -33,6 +35,8 @@ internal sealed class SendTestEmail : IEndpoint
                 ),
                 cancellationToken);
 
+            // Returns an HTTP response indicating success or failure of sending a test email based on the result variable
+
             return result 
                 ? Results.Ok(new { success = true, message = "Test email sent successfully!" })
                 : Results.BadRequest(new { success = false, message = "Failed to send test email." });
@@ -43,6 +47,7 @@ internal sealed class SendTestEmail : IEndpoint
         .WithDescription("Sends a test email to verify email service functionality")
         .Produces<object>(200)
         .Produces<object>(400);
+    // Generates the email body content for a test email addressed to the specified recipient name
     }
 
     private static string GenerateTestEmailBody(string toName)

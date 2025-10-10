@@ -14,9 +14,12 @@ using SharedKernel;
 
 namespace Application.Maps.GetPlaces;
 
+// Handles GetPlacesQuery to retrieve place autocomplete responses using IGooglePlacesService
+
 internal sealed class GetPlacesQueryHandler(IGooglePlacesService googlePlacesService)
     : IQueryHandler<GetPlacesQuery, PlaceAutocompleteResponse>
 {
+    // Handles the GetPlacesQuery asynchronously and returns a Result containing PlaceAutocompleteResponse.
     public async Task<Result<PlaceAutocompleteResponse>> Handle(GetPlacesQuery query, CancellationToken cancellationToken)
     {
         Result<PlaceAutocompleteResponse> result = await googlePlacesService.GetPlacesAsync(query.Input);

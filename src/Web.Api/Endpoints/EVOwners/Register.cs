@@ -26,6 +26,8 @@ internal sealed class Register : IEndpoint
         string PhoneNumber,
         string Password);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("evowners/register", async (

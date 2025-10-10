@@ -20,9 +20,12 @@ using System.Linq.Expressions;
 
 namespace Application.ChargingStations.GetAll;
 
+// Handles queries to retrieve all charging stations with pagination from the database
+
 internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAllChargingStationsQuery, PaginatedChargingStationResponse>
 {
+    // Defines a case-insensitive mapping of sort keys to expressions for ChargingStation properties
     private static readonly Dictionary<string, Expression<Func<ChargingStation, object>>> SortMappings = new(StringComparer.OrdinalIgnoreCase)
     {
         ["NAME"] = cs => cs.Name,
@@ -40,14 +43,19 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
         cs => cs.Address
     ];
 
+    // Handles the GetAllChargingStationsQuery to asynchronously retrieve a paginated list of charging stations.
+
     public async Task<Result<PaginatedChargingStationResponse>> Handle(GetAllChargingStationsQuery query, CancellationToken cancellationToken)
     {
         IQueryable<ChargingStation> queryable = context.ChargingStations.AsQueryable();
+
+        // Apply station type filter if specified in the query
 
         // Apply station type filter (business-specific filtering)
         if (query.StationType.HasValue)
         {
             queryable = queryable.Where(cs => cs.StationType == query.StationType.Value);
+        // Applies a filter based on the active status if specified in the query
         }
 
         // Apply active status filter

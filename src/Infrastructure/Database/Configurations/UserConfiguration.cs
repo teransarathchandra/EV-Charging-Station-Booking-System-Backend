@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.Configurations;
 
+// Configures the entity type for the User class in Entity Framework Core.
+
 internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
@@ -38,6 +40,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(u => u.Email)
             .IsUnique();
+
+        // Configures a one-to-many relationship between the current entity and UserRole with a specified foreign key
 
         builder.HasOne<Domain.UserRoles.UserRole>()
             .WithMany()

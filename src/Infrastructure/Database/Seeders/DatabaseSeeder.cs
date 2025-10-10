@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Database.Seeders;
 
+// Seeds the database with initial data for roles, users, EV owners, charging stations, and bookings asynchronously.
+
 internal sealed class DatabaseSeeder(
     UserRoleSeeder userRoleSeeder,
     UserSeeder userSeeder,
@@ -28,6 +30,7 @@ internal sealed class DatabaseSeeder(
             await bookingSeeder.SeedAsync(cancellationToken);
             
             logger.LogInformation("Database seeding completed successfully");
+        // Handles exceptions that occur during method execution
         }
         catch (Exception ex)
         {

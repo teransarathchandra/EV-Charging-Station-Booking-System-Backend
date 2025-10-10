@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.EVOwners;
 
+// Configures the DELETE endpoint routing for the application
+
 internal sealed class Delete : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -28,6 +30,8 @@ internal sealed class Delete : IEndpoint
             var command = new DeleteEVOwnerCommand(nic);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the value when the result is a success case using pattern matching.
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

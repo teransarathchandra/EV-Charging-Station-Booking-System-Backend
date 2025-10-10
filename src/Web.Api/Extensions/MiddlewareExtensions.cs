@@ -12,6 +12,8 @@ using Web.Api.Middleware;
 
 namespace Web.Api.Extensions;
 
+// Adds middleware to log request context information during the application's request pipeline
+
 public static class MiddlewareExtensions
 {
     public static IApplicationBuilder UseRequestContextLogging(this IApplicationBuilder app)

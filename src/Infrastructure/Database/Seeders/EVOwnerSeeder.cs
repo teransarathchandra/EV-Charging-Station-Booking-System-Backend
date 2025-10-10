@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Database.Seeders;
 
+// Initializes the EVOwnerSeeder class for seeding EVOwner data into the database.
+
 internal sealed class EVOwnerSeeder(
     IApplicationDbContext context, 
     IPasswordHasher passwordHasher,
@@ -19,9 +21,13 @@ internal sealed class EVOwnerSeeder(
         new("Yethmi", "Gamage", "yethmigamage@gmail.com", "199845678901V", "evowner123", "+94774444444")
     };
 
+    // Asynchronously seeds initial data into the database or application.
+
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Starting EVOwner seeding...");
+
+        // Iterates through each SeedEVOwnerData object in the SeedEVOwners collection.
 
         foreach (SeedEVOwnerData evOwnerData in SeedEVOwners)
         {
@@ -30,6 +36,7 @@ internal sealed class EVOwnerSeeder(
 
         await context.SaveChangesAsync(cancellationToken);
         logger.LogInformation("EVOwner seeding completed successfully. Seeded {EVOwnerCount} customer users", SeedEVOwners.Count);
+    // Asynchronously seeds an EV owner in the database if it does not already exist
     }
 
     private async Task SeedEVOwnerIfNotExistsAsync(SeedEVOwnerData evOwnerData, CancellationToken cancellationToken)
@@ -39,6 +46,8 @@ internal sealed class EVOwnerSeeder(
 
         bool existsByEmail = await context.EVOwners
             .AnyAsync(evo => evo.Email == evOwnerData.Email, cancellationToken);
+
+        // Checks if a user exists by NIC or email before proceeding
 
         if (existsByNIC || existsByEmail)
         {

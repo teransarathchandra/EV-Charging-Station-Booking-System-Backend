@@ -19,13 +19,18 @@ using SharedKernel;
 
 namespace Application.Bookings.GetById;
 
+// Handles queries to retrieve a booking by its ID from the database.
+
 internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetBookingByIdQuery, BookingResponse>
 {
+    // Handles the GetBookingByIdQuery asynchronously to retrieve a booking by its ID and returns the result.
     public async Task<Result<BookingResponse>> Handle(GetBookingByIdQuery query, CancellationToken cancellationToken)
     {
         Booking? booking = await context.Bookings
             .FirstOrDefaultAsync(b => b.Id == query.Id, cancellationToken);
+
+        // Checks if the booking object is null before proceeding
 
         if (booking is null)
         {
@@ -50,11 +55,14 @@ internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
         // Get cancellation user information if booking was cancelled
         string? cancelledByName = null;
         string? cancelledByRole = null;
+        // Checks if the booking has been canceled by a user or system.
         if (booking.CancelledBy.HasValue)
         {
             // Check if cancelled by admin user first
             Domain.Users.User? cancelUser = await context.Users
                 .FirstOrDefaultAsync(u => u.Id == booking.CancelledBy.Value, cancellationToken);
+            
+            // Checks if the cancelUser object is not null before proceeding
             
             if (cancelUser is not null)
             {
@@ -68,10 +76,12 @@ internal sealed class GetBookingByIdQueryHandler(IApplicationDbContext context)
             {
                 cancelledByName = "Unknown User";
                 cancelledByRole = "Unknown";
+            // Handles the case when the booking status is Cancelled
             }
         }
         else if (booking.Status == BookingStatus.Cancelled)
         {
+            // Checks if evOwner is not null before proceeding
             if (evOwner is not null)
             {
                 cancelledByName = $"{evOwner.FirstName} {evOwner.LastName}".Trim();

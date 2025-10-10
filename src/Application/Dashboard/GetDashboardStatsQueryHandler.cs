@@ -16,9 +16,12 @@ using SharedKernel;
 
 namespace Application.Dashboard;
 
+// Handles the GetDashboardStatsQuery to retrieve dashboard statistics using the application database context.
+
 internal sealed class GetDashboardStatsQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetDashboardStatsQuery, DashboardStats>
 {
+    // Handles the GetDashboardStatsQuery asynchronously and returns the dashboard statistics result
     public async Task<Result<DashboardStats>> Handle(GetDashboardStatsQuery query, CancellationToken cancellationToken)
     {
         DateTime now = DateTime.UtcNow;

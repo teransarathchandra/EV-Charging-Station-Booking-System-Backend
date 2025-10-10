@@ -17,14 +17,19 @@ using SharedKernel;
 
 namespace Application.Users.GetById;
 
+// Handles queries to retrieve a user by ID using the application's database context and user context.
+
 internal sealed class GetUserByIdQueryHandler(IApplicationDbContext context, IUserContext userContext)
     : IQueryHandler<GetUserByIdQuery, UserResponse>
 {
+    // Handles the query to retrieve a user by ID asynchronously and returns the result.
     public async Task<Result<UserResponse>> Handle(GetUserByIdQuery query, CancellationToken cancellationToken)
     {
+        // Checks if the query's UserId does not match the current user's UserId to enforce user-specific access control
         if (query.UserId != userContext.UserId)
         {
             return Result.Failure<UserResponse>(UserErrors.Unauthorized());
+        // Retrieves the user with the specified UserId along with their associated role from the database
         }
 
         UserResponse? user = await context.Users
@@ -41,6 +46,8 @@ internal sealed class GetUserByIdQueryHandler(IApplicationDbContext context, IUs
                     RoleName = ur.Name
                 })
             .SingleOrDefaultAsync(cancellationToken);
+
+        // Checks if the user object is null before proceeding
 
         if (user is null)
         {

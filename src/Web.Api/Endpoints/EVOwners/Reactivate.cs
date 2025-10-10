@@ -18,6 +18,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.EVOwners;
 
+// Maps the Reactivate endpoint to the application's route builder
+
 internal sealed class Reactivate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -28,6 +30,7 @@ internal sealed class Reactivate : IEndpoint
             ICommandHandler<ReactivateEVOwnerCommand> handler) =>
         {
             string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            // Checks if userIdClaim is null, empty, or not a valid ObjectId before proceeding
             if (string.IsNullOrEmpty(userIdClaim) || !ObjectId.TryParse(userIdClaim, out ObjectId userId))
             {
                 return Results.Unauthorized();
@@ -36,6 +39,8 @@ internal sealed class Reactivate : IEndpoint
             var command = new ReactivateEVOwnerCommand(nic, userId);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the result of the match operation, executing the first function if the match is successful
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

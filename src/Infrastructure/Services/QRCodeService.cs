@@ -3,6 +3,8 @@ using System.Text;
 
 namespace Infrastructure.Services;
 
+// Generates a QR code asynchronously from the provided data string.
+
 internal sealed class QRCodeService : IQRCodeService
 {
     public Task<string> GenerateQRCodeAsync(string data)

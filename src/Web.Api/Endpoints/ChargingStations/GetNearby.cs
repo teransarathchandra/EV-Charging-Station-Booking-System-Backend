@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
 
+// Sets up the endpoint for retrieving nearby locations or items
+
 internal sealed class GetNearby : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

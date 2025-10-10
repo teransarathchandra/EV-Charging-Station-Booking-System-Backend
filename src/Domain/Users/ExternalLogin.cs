@@ -40,9 +40,12 @@ public sealed class ExternalLogin
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime LinkedAtUtc { get; set; }
 
+    // Constructor for initializing an ExternalLogin object
+
     public ExternalLogin()
     {
         LinkedAtUtc = DateTime.UtcNow;
+    // Initializes an ExternalLogin instance with provider details and optional user information.
     }
 
     public ExternalLogin(

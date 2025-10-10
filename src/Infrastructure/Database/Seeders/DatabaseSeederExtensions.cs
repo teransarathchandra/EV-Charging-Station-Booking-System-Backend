@@ -5,6 +5,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Database.Seeders;
 
+// Asynchronously seeds the database during application startup.
+
 public static class DatabaseSeederExtensions
 {
     public static async Task<IHost> SeedDatabaseAsync(this IHost app)
@@ -21,6 +23,7 @@ public static class DatabaseSeederExtensions
             await seeder.SeedAsync();
             
             logger.LogInformation("Database seeding process completed successfully");
+        // Handles exceptions that occur within the try block
         }
         catch (Exception ex)
         {

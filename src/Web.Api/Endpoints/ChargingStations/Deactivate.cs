@@ -17,10 +17,13 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
 
+// Maps the deactivation endpoint to the application's route builder
+
 internal sealed class Deactivate : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP DELETE request to deactivate a charging station by ID asynchronously
         app.MapDelete("charging-stations/{id}", async (
             string id,
             ICommandHandler<DeactivateChargingStationCommand> handler,
@@ -34,6 +37,8 @@ internal sealed class Deactivate : IEndpoint
             DeactivateChargingStationCommand command = new(objectId);
 
             Result result = await handler.Handle(command, cancellationToken);
+
+            // Returns the matched result or executes the provided lambda if no match is found
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

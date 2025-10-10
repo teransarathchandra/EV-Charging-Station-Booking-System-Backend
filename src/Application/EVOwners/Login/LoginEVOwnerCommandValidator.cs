@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.EVOwners.Login;
 
+// Validates the LoginEVOwnerCommand to ensure it meets required criteria before processing
+
 internal sealed class LoginEVOwnerCommandValidator : AbstractValidator<LoginEVOwnerCommand>
 {
     public LoginEVOwnerCommandValidator()

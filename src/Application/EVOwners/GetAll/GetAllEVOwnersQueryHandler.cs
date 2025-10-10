@@ -19,9 +19,12 @@ using System.Linq.Expressions;
 
 namespace Application.EVOwners.GetAll;
 
+// Handles queries to retrieve all EV owners with pagination from the database
+
 internal sealed class GetAllEVOwnersQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAllEVOwnersQuery, PaginatedEVOwnerResponse>
 {
+    // Defines a case-insensitive dictionary mapping sort keys to expressions for EVOwner properties
     private static readonly Dictionary<string, Expression<Func<EVOwner, object>>> SortMappings = new(StringComparer.OrdinalIgnoreCase)
     {
         ["FIRSTNAME"] = e => e.FirstName,
@@ -40,9 +43,13 @@ internal sealed class GetAllEVOwnersQueryHandler(IApplicationDbContext context)
         e => e.NIC
     ];
 
+    // Handles the query to retrieve a paginated list of EV owners asynchronously.
+
     public async Task<Result<PaginatedEVOwnerResponse>> Handle(GetAllEVOwnersQuery query, CancellationToken cancellationToken)
     {
         IQueryable<EVOwner> queryable = context.EVOwners.AsQueryable();
+
+        // Applies a business-specific status filter if the status query parameter is provided
 
         // Apply status filter (business-specific filtering)
         if (!string.IsNullOrWhiteSpace(query.Status))

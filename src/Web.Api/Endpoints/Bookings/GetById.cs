@@ -18,10 +18,13 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
 
+// Defines an endpoint for retrieving an entity by its ID within the application.
+
 internal sealed class GetById : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles HTTP GET request to retrieve a booking by ID, parsing the ID and invoking the query handler
         app.MapGet("bookings/{id}", async (
             string id,
             IQueryHandler<GetBookingByIdQuery, BookingResponse> handler,

@@ -13,6 +13,8 @@ internal sealed class GooglePlacesService(
 {
     private readonly GooglePlacesOptions _options = placesOptions.Value;
 
+    // Initializes static JSON serializer options with default settings.
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -28,19 +30,23 @@ internal sealed class GooglePlacesService(
             
         public const string PlaceDetailsFields = 
             "displayName,formattedAddress,location,addressComponents";
+    // Asynchronously retrieves place autocomplete suggestions based on user input
     }
 
     public async Task<Result<PlaceAutocompleteResponse>> GetPlacesAsync(string input)
     {
+        // Checks if the input string is null, empty, or consists only of whitespace characters
         // Input validation
         if (string.IsNullOrWhiteSpace(input))
         {
             return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.InvalidInput);
+        // Checks if the input string exceeds 100 characters in length
         }
 
         if (input.Length > 100)
         {
             return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.InputTooLong);
+        // Validates that the API key configuration is not null or whitespace
         }
 
         // Configuration validation
@@ -83,6 +89,8 @@ internal sealed class GooglePlacesService(
             HttpResponseMessage response = await httpClient.SendAsync(request);
             string result = await response.Content.ReadAsStringAsync();
 
+            // Checks if the HTTP response indicates a failure status code
+
             if (!response.IsSuccessStatusCode)
             {
                 return response.StatusCode == HttpStatusCode.Unauthorized 
@@ -93,9 +101,12 @@ internal sealed class GooglePlacesService(
             // Parse the JSON response
             GoogleAutocompleteResponse? googleResponse = JsonSerializer.Deserialize<GoogleAutocompleteResponse>(result, JsonOptions);
             
+            // Checks if the Google response or its suggestions are null before proceeding
+            
             if (googleResponse?.Suggestions == null)
             {
                 return Result.Success(new PlaceAutocompleteResponse { Predictions = [] });
+            // Filters and projects place predictions from Google API suggestions
             }
 
             var predictions = googleResponse.Suggestions
@@ -110,27 +121,33 @@ internal sealed class GooglePlacesService(
                 .ToList();
 
             return Result.Success(new PlaceAutocompleteResponse { Predictions = predictions });
+        // Handles the cancellation of an asynchronous task without throwing an exception
         }
         catch (TaskCanceledException)
         {
             return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions thrown during HTTP request execution
         }
         catch (HttpRequestException)
         {
             return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions that occur within the try block
         }
         catch (Exception)
         {
             return Result.Failure<PlaceAutocompleteResponse>(GooglePlacesErrors.RequestFailed);
+        // Asynchronously retrieves place details using the specified place ID.
         }
     }
 
     public async Task<Result<PlaceDetailsResponse>> GetPlaceDetailsByIdAsync(string placeId)
     {
+        // Checks if the placeId input is null, empty, or whitespace before proceeding
         // Input validation
         if (string.IsNullOrWhiteSpace(placeId))
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.InvalidPlaceId);
+        // Validates that the API key configuration is not null or whitespace
         }
 
         // Configuration validation
@@ -150,6 +167,8 @@ internal sealed class GooglePlacesService(
             HttpResponseMessage response = await httpClient.SendAsync(request);
             string result = await response.Content.ReadAsStringAsync();
 
+            // Checks if the HTTP response indicates a failure status code
+
             if (!response.IsSuccessStatusCode)
             {
                 return response.StatusCode == HttpStatusCode.Unauthorized 
@@ -160,9 +179,12 @@ internal sealed class GooglePlacesService(
             // Parse the JSON response
             GooglePlaceDetailsResponse? googleResponse = JsonSerializer.Deserialize<GooglePlaceDetailsResponse>(result, JsonOptions);
             
+            // Checks if the Google response is null before proceeding
+            
             if (googleResponse is null)
             {
                 return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+            // Initializes a new instance of PlaceDetailsResponse with specified properties
             }
 
             PlaceDetailsResponse placeDetails = new()
@@ -188,23 +210,28 @@ internal sealed class GooglePlacesService(
             };
 
             return Result.Success(placeDetails);
+        // Handles the cancellation of an asynchronous task due to a cancellation request
         }
         catch (TaskCanceledException)
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions thrown during HTTP request execution
         }
         catch (HttpRequestException)
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions that occur within the try block
         }
         catch (Exception)
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
+        // Asynchronously retrieves place details based on geographic coordinates.
         }
     }
 
     public async Task<Result<PlaceDetailsResponse>> GetPlaceDetailsFromCoordinatesAsync(double latitude, double longitude, CancellationToken cancellationToken = default)
     {
+        // Checks if the API key configuration is missing or invalid
         // Configuration validation
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
         {
@@ -220,6 +247,8 @@ internal sealed class GooglePlacesService(
             HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
             string result = await response.Content.ReadAsStringAsync(cancellationToken);
 
+            // Checks if the HTTP response indicates a failure status code
+
             if (!response.IsSuccessStatusCode)
             {
                 return response.StatusCode == HttpStatusCode.Unauthorized 
@@ -230,6 +259,8 @@ internal sealed class GooglePlacesService(
             // Parse the geocoding response
             GeocodingResponse? geocodingResponse = JsonSerializer.Deserialize<GeocodingResponse>(result, JsonOptions);
             
+            // Checks if geocoding response results are null or empty before proceeding
+            
             if (geocodingResponse?.Results == null || !geocodingResponse.Results.Any())
             {
                 return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.RequestFailed);
@@ -237,6 +268,8 @@ internal sealed class GooglePlacesService(
 
             // Get the first result
             GeocodingResult firstResult = geocodingResponse.Results[0];
+
+            // Initializes a new instance of PlaceDetailsResponse with default values
 
             PlaceDetailsResponse placeDetails = new()
             {
@@ -259,14 +292,17 @@ internal sealed class GooglePlacesService(
             };
 
             return Result.Success(placeDetails);
+        // Handles the cancellation of an asynchronous task without propagating the exception
         }
         catch (TaskCanceledException)
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions thrown during HTTP request execution
         }
         catch (HttpRequestException)
         {
             return Result.Failure<PlaceDetailsResponse>(GooglePlacesErrors.ServiceUnavailable);
+        // Handles exceptions that occur within the try block
         }
         catch (Exception)
         {
@@ -279,6 +315,8 @@ internal sealed class GooglePlacesService(
     private static readonly string[] SublocalityTypes = { "sublocality", "sublocality_level_1" };
     private static readonly string[] AdminLevel1Types = { "administrative_area_level_1" };
 
+    // Extracts the city name from a list of address components if available.
+
     private static string? ExtractCityFromAddressComponents(List<AddressComponentData> addressComponents)
     {
         // Look for city in address components with proper priority
@@ -290,6 +328,7 @@ internal sealed class GooglePlacesService(
 
         // Try locality first (most accurate for cities)
         AddressComponentData? cityComponent = findComponent(LocalityTypes);
+        // Checks if cityComponent exists and has a non-empty LongName property
         if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
         {
             return cityComponent.LongName;
@@ -297,6 +336,7 @@ internal sealed class GooglePlacesService(
 
         // Try administrative_area_level_2 (like county, but sometimes contains city)
         cityComponent = findComponent(AdminLevel2Types);
+        // Checks if cityComponent exists and has a non-empty LongName property
         if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
         {
             return cityComponent.LongName;
@@ -304,6 +344,7 @@ internal sealed class GooglePlacesService(
 
         // Try sublocality as fallback
         cityComponent = findComponent(SublocalityTypes);
+        // Checks if cityComponent exists and has a valid non-empty LongName property
         if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
         {
             return cityComponent.LongName;
@@ -311,6 +352,7 @@ internal sealed class GooglePlacesService(
 
         // Last resort: try administrative_area_level_1 (state/province)
         cityComponent = findComponent(AdminLevel1Types);
+        // Checks if cityComponent exists and has a non-empty LongName property
         if (cityComponent != null && !string.IsNullOrWhiteSpace(cityComponent.LongName))
         {
             return cityComponent.LongName;

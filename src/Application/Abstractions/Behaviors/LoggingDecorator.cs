@@ -5,6 +5,8 @@ using SharedKernel;
 
 namespace Application.Abstractions.Behaviors;
 
+// Wraps a command handler to add logging functionality during command processing
+
 internal static class LoggingDecorator
 {
     internal sealed class CommandHandler<TCommand, TResponse>(
@@ -21,9 +23,12 @@ internal static class LoggingDecorator
 
             Result<TResponse> result = await innerHandler.Handle(command, cancellationToken);
 
+            // Checks if the operation result indicates success
+
             if (result.IsSuccess)
             {
                 logger.LogInformation("Completed command {Command}", commandName);
+            // Pushes an error property into the logging context for detailed error tracking
             }
             else
             {
@@ -34,6 +39,7 @@ internal static class LoggingDecorator
             }
 
             return result;
+        // Handles a command by delegating to an inner handler with logging and asynchronous processing
         }
     }
 
@@ -51,9 +57,12 @@ internal static class LoggingDecorator
 
             Result result = await innerHandler.Handle(command, cancellationToken);
 
+            // Checks if the operation was successful before proceeding
+
             if (result.IsSuccess)
             {
                 logger.LogInformation("Completed command {Command}", commandName);
+            // Pushes an error message to the logging context when an error occurs
             }
             else
             {
@@ -64,6 +73,7 @@ internal static class LoggingDecorator
             }
 
             return result;
+        // Handles a query asynchronously, with logging and result wrapping
         }
     }
 
@@ -81,9 +91,12 @@ internal static class LoggingDecorator
 
             Result<TResponse> result = await innerHandler.Handle(query, cancellationToken);
 
+            // Checks if the operation was successful before proceeding
+
             if (result.IsSuccess)
             {
                 logger.LogInformation("Completed query {Query}", queryName);
+            // Pushes an error property into the logging context when an error occurs
             }
             else
             {

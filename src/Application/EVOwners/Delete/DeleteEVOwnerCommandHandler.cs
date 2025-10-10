@@ -16,13 +16,18 @@ using SharedKernel;
 
 namespace Application.EVOwners.Delete;
 
+// Handles the deletion of an EV owner by executing commands within the specified application database context.
+
 internal sealed class DeleteEVOwnerCommandHandler(IApplicationDbContext context) 
     : ICommandHandler<DeleteEVOwnerCommand>
 {
+    // Handles the deletion of an EVOwner based on the provided command asynchronously
     public async Task<Result> Handle(DeleteEVOwnerCommand command, CancellationToken cancellationToken)
     {
         EVOwner? evOwner = await context.EVOwners
             .SingleOrDefaultAsync(e => e.NIC == command.NIC, cancellationToken);
+
+        // Checks if the event owner is null before proceeding
 
         if (evOwner is null)
         {

@@ -17,6 +17,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
 
+// Maps the endpoint to retrieve all items or data.
+
 internal sealed class GetAll : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
@@ -35,6 +37,7 @@ internal sealed class GetAll : IEndpoint
         {
             // Parse status parameter manually with case-insensitive handling
             BookingStatus? bookingStatus = null;
+            // Checks if 'status' is non-empty and attempts to parse it into 'bookingStatus' if valid
             if (!string.IsNullOrWhiteSpace(status) && !status.TryParseBookingStatus(out bookingStatus))
             {
                 return Results.BadRequest($"Invalid status value '{status}'. Valid values are: {string.Join(", ", Enum.GetNames<BookingStatus>())}");

@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.Configurations;
 
+// Configures the entity type settings for the EVOwner class in Entity Framework Core.
+
 internal sealed class EVOwnerConfiguration : IEntityTypeConfiguration<EVOwner>
 {
     public void Configure(EntityTypeBuilder<EVOwner> builder)

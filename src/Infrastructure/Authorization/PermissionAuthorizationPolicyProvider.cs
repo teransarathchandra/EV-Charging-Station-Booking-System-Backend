@@ -7,15 +7,20 @@ internal sealed class PermissionAuthorizationPolicyProvider : DefaultAuthorizati
 {
     private readonly AuthorizationOptions _authorizationOptions;
 
+    // Initializes the PermissionAuthorizationPolicyProvider with specified authorization options.
+
     public PermissionAuthorizationPolicyProvider(IOptions<AuthorizationOptions> options)
         : base(options)
     {
         _authorizationOptions = options.Value;
+    // Asynchronously retrieves the authorization policy matching the specified policy name.
     }
 
     public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
         AuthorizationPolicy? policy = await base.GetPolicyAsync(policyName);
+
+        // Checks if the policy object is not null before proceeding
 
         if (policy is not null)
         {

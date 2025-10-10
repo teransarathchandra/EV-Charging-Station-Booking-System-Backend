@@ -16,6 +16,8 @@ using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
 
+// Maps the endpoint for retrieving recent dashboard data
+
 internal sealed class GetDashboardRecent : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)

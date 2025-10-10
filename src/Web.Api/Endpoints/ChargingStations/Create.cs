@@ -31,6 +31,8 @@ internal sealed class Create : IEndpoint
         int PricePerHour,
         List<DailySchedule>? Schedule);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("charging-stations", async (

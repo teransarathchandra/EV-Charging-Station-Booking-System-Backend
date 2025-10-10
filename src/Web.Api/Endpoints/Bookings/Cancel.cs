@@ -22,8 +22,11 @@ internal sealed class Cancel : IEndpoint
 {
     public sealed record Request(string CancellationReason);
 
+    // Sets up route mappings for application endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
+        // Handles POST request to cancel a booking with specified ID, parsing the ID and processing the cancellation.
         app.MapPost("bookings/{id}/cancel", async (
             string id,
             Request request,
@@ -34,6 +37,7 @@ internal sealed class Cancel : IEndpoint
             if (!ObjectId.TryParse(id, out ObjectId objectId))
             {
                 return Results.BadRequest("Invalid ID format");
+            // Checks if the CancellationReason in the request is null, empty, or whitespace.
             }
 
             if (string.IsNullOrWhiteSpace(request.CancellationReason))
@@ -46,6 +50,8 @@ internal sealed class Cancel : IEndpoint
             CancelBookingCommand command = new(objectId, cancelledByObjectId, request.CancellationReason);
 
             Result result = await handler.Handle(command, cancellationToken);
+
+            // Returns the result of the Match method's first function when the match is successful
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

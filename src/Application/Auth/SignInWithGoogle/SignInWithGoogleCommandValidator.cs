@@ -12,6 +12,8 @@ using FluentValidation;
 
 namespace Application.Auth.SignInWithGoogle;
 
+// Validates the SignInWithGoogleCommand to ensure correct data before processing
+
 internal sealed class SignInWithGoogleCommandValidator : AbstractValidator<SignInWithGoogleCommand>
 {
     public SignInWithGoogleCommandValidator()

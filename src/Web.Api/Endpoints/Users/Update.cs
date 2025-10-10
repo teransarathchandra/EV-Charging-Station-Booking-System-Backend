@@ -26,6 +26,8 @@ internal sealed class Update : IEndpoint
         string? Password = null
     );
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPut("users/{id}", async (

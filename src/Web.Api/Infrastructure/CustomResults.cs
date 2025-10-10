@@ -12,10 +12,13 @@ using SharedKernel;
 
 namespace Web.Api.Infrastructure;
 
+// Creates a custom IResult indicating a problem based on the provided Result object
+
 public static class CustomResults
 {
     public static IResult Problem(Result result)
     {
+        // Checks if the operation was successful before proceeding
         if (result.IsSuccess)
         {
             throw new InvalidOperationException();
@@ -28,6 +31,8 @@ public static class CustomResults
             statusCode: GetStatusCode(result.Error.Type),
             extensions: GetErrors(result));
 
+        // Returns the title or description associated with the specified Error object
+
         static string GetTitle(Error error) =>
             error.Type switch
             {
@@ -37,6 +42,8 @@ public static class CustomResults
                 ErrorType.Conflict => error.Code,
                 _ => "Server failure"
             };
+
+        // Returns a detailed string representation of the specified Error object
 
         static string GetDetail(Error error) =>
             error.Type switch
@@ -48,6 +55,8 @@ public static class CustomResults
                 _ => "An unexpected error occurred"
             };
 
+        // Returns the string representation of the specified ErrorType enum value
+
         static string GetType(ErrorType errorType) =>
             errorType switch
             {
@@ -58,6 +67,8 @@ public static class CustomResults
                 _ => "https://tools.ietf.org/html/rfc7231#section-6.6.1"
             };
 
+        // Returns the corresponding status code for the specified error type
+
         static int GetStatusCode(ErrorType errorType) =>
             errorType switch
             {
@@ -67,8 +78,11 @@ public static class CustomResults
                 _ => StatusCodes.Status500InternalServerError
             };
 
+        // Retrieves a dictionary of error messages from the given Result object if errors exist
+
         static Dictionary<string, object?>? GetErrors(Result result)
         {
+            // Checks if the result.Error is not a ValidationError and assigns it to validationError if it is not
             if (result.Error is not ValidationError validationError)
             {
                 return null;

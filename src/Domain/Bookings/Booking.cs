@@ -25,6 +25,8 @@ public sealed class Booking : Entity
     [StringLength(10)]
     public string? BookingNumber { get; set; }
 
+    // Gets the effective booking number, ignoring the property if BookingNumber is null or empty
+
     [BsonIgnore]
     public string EffectiveBookingNumber 
     { 
@@ -109,11 +111,14 @@ public sealed class Booking : Entity
     [StringLength(500)]
     public string? CancellationReason { get; set; }
 
+    // Initializes a new instance of the Booking class.
+
     public Booking()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         BookingDate = DateTime.UtcNow;
+    // Initializes a Booking with owner NIC, charging station ID, reservation date/time, slot, and duration
     }
 
     public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime, int physicalSlot, int durationMinutes) : this()
@@ -124,6 +129,7 @@ public sealed class Booking : Entity
         PhysicalSlot = physicalSlot;
         DurationMinutes = durationMinutes;
         EndDateTime = reservationDateTime.AddMinutes(durationMinutes);
+    // Generates a unique booking number string.
     }
 
     private string GenerateBookingNumber()
@@ -133,12 +139,14 @@ public sealed class Booking : Entity
         long remainder = ticks % 999999;
         long bookingNumber = remainder + 1;
         return $"B{bookingNumber:D6}";
+    // Checks if the reservation falls within the permitted time window
     }
 
     public bool IsReservationWithinAllowedTimeframe()
     {
         DateTime maxAllowedDate = BookingDate.AddDays(7);
         return ReservationDateTime <= maxAllowedDate && ReservationDateTime > BookingDate;
+    // Checks if the object can be modified based on its current state
     }
 
     public bool CanBeModified()
@@ -146,10 +154,12 @@ public sealed class Booking : Entity
         DateTime minimumNoticeTime = DateTime.UtcNow.AddHours(12);
         return ReservationDateTime > minimumNoticeTime && 
                (Status == BookingStatus.Pending || Status == BookingStatus.Approved);
+    // Approves an item or request identified by the provided QR code
     }
 
     public void Approve(string qrCode)
     {
+        // Checks if the booking status is not pending before proceeding
         if (Status != BookingStatus.Pending)
         {
             throw new InvalidOperationException("Only pending bookings can be approved.");
@@ -158,10 +168,12 @@ public sealed class Booking : Entity
         Status = BookingStatus.Approved;
         QRCode = qrCode;
         UpdatedDate = DateTime.UtcNow;
+    // Cancels an operation with optional user ID and reason.
     }
 
     public void Cancel(ObjectId? cancelledBy, string cancellationReason)
     {
+        // Checks if the current object can be modified before proceeding
         if (!CanBeModified())
         {
             throw new InvalidOperationException("Booking cannot be cancelled within 12 hours of reservation time.");
@@ -172,10 +184,12 @@ public sealed class Booking : Entity
         CancelledBy = cancelledBy;
         CancellationReason = cancellationReason;
         UpdatedDate = DateTime.UtcNow;
+    // Marks the current process or task as completed.
     }
 
     public void Complete()
     {
+        // Checks if the booking status is not approved before proceeding
         if (Status != BookingStatus.Approved)
         {
             throw new InvalidOperationException("Only approved bookings can be completed.");
@@ -183,10 +197,12 @@ public sealed class Booking : Entity
 
         Status = BookingStatus.Completed;
         UpdatedDate = DateTime.UtcNow;
+    // Updates the reservation time to the specified new date and time
     }
 
     public void UpdateReservationTime(DateTime newReservationDateTime)
     {
+        // Checks if the current object can be modified before proceeding
         if (!CanBeModified())
         {
             throw new InvalidOperationException("Booking cannot be modified within 12 hours of reservation time.");
@@ -196,6 +212,7 @@ public sealed class Booking : Entity
         ReservationDateTime = newReservationDateTime;
         
         DateTime maxAllowedDate = originalBookingDate.AddDays(7);
+        // Checks if the new reservation date is outside the allowed date range or before the original booking date
         if (newReservationDateTime > maxAllowedDate || newReservationDateTime <= originalBookingDate)
         {
             throw new ArgumentException("New reservation time must be within 7 days of original booking date.");

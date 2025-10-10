@@ -36,9 +36,12 @@ public class TimeSlot
     [BsonElement("bookedBy")]
     public string? BookedBy { get; set; }
 
+    // Initializes a new instance of the TimeSlot class.
+
     public TimeSlot()
     {
         SlotId = Guid.NewGuid().ToString();
+    // Initializes a TimeSlot instance with specified start and end times.
     }
 
     public TimeSlot(DateTime startTime, DateTime endTime) : this()
