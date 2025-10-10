@@ -11,5 +11,6 @@ public sealed record CreateChargingStationCommand(
     string City,
     StationType StationType,
     int TotalSlots,
+    decimal PricePerHour,
     ObjectId CreatedBy)
     : ICommand<ObjectId>;

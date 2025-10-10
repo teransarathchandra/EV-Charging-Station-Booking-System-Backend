@@ -44,7 +44,7 @@ public static class MappingConfig
             .Map(dest => dest.Type, src => src.StationType.ToString().ToUpperInvariant())
             .Map(dest => dest.TotalSlots, src => src.TotalSlots)
             .Map(dest => dest.AvailableSlots, src => src.AvailableSlots)
-            .Map(dest => dest.PricePerHour, src => 150m)
+            .Map(dest => dest.PricePerHour, src => src.PricePerHour)
             .Map(dest => dest.Status, src => src.IsActive ? "active" : "inactive")
             .Map(dest => dest.OperatorId, src => src.CreatedBy.ToString())
             .Map(dest => dest.CreatedAt, src => src.CreatedDate)

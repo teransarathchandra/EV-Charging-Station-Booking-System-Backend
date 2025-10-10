@@ -24,7 +24,7 @@ public sealed record ChargingStationResponse
     public string Type { get; init; } = string.Empty; // Changed from StationType to string
     public int TotalSlots { get; init; }
     public int AvailableSlots { get; init; }
-    public decimal PricePerHour { get; init; } = 150m; // Added field
+    public decimal PricePerHour { get; init; }
     public string Status { get; init; } = string.Empty; // Changed from IsActive bool
     public List<DailyScheduleResponse> Schedule { get; init; } = new(); // Added field
     public string? OperatorId { get; init; } // Changed from CreatedBy

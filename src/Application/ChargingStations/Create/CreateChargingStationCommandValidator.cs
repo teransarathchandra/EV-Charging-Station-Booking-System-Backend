@@ -23,5 +23,9 @@ internal sealed class CreateChargingStationCommandValidator : AbstractValidator<
         RuleFor(x => x.TotalSlots)
             .GreaterThan(0)
             .LessThanOrEqualTo(50);
+
+        RuleFor(x => x.PricePerHour)
+            .GreaterThanOrEqualTo(0)
+            .LessThanOrEqualTo(10000);
     }
 }
