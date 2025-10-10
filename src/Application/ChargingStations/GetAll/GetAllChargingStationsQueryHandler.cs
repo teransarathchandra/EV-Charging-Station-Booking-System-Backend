@@ -111,7 +111,7 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
         }
 
         // Group TimeSlots by day and convert to DailySchedule format
-        IEnumerable<IGrouping<DayOfWeek, TimeSlot>> groupedByDay = timeSlots
+        IEnumerable<IGrouping<System.DayOfWeek, TimeSlot>> groupedByDay = timeSlots
             .GroupBy(ts => ts.StartTime.DayOfWeek)
             .OrderBy(g => g.Key);
 

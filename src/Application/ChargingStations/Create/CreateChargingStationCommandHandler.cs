@@ -23,7 +23,8 @@ internal sealed class CreateChargingStationCommandHandler(
             command.StationType,
             command.TotalSlots,
             command.PricePerHour,
-            command.CreatedBy);
+            command.CreatedBy,
+            command.Schedule);
 
         context.ChargingStations.Add(chargingStation);
 

@@ -18,7 +18,8 @@ internal sealed class Create : IEndpoint
         string City,
         StationType StationType,
         int TotalSlots,
-        int PricePerHour);
+        int PricePerHour,
+        List<DailySchedule>? Schedule);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -38,7 +39,8 @@ internal sealed class Create : IEndpoint
                 request.StationType,
                 request.TotalSlots,
                 request.PricePerHour,
-                createdBy);
+                createdBy,
+                request.Schedule);
 
             Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 

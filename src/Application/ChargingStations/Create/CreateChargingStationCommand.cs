@@ -12,5 +12,6 @@ public sealed record CreateChargingStationCommand(
     StationType StationType,
     int TotalSlots,
     int PricePerHour,
-    ObjectId CreatedBy)
+    ObjectId CreatedBy,
+    List<DailySchedule>? Schedule)
     : ICommand<ObjectId>;

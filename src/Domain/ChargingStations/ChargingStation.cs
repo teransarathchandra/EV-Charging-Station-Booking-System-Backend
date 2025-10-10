@@ -61,11 +61,15 @@ public sealed class ChargingStation : Entity
     [BsonElement("schedule")]
     public List<TimeSlot> Schedule { get; set; }
 
+    [BsonElement("operatingSchedule")]
+    public List<DailySchedule> OperatingSchedule { get; set; }
+
     public ChargingStation()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         Schedule = new List<TimeSlot>();
+        OperatingSchedule = new List<DailySchedule>();
         StationCode = string.Empty;
         InitializeDefaultSchedule();
     }
@@ -97,6 +101,33 @@ public sealed class ChargingStation : Entity
         PricePerHour = pricePerHour;
         CreatedBy = createdBy;
         StationCode = GenerateStationCode();
+    }
+
+    // Constructor with operating schedule
+    public ChargingStation(string name, Location location, StationType stationType, 
+                          int totalSlots, int pricePerHour, ObjectId createdBy, 
+                          List<DailySchedule>? operatingSchedule) : this()
+    {
+        Name = name;
+        Location = location;
+        Address = string.Empty;
+        StationType = stationType;
+        TotalSlots = totalSlots;
+        AvailableSlots = totalSlots;
+        PricePerHour = pricePerHour;
+        CreatedBy = createdBy;
+        StationCode = GenerateStationCode();
+        
+        if (operatingSchedule != null && operatingSchedule.Any())
+        {
+            OperatingSchedule = operatingSchedule;
+            InitializeScheduleFromOperatingHours();
+        }
+        else
+        {
+            InitializeDefaultOperatingSchedule();
+            InitializeDefaultSchedule();
+        }
     }
 
     public void AddTimeSlot(TimeSlot timeSlot)
@@ -139,6 +170,52 @@ public sealed class ChargingStation : Entity
     public bool HasActiveBookings()
     {
         return Schedule.Any(s => !s.IsAvailable && s.BookedBy.HasValue);
+    }
+
+    private void InitializeDefaultOperatingSchedule()
+    {
+        OperatingSchedule = new List<DailySchedule>();
+        foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+        {
+            OperatingSchedule.Add(new DailySchedule
+            {
+                DayOfWeek = day,
+                IsOpen = true,
+                TimeSlots = new List<TimeSlotInfo>
+                {
+                    new() { StartTime = "09:00", EndTime = "18:00" }
+                }
+            });
+        }
+    }
+
+    private void InitializeScheduleFromOperatingHours()
+    {
+        Schedule.Clear();
+        
+        foreach (DailySchedule dailySchedule in OperatingSchedule.Where(ds => ds.IsOpen))
+        {
+            int dayNumber = (int)dailySchedule.DayOfWeek;
+            
+            foreach (TimeSlotInfo timeSlot in dailySchedule.TimeSlots)
+            {
+                if (TimeSpan.TryParse(timeSlot.StartTime, System.Globalization.CultureInfo.InvariantCulture, out TimeSpan startTime) && 
+                    TimeSpan.TryParse(timeSlot.EndTime, System.Globalization.CultureInfo.InvariantCulture, out TimeSpan endTime))
+                {
+                    // Create hourly slots within the operating hours
+                    for (int hour = startTime.Hours; hour < endTime.Hours; hour++)
+                    {
+                        Schedule.Add(new TimeSlot
+                        {
+                            SlotId = $"slot_{dayNumber}_{hour}",
+                            StartTime = new DateTime(2024, 1, dayNumber + 1, hour, 0, 0, DateTimeKind.Utc),
+                            EndTime = new DateTime(2024, 1, dayNumber + 1, hour + 1, 0, 0, DateTimeKind.Utc),
+                            IsAvailable = true
+                        });
+                    }
+                }
+            }
+        }
     }
 
     private void InitializeDefaultSchedule()
