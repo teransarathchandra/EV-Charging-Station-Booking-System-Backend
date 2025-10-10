@@ -26,7 +26,7 @@ public sealed record ChargingStationResponse
     public int AvailableSlots { get; init; }
     public int PricePerHour { get; init; }
     public string Status { get; init; } = string.Empty; // Changed from IsActive bool
-    public List<DailyScheduleResponse> Schedule { get; init; } = new(); // Added field
+    public List<OperatingHoursResponse> OperatingHours { get; init; } = new(); // New simplified approach
     public string? OperatorId { get; init; } // Changed from CreatedBy
     public DateTime CreatedAt { get; init; } // Changed from CreatedDate
     public DateTime UpdatedAt { get; init; } // Added field
@@ -40,17 +40,12 @@ public sealed record LocationResponse
     public double Longitude { get; init; }
 }
 
-public sealed record DailyScheduleResponse
+public sealed record OperatingHoursResponse
 {
     public string DayOfWeek { get; init; } = string.Empty;
-    public bool IsOpen { get; init; }
-    public List<TimeSlotResponse> TimeSlots { get; init; } = new();
-}
-
-public sealed record TimeSlotResponse
-{
     public string StartTime { get; init; } = string.Empty;
     public string EndTime { get; init; } = string.Empty;
+    public bool IsOpen { get; init; }
 }
 
 public sealed record PaginationInfo(

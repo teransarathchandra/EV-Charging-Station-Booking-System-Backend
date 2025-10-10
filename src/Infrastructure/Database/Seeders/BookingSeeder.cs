@@ -97,7 +97,11 @@ internal sealed class BookingSeeder(
             return;
         }
 
-        var booking = new Booking(bookingData.EVOwnerNIC, chargingStation.Id, reservationDateTime)
+        // Generate a slot ID for this booking (picking the first available slot for simplicity)
+        int physicalSlot = 1; // Use physical slot 1 as default
+        int durationMinutes = 60; // Default 1 hour duration
+
+        var booking = new Booking(bookingData.EVOwnerNIC, chargingStation.Id, reservationDateTime, physicalSlot, durationMinutes)
         {
             BookingDate = bookingDate,
             Status = bookingData.Status

@@ -1,5 +1,6 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
+using Application.ChargingStations.Services;
 using Domain.Bookings;
 using Domain.ChargingStations;
 using Domain.EVOwners;
@@ -9,7 +10,9 @@ using MongoDB.Bson;
 
 namespace Application.Bookings.Create;
 
-internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
+internal sealed class CreateBookingCommandHandler(
+    IApplicationDbContext context,
+    ChargingStationAvailabilityService availabilityService)
     : ICommandHandler<CreateBookingCommand, ObjectId>
 {
     public async Task<Result<ObjectId>> Handle(CreateBookingCommand command, CancellationToken cancellationToken)
@@ -46,6 +49,22 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
                 Error.Conflict("ChargingStation.NotActive", "Charging station is not active"));
         }
 
+        // Validate reservation time constraints
+        DateTime now = DateTime.UtcNow;
+        DateTime endTime = command.ReservationDateTime.AddMinutes(command.DurationMinutes);
+
+        if (command.ReservationDateTime <= now)
+        {
+            return Result.Failure<ObjectId>(
+                Error.Failure("Booking.InThePast", "Reservation cannot be in the past"));
+        }
+
+        if (command.ReservationDateTime > now.AddDays(7))
+        {
+            return Result.Failure<ObjectId>(
+                Error.Failure("Booking.TooFarInAdvance", "Bookings can only be made up to 7 days in advance"));
+        }
+
         // Check if EV owner has any active bookings
         bool hasActiveBooking = await context.Bookings
             .AnyAsync(b => b.EVOwnerNIC == command.EVOwnerNIC &&
@@ -58,21 +77,29 @@ internal sealed class CreateBookingCommandHandler(IApplicationDbContext context)
                 Error.Conflict("Booking.ActiveBookingExists", "EV owner already has an active booking"));
         }
 
-        // Check if charging station has available slots for the requested time
-        if (chargingStation.AvailableSlots <= 0)
+        // Check if the physical slot is available during the requested time
+        bool isSlotAvailable = await availabilityService.IsPhysicalSlotAvailableAsync(
+            command.ChargingStationId,
+            command.PhysicalSlot,
+            command.ReservationDateTime,
+            endTime,
+            cancellationToken);
+
+        if (!isSlotAvailable)
         {
             return Result.Failure<ObjectId>(
-                Error.Conflict("ChargingStation.NoAvailableSlots", "No available slots at the charging station"));
+                Error.Conflict("ChargingStation.SlotNotAvailable", "The requested physical slot is not available during the specified time"));
         }
 
         // Create the booking
         Booking booking = new(
             command.EVOwnerNIC,
             command.ChargingStationId,
-            command.ReservationDateTime);
+            command.ReservationDateTime,
+            command.PhysicalSlot,
+            command.DurationMinutes);
 
         context.Bookings.Add(booking);
-
         await context.SaveChangesAsync(cancellationToken);
 
         return booking.Id;

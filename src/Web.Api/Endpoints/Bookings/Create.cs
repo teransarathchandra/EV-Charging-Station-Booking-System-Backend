@@ -12,7 +12,9 @@ internal sealed class Create : IEndpoint
     public sealed record Request(
         string EVOwnerNIC,
         string ChargingStationId,
-        DateTime ReservationDateTime);
+        DateTime ReservationDateTime,
+        int PhysicalSlot,
+        int DurationMinutes);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
@@ -29,7 +31,9 @@ internal sealed class Create : IEndpoint
             CreateBookingCommand command = new(
                 request.EVOwnerNIC,
                 chargingStationId,
-                request.ReservationDateTime);
+                request.ReservationDateTime,
+                request.PhysicalSlot,
+                request.DurationMinutes);
 
             Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 

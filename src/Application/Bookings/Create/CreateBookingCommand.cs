@@ -6,5 +6,7 @@ namespace Application.Bookings.Create;
 public sealed record CreateBookingCommand(
     string EVOwnerNIC,
     ObjectId ChargingStationId,
-    DateTime ReservationDateTime)
+    DateTime ReservationDateTime,
+    int PhysicalSlot,
+    int DurationMinutes)
     : ICommand<ObjectId>;

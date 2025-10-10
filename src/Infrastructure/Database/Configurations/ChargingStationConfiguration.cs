@@ -57,23 +57,20 @@ internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<Ch
                 .HasPrecision(11, 8);
         });
 
-        // Configure Schedule as owned collection
-        builder.OwnsMany(cs => cs.Schedule, timeSlot =>
+        // Configure OperatingHours as owned collection
+        builder.OwnsMany(cs => cs.OperatingHours, operatingHours =>
         {
-            timeSlot.Property(ts => ts.SlotId)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            timeSlot.Property(ts => ts.StartTime)
+            operatingHours.Property(oh => oh.DayOfWeek)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.EndTime)
+            operatingHours.Property(oh => oh.StartTime)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.IsAvailable)
+            operatingHours.Property(oh => oh.EndTime)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.BookedBy);
+            operatingHours.Property(oh => oh.IsOpen)
+                .IsRequired();
         });
     }
 }
