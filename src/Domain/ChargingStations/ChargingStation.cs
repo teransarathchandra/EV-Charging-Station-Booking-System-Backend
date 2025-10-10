@@ -68,16 +68,35 @@ public sealed class ChargingStation : Entity
     [Required]
     public ObjectId CreatedBy { get; set; }
 
-    [BsonElement("schedule")]
-    public List<TimeSlot> Schedule { get; set; }
+    /// <summary>
+    /// Operating hours for each day of the week (maximum 7 records).
+    /// Replaces the massive Schedule/TimeSlot collection approach.
+    /// </summary>
+    [BsonElement("operatingHours")]
+    private List<OperatingHours>? _operatingHours;
+    
+    public List<OperatingHours> OperatingHours 
+    { 
+        get 
+        {
+            // Ensure the collection is never null - important for MongoDB EF Core
+            if (_operatingHours is null)
+            {
+                _operatingHours = new List<OperatingHours>();
+                InitializeDefaultOperatingHours();
+            }
+            return _operatingHours;
+        }
+        set => _operatingHours = value;
+    }
 
     public ChargingStation()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
-        Schedule = new List<TimeSlot>();
+        _operatingHours = new List<OperatingHours>();
         StationCode = string.Empty;
-        InitializeDefaultSchedule();
+        InitializeDefaultOperatingHours();
     }
 
     public ChargingStation(string name, Location location, string address, StationType stationType, 
@@ -94,13 +113,12 @@ public sealed class ChargingStation : Entity
         StationCode = GenerateStationCode();
     }
 
-    // New constructor without address parameter
     public ChargingStation(string name, Location location, StationType stationType, 
                           int totalSlots, int pricePerHour, ObjectId createdBy) : this()
     {
         Name = name;
         Location = location;
-        Address = string.Empty; // Use empty string as default
+        Address = string.Empty;
         StationType = stationType;
         TotalSlots = totalSlots;
         AvailableSlots = totalSlots;
@@ -109,64 +127,86 @@ public sealed class ChargingStation : Entity
         StationCode = GenerateStationCode();
     }
 
-    public void AddTimeSlot(TimeSlot timeSlot)
+    /// <summary>
+    /// Creates operating hours for this charging station.
+    /// </summary>
+    public void SetOperatingHours(List<OperatingHours> operatingHours)
     {
-        Schedule.Add(timeSlot);
+        if (operatingHours == null || !operatingHours.Any())
+        {
+            throw new ArgumentException("Operating hours cannot be null or empty");
+        }
+
+        OperatingHours = operatingHours;
     }
 
-    public bool BookTimeSlot(string slotId, ObjectId evOwnerId)
+    /// <summary>
+    /// Checks if the station is open at a specific date and time.
+    /// </summary>
+    public bool IsOpenAt(DateTime dateTime)
     {
-        TimeSlot? slot = Schedule.FirstOrDefault(s => s.SlotId == slotId && s.IsAvailable);
-        if (slot == null) 
+        if (!IsActive) 
         {
             return false;
         }
 
-        slot.IsAvailable = false;
-        slot.BookedBy = evOwnerId;
-        AvailableSlots = Math.Max(0, AvailableSlots - 1);
-        return true;
+        System.DayOfWeek dayOfWeek = dateTime.DayOfWeek;
+        var timeOnly = TimeOnly.FromDateTime(dateTime);
+
+        OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
+        return operatingHour?.IsTimeWithinOperatingHours(timeOnly) ?? false;
     }
 
-    public bool ReleaseTimeSlot(string slotId)
+    /// <summary>
+    /// Checks if a time range is within operating hours for the given date.
+    /// </summary>
+    public bool IsTimeRangeWithinOperatingHours(DateTime startTime, DateTime endTime)
     {
-        TimeSlot? slot = Schedule.FirstOrDefault(s => s.SlotId == slotId && !s.IsAvailable);
-        if (slot == null) 
+        if (!IsActive) 
         {
             return false;
         }
 
-        slot.IsAvailable = true;
-        slot.BookedBy = null;
-        AvailableSlots = Math.Min(TotalSlots, AvailableSlots + 1);
-        return true;
+        // Check if both times are within the same day and operating hours
+        if (startTime.Date != endTime.Date)
+        {
+            // Handle overnight bookings if needed in the future
+            return false;
+        }
+
+        System.DayOfWeek dayOfWeek = startTime.DayOfWeek;
+        var startTimeOnly = TimeOnly.FromDateTime(startTime);
+        var endTimeOnly = TimeOnly.FromDateTime(endTime);
+
+        OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
+        return operatingHour?.IsTimeRangeWithinOperatingHours(startTimeOnly, endTimeOnly) ?? false;
     }
 
     public void Activate() => IsActive = true;
     
     public void Deactivate() => IsActive = false;
 
-    public bool HasActiveBookings()
+    /// <summary>
+    /// Initializes default operating hours (24/7 for weekdays, shorter hours for weekends).
+    /// </summary>
+    private void InitializeDefaultOperatingHours()
     {
-        return Schedule.Any(s => !s.IsAvailable && s.BookedBy.HasValue);
-    }
+        // Clear any existing operating hours to prevent duplicates
+        OperatingHours.Clear();
 
-    private void InitializeDefaultSchedule()
-    {
-        // Initialize with basic daily schedule - can be customized later
-        for (int day = 0; day < 7; day++)
+        // Weekdays: 00:00 - 23:59
+        for (int i = 1; i <= 5; i++) // Monday to Friday
         {
-            for (int hour = 9; hour < 18; hour++)
-            {
-                Schedule.Add(new TimeSlot
-                {
-                    SlotId = $"slot_{day}_{hour}",
-                    StartTime = new DateTime(2024, 1, day + 1, hour, 0, 0, DateTimeKind.Utc),
-                    EndTime = new DateTime(2024, 1, day + 1, hour + 1, 0, 0, DateTimeKind.Utc),
-                    IsAvailable = true
-                });
-            }
+            OperatingHours.Add(new OperatingHours(
+                (System.DayOfWeek)i, 
+                new TimeOnly(0, 0), 
+                new TimeOnly(23, 59)
+            ));
         }
+
+        // Weekends: 00:00 - 17:00
+        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Saturday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
     }
 
     private string GenerateStationCode()

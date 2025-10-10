@@ -7,6 +7,7 @@ using Domain.ChargingStations;
 using Domain.Todos;
 using Domain.UserRoles;
 using Mapster;
+using System.Globalization;
 
 namespace Application.Mappings;
 
@@ -49,23 +50,13 @@ public static class MappingConfig
             .Map(dest => dest.OperatorId, src => src.CreatedBy.ToString())
             .Map(dest => dest.CreatedAt, src => src.CreatedDate)
             .Map(dest => dest.UpdatedAt, src => src.CreatedDate)
-            .Map(dest => dest.Schedule, src => GenerateDefaultSchedule());
-    }
-
-    private static List<DailyScheduleResponse> GenerateDefaultSchedule()
-    {
-        string[] weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-        return weekdays.Select(day => new DailyScheduleResponse
-        {
-            DayOfWeek = day,
-            TimeSlots =
-            [
-                new() { StartTime = "09:00", EndTime = "12:00" },
-                new() { StartTime = "13:00", EndTime = "17:00" },
-                new() { StartTime = "18:00", EndTime = "21:00" }
-            ]
-        }).ToList();
+            .Map(dest => dest.OperatingHours, src => src.OperatingHours.Select(oh => new OperatingHoursResponse
+            {
+                DayOfWeek = oh.DayOfWeek.ToString(),
+                StartTime = oh.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                EndTime = oh.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                IsOpen = oh.IsOpen
+            }).ToList());
     }
 
     private static void ConfigureBookingMappings()

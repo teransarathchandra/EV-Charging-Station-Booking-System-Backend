@@ -1,0 +1,83 @@
+using Application.Abstractions.Data;
+using Domain.ChargingStations;
+using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
+
+namespace Application.ChargingStations.Services;
+
+/// <summary>
+/// Service for real-time availability checking without pre-generated schedules.
+/// This replaces the massive TimeSlot/Schedule approach with dynamic calculations.
+/// </summary>
+internal sealed class ChargingStationAvailabilityService(IApplicationDbContext context)
+{
+    /// <summary>
+    /// Gets available physical slots for a station during the specified time range.
+    /// Performs real-time conflict checking against existing bookings.
+    /// </summary>
+    public async Task<List<int>> GetAvailablePhysicalSlotsAsync(
+        ObjectId stationId, 
+        DateTime startTime, 
+        DateTime endTime, 
+        CancellationToken cancellationToken = default)
+    {
+        // Get the station
+        ChargingStation? station = await context.ChargingStations
+            .FirstOrDefaultAsync(s => s.Id == stationId, cancellationToken);
+
+        if (station == null || !station.IsActive)
+        {
+            return new List<int>();
+        }
+
+        // Check if the time range is within operating hours
+        if (!station.IsTimeRangeWithinOperatingHours(startTime, endTime))
+        {
+            return new List<int>();
+        }
+
+        // Find occupied physical slots during the requested time range
+        #pragma warning disable IDE0008 // Use explicit type
+        List<int> occupiedSlots = await context.Bookings
+            .Where(b => b.ChargingStationId == stationId &&
+                       b.Status != Domain.Bookings.BookingStatus.Cancelled &&
+                       b.ReservationDateTime < endTime &&
+                       b.EndDateTime > startTime)
+            .Select(b => b.PhysicalSlot)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        // Return available slots (all station slots minus occupied ones)
+        var allSlots = Enumerable.Range(1, station.TotalSlots).ToList();
+        #pragma warning restore IDE0008
+        return allSlots.Except(occupiedSlots).ToList();
+    }
+
+    /// <summary>
+    /// Checks if a specific physical slot is available during the time range.
+    /// </summary>
+    public async Task<bool> IsPhysicalSlotAvailableAsync(
+        ObjectId stationId,
+        int physicalSlot,
+        DateTime startTime,
+        DateTime endTime,
+        CancellationToken cancellationToken = default)
+    {
+        List<int> availableSlots = await GetAvailablePhysicalSlotsAsync(stationId, startTime, endTime, cancellationToken);
+        return availableSlots.Contains(physicalSlot);
+    }
+
+    /// <summary>
+    /// Checks if a station has any active bookings (for deactivation logic).
+    /// </summary>
+    public async Task<bool> HasActiveBookingsAsync(ObjectId stationId, CancellationToken cancellationToken = default)
+    {
+        DateTime now = DateTime.UtcNow;
+        
+        return await context.Bookings
+            .AnyAsync(b => b.ChargingStationId == stationId &&
+                          b.Status != Domain.Bookings.BookingStatus.Cancelled &&
+                          b.Status != Domain.Bookings.BookingStatus.Completed &&
+                          b.EndDateTime > now, cancellationToken);
+    }
+}

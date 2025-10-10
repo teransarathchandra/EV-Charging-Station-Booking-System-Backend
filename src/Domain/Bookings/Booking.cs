@@ -57,6 +57,31 @@ public sealed class Booking : Entity
     [Required]
     public DateTime ReservationDateTime { get; set; }
 
+    /// <summary>
+    /// Physical charging slot number (1, 2, 3, 4, 5, etc.)
+    /// Replaces the complex SlotId approach with simple slot numbering.
+    /// </summary>
+    [BsonElement("physicalSlot")]
+    [Range(1, 50)]
+    [Required]
+    public int PhysicalSlot { get; set; }
+
+    /// <summary>
+    /// End time of the reservation. Calculated from ReservationDateTime + Duration.
+    /// </summary>
+    [BsonElement("endDateTime")]
+    [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
+    [Required]
+    public DateTime EndDateTime { get; set; }
+
+    /// <summary>
+    /// Duration of the booking in minutes (15, 30, 60, 120, etc.)
+    /// </summary>
+    [BsonElement("durationMinutes")]
+    [Range(15, 480)] // 15 minutes to 8 hours max
+    [Required]
+    public int DurationMinutes { get; set; }
+
     [BsonElement("status")]
     [BsonRepresentation(BsonType.String)]
     public BookingStatus Status { get; set; } = BookingStatus.Pending;
@@ -91,11 +116,14 @@ public sealed class Booking : Entity
         BookingDate = DateTime.UtcNow;
     }
 
-    public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime) : this()
+    public Booking(string evOwnerNIC, ObjectId chargingStationId, DateTime reservationDateTime, int physicalSlot, int durationMinutes) : this()
     {
         EVOwnerNIC = evOwnerNIC;
         ChargingStationId = chargingStationId;
         ReservationDateTime = reservationDateTime;
+        PhysicalSlot = physicalSlot;
+        DurationMinutes = durationMinutes;
+        EndDateTime = reservationDateTime.AddMinutes(durationMinutes);
     }
 
     private string GenerateBookingNumber()

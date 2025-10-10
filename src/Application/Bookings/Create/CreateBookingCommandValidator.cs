@@ -23,6 +23,14 @@ internal sealed class CreateBookingCommandValidator : AbstractValidator<CreateBo
         RuleFor(x => x.ChargingStationId)
             .NotEmpty();
 
+        RuleFor(x => x.PhysicalSlot)
+            .GreaterThan(0)
+            .LessThanOrEqualTo(50);
+
+        RuleFor(x => x.DurationMinutes)
+            .GreaterThanOrEqualTo(15)
+            .LessThanOrEqualTo(480); // Max 8 hours
+
         RuleFor(x => x.ReservationDateTime)
             .NotEmpty()
             .GreaterThan(DateTime.UtcNow)

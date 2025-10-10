@@ -34,7 +34,7 @@ public class TimeSlot
     public bool IsAvailable { get; set; } = true;
 
     [BsonElement("bookedBy")]
-    public ObjectId? BookedBy { get; set; }
+    public string? BookedBy { get; set; }
 
     public TimeSlot()
     {

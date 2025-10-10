@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Behaviors;
 using Application.Abstractions.Messaging;
+using Application.ChargingStations.Services;
 using Application.Mappings;
 using FluentValidation;
 using MapsterMapper;
@@ -36,6 +37,9 @@ public static class DependencyInjection
             .WithScopedLifetime());
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+
+        // Register application services
+        services.AddScoped<ChargingStationAvailabilityService>();
 
         services.AddSingleton<IMapper, Mapper>();
         MappingConfig.Configure();
