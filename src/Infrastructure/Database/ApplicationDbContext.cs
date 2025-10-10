@@ -2,7 +2,6 @@
 using Domain.Bookings;
 using Domain.ChargingStations;
 using Domain.EVOwners;
-using Domain.Todos;
 using Domain.Users;
 using Infrastructure.DomainEvents;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +19,7 @@ public sealed class ApplicationDbContext(
     public DbSet<EVOwner> EVOwners { get; set; }
 
     public DbSet<Domain.UserRoles.UserRole> UserRoles { get; set; }
-
-    public DbSet<TodoItem> TodoItems { get; set; }
+    
 
     public DbSet<Booking> Bookings { get; set; }
 

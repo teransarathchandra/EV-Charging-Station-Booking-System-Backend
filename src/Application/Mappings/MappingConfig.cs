@@ -1,10 +1,8 @@
 using Application.Bookings.GetAll;
 using Application.ChargingStations.GetAll;
 using Application.UserRoles.GetAll;
-using Application.Todos.Get;
 using Domain.Bookings;
 using Domain.ChargingStations;
-using Domain.Todos;
 using Domain.UserRoles;
 using Mapster;
 using System.Globalization;
@@ -18,7 +16,6 @@ public static class MappingConfig
         ConfigureUserRoleMappings();
         ConfigureChargingStationMappings();
         ConfigureBookingMappings();
-        ConfigureTodoMappings();
     }
 
     private static void ConfigureUserRoleMappings()
@@ -77,19 +74,5 @@ public static class MappingConfig
             .Map(dest => dest.CancelledBy, src => src.CancelledBy != null ? src.CancelledBy.ToString() : null)
             .Map(dest => dest.CancellationReason, src => src.CancellationReason)
             .Map(dest => dest.CanBeModified, src => src.CanBeModified());
-    }
-
-    private static void ConfigureTodoMappings()
-    {
-        TypeAdapterConfig<TodoItem, TodoResponse>
-            .NewConfig()
-            .Map(dest => dest.Id, src => src.Id)
-            .Map(dest => dest.UserId, src => src.UserId)
-            .Map(dest => dest.Description, src => src.Description)
-            .Map(dest => dest.IsCompleted, src => src.IsCompleted)
-            .Map(dest => dest.DueDate, src => src.DueDate)
-            .Map(dest => dest.Labels, src => src.Labels)
-            .Map(dest => dest.CreatedAt, src => src.CreatedAt)
-            .Map(dest => dest.CompletedAt, src => src.CompletedAt);
     }
 }
