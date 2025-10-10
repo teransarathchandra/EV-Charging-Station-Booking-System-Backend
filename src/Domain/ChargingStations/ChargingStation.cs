@@ -63,13 +63,28 @@ public sealed class ChargingStation : Entity
     /// Replaces the massive Schedule/TimeSlot collection approach.
     /// </summary>
     [BsonElement("operatingHours")]
-    public List<OperatingHours> OperatingHours { get; set; }
+    private List<OperatingHours>? _operatingHours;
+    
+    public List<OperatingHours> OperatingHours 
+    { 
+        get 
+        {
+            // Ensure the collection is never null - important for MongoDB EF Core
+            if (_operatingHours is null)
+            {
+                _operatingHours = new List<OperatingHours>();
+                InitializeDefaultOperatingHours();
+            }
+            return _operatingHours;
+        }
+        set => _operatingHours = value;
+    }
 
     public ChargingStation()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
-        OperatingHours = new List<OperatingHours>();
+        _operatingHours = new List<OperatingHours>();
         StationCode = string.Empty;
         InitializeDefaultOperatingHours();
     }

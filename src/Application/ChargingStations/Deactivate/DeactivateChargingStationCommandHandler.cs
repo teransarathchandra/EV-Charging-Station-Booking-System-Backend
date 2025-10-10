@@ -36,6 +36,10 @@ internal sealed class DeactivateChargingStationCommandHandler(
                 Error.Conflict("ChargingStation.HasActiveBookings", "Cannot deactivate charging station with active bookings"));
         }
 
+        // Ensure OperatingHours collection is properly initialized before saving
+        // This defensive check helps with MongoDB EF Core owned entity collections
+        _ = chargingStation.OperatingHours; // This will initialize if null
+        
         chargingStation.IsActive = false;
 
         await context.SaveChangesAsync(cancellationToken);
