@@ -47,8 +47,8 @@ internal sealed class ChargingStationAvailabilityService(IApplicationDbContext c
             .Where(b => b.ChargingStationId == stationId &&
                        b.Status != Domain.Bookings.BookingStatus.Cancelled &&
                        b.ReservationDateTime < endTime &&
-                       b.EndDateTime > startTime)
-            .Select(b => b.PhysicalSlot)
+                       (b.EndDateTime ?? b.ReservationDateTime.AddMinutes(b.DurationMinutes ?? 60)) > startTime)
+            .Select(b => b.EffectivePhysicalSlot)
             .Distinct()
             .ToListAsync(cancellationToken);
 
@@ -84,6 +84,6 @@ internal sealed class ChargingStationAvailabilityService(IApplicationDbContext c
             .AnyAsync(b => b.ChargingStationId == stationId &&
                           b.Status != Domain.Bookings.BookingStatus.Cancelled &&
                           b.Status != Domain.Bookings.BookingStatus.Completed &&
-                          b.EndDateTime > now, cancellationToken);
+                          (b.EndDateTime ?? b.ReservationDateTime.AddMinutes(b.DurationMinutes ?? 60)) > now, cancellationToken);
     }
 }

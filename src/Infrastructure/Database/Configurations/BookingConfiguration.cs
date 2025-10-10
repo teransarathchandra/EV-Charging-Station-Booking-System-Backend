@@ -29,6 +29,15 @@ internal sealed class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(b => b.ReservationDateTime)
             .IsRequired();
 
+        builder.Property(b => b.PhysicalSlot)
+            .IsRequired(false); // Allow null for backwards compatibility with existing documents
+
+        builder.Property(b => b.EndDateTime)
+            .IsRequired(false); // Allow null for backwards compatibility with existing documents
+
+        builder.Property(b => b.DurationMinutes)
+            .IsRequired(false); // Allow null for backwards compatibility with existing documents
+
         builder.Property(b => b.Status)
             .IsRequired()
             .HasConversion(

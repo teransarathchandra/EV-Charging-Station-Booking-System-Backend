@@ -65,24 +65,39 @@ public sealed class Booking : Entity
     /// </summary>
     [BsonElement("physicalSlot")]
     [Range(1, 50)]
-    [Required]
-    public int PhysicalSlot { get; set; }
+    public int? PhysicalSlot { get; set; }
+
+    /// <summary>
+    /// Gets the effective physical slot number, defaulting to 1 if not set
+    /// </summary>
+    [BsonIgnore]
+    public int EffectivePhysicalSlot => PhysicalSlot ?? 1;
 
     /// <summary>
     /// End time of the reservation. Calculated from ReservationDateTime + Duration.
     /// </summary>
     [BsonElement("endDateTime")]
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
-    [Required]
-    public DateTime EndDateTime { get; set; }
+    public DateTime? EndDateTime { get; set; }
+
+    /// <summary>
+    /// Gets the effective end date time, calculated from ReservationDateTime + EffectiveDurationMinutes
+    /// </summary>
+    [BsonIgnore]
+    public DateTime EffectiveEndDateTime => EndDateTime ?? ReservationDateTime.AddMinutes(EffectiveDurationMinutes);
 
     /// <summary>
     /// Duration of the booking in minutes (15, 30, 60, 120, etc.)
     /// </summary>
     [BsonElement("durationMinutes")]
     [Range(15, 480)] // 15 minutes to 8 hours max
-    [Required]
-    public int DurationMinutes { get; set; }
+    public int? DurationMinutes { get; set; }
+
+    /// <summary>
+    /// Gets the effective duration in minutes, defaulting to 60 minutes if not set
+    /// </summary>
+    [BsonIgnore]
+    public int EffectiveDurationMinutes => DurationMinutes ?? 60;
 
     [BsonElement("status")]
     [BsonRepresentation(BsonType.String)]
@@ -139,7 +154,18 @@ public sealed class Booking : Entity
         long remainder = ticks % 999999;
         long bookingNumber = remainder + 1;
         return $"B{bookingNumber:D6}";
-    // Checks if the reservation falls within the permitted time window
+    }
+
+    /// <summary>
+    /// Ensures EndDateTime is properly calculated based on ReservationDateTime and EffectiveDurationMinutes
+    /// This method is useful for existing records that might not have EndDateTime properly set
+    /// </summary>
+    public void EnsureEndDateTimeCalculated()
+    {
+        if (ReservationDateTime != default && (!EndDateTime.HasValue || EndDateTime.Value < ReservationDateTime))
+        {
+            EndDateTime = ReservationDateTime.AddMinutes(EffectiveDurationMinutes);
+        }
     }
 
     public bool IsReservationWithinAllowedTimeframe()
