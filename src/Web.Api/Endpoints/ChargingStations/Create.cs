@@ -18,7 +18,7 @@ internal sealed class Create : IEndpoint
         string City,
         StationType StationType,
         int TotalSlots,
-        decimal PricePerHour);
+        int PricePerHour);
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {

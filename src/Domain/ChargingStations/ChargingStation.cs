@@ -44,7 +44,7 @@ public sealed class ChargingStation : Entity
 
     [BsonElement("pricePerHour")]
     [Range(0, 10000)]
-    public decimal PricePerHour { get; set; } = 150m;
+    public int PricePerHour { get; set; } = 150;
 
     [BsonElement("isActive")]
     public bool IsActive { get; set; } = true;
@@ -71,7 +71,7 @@ public sealed class ChargingStation : Entity
     }
 
     public ChargingStation(string name, Location location, string address, StationType stationType, 
-                          int totalSlots, decimal pricePerHour, ObjectId createdBy) : this()
+                          int totalSlots, int pricePerHour, ObjectId createdBy) : this()
     {
         Name = name;
         Location = location;
@@ -86,7 +86,7 @@ public sealed class ChargingStation : Entity
 
     // New constructor without address parameter
     public ChargingStation(string name, Location location, StationType stationType, 
-                          int totalSlots, decimal pricePerHour, ObjectId createdBy) : this()
+                          int totalSlots, int pricePerHour, ObjectId createdBy) : this()
     {
         Name = name;
         Location = location;
