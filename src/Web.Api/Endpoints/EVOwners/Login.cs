@@ -26,14 +26,14 @@ internal sealed class Login : IEndpoint
     {
         app.MapPost("evowners/login", async (
             Request request,
-            ICommandHandler<LoginEVOwnerCommand, string> handler,
+            ICommandHandler<LoginEVOwnerCommand, LoginEVOwnerResponse> handler,
             CancellationToken cancellationToken) =>
         {
             var command = new LoginEVOwnerCommand(
                 request.Email,
                 request.Password);
 
-            Result<string> result = await handler.Handle(command, cancellationToken);
+            Result<LoginEVOwnerResponse> result = await handler.Handle(command, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
@@ -41,7 +41,7 @@ internal sealed class Login : IEndpoint
         .WithName("LoginEVOwner")
         .WithSummary("Authenticate EV owner")
         .WithDescription("Authenticates an EV owner with email and password, returns JWT access token")
-        .Produces<string>()
+        .Produces<LoginEVOwnerResponse>()
         .Produces<Error>(400)
         .Produces(401);
     }

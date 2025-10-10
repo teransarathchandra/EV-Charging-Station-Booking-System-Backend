@@ -22,9 +22,9 @@ namespace Application.EVOwners.Login;
 internal sealed class LoginEVOwnerCommandHandler(
     IApplicationDbContext context,
     IPasswordHasher passwordHasher,
-    ITokenProvider tokenProvider) : ICommandHandler<LoginEVOwnerCommand, string>
+    ITokenProvider tokenProvider) : ICommandHandler<LoginEVOwnerCommand, LoginEVOwnerResponse>
 {
-    public async Task<Result<string>> Handle(LoginEVOwnerCommand command, CancellationToken cancellationToken)
+    public async Task<Result<LoginEVOwnerResponse>> Handle(LoginEVOwnerCommand command, CancellationToken cancellationToken)
     {
         // Asynchronously retrieves a single EVOwner entity matching a specified condition without tracking.
         EVOwner? evOwner = await context.EVOwners
@@ -35,13 +35,13 @@ internal sealed class LoginEVOwnerCommandHandler(
 
         if (evOwner is null)
         {
-            return Result.Failure<string>(EVOwnerErrors.NotFoundByEmail);
+            return Result.Failure<LoginEVOwnerResponse>(EVOwnerErrors.NotFoundByEmail);
         // Checks if the event owner is not active before proceeding
         }
 
         if (!evOwner.IsActive)
         {
-            return Result.Failure<string>(EVOwnerErrors.AccountDeactivated);
+            return Result.Failure<LoginEVOwnerResponse>(EVOwnerErrors.AccountDeactivated);
         }
 
         bool verified = passwordHasher.Verify(command.Password, evOwner.PasswordHash);
@@ -50,11 +50,17 @@ internal sealed class LoginEVOwnerCommandHandler(
 
         if (!verified)
         {
-            return Result.Failure<string>(EVOwnerErrors.NotFoundByEmail);
+            return Result.Failure<LoginEVOwnerResponse>(EVOwnerErrors.NotFoundByEmail);
         }
 
         string token = tokenProvider.Create(evOwner);
 
-        return token;
+        var response = new LoginEVOwnerResponse
+        {
+            AccessToken = token,
+            NIC = evOwner.NIC,
+        };
+
+        return response;
     }
 }
