@@ -58,6 +58,9 @@ app.MapHealthChecks("health", new HealthCheckOptions
 
 app.UseRequestContextLogging();
 
+// Request body logging middleware for debugging API issues
+app.UseMiddleware<RequestBodyLoggingMiddleware>();
+
 app.UseSerilogRequestLogging();
 
 app.UseExceptionHandler();
