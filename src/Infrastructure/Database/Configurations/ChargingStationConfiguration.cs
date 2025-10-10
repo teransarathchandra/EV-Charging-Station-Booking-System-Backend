@@ -32,6 +32,10 @@ internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(cs => cs.AvailableSlots)
             .IsRequired();
 
+        builder.Property(cs => cs.PricePerHour)
+            .IsRequired()
+            .HasPrecision(10, 2);
+
         builder.Property(cs => cs.IsActive)
             .IsRequired();
 
