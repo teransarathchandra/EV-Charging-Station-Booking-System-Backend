@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetTopBusiestStations.cs
+ * Purpose:  Handles HTTP requests for retrieving top busiest charging stations.
+ * Author:   Teran Sarathchandra
+ * Date:     27-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Dashboard;
 using SharedKernel;
@@ -5,6 +15,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
+
+// Sets up the endpoint to retrieve the top busiest stations in the application
 
 internal sealed class GetTopBusiestStations : IEndpoint
 {

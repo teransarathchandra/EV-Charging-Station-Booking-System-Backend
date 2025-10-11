@@ -85,6 +85,8 @@ public static class EFPaginationExtensions
         CursorPaginationRequest validatedRequest = request.GetValidated();
         Func<T, string> compiledCursorSelector = cursorSelector.Compile();
         
+        // Applies cursor filtering if a valid cursor is provided
+        
         // Apply cursor filter if provided
         if (!string.IsNullOrWhiteSpace(validatedRequest.Cursor))
         {
@@ -99,6 +101,7 @@ public static class EFPaginationExtensions
             .ToListAsync(cancellationToken);
         
         bool hasNext = items.Count > validatedRequest.PageSize;
+        // Checks if there are more elements to process in the collection
         if (hasNext)
         {
             items.RemoveAt(items.Count - 1);
@@ -152,6 +155,7 @@ public static class EFPaginationExtensions
         
         // Apply pagination
         return await queryable.ToPaginatedListAsync(paginationRequest, cancellationToken);
+    // Creates a simplified cursor-based filter expression for querying entities of type T based on a string cursor value
     }
     
     /// <summary>
@@ -176,10 +180,13 @@ public static class EFPaginationExtensions
         try
         {
             System.Reflection.PropertyInfo? property = typeof(T).GetProperty("Id");
+            // Checks if the property is not null before proceeding
             if (property != null)
             {
                 MemberExpression propertyAccess = Expression.Property(parameter, property);
                 ConstantExpression cursorValue = Expression.Constant(cursor);
+                
+                // Checks if the property type is a string to handle string-specific logic
                 
                 // If Id is string type
                 if (property.PropertyType == typeof(string))
@@ -188,6 +195,7 @@ public static class EFPaginationExtensions
                         propertyAccess,
                         cursorValue);
                     return Expression.Lambda<Func<T, bool>>(comparison, parameter);
+                // Converts cursor to Guid if the property type is Guid and parsing succeeds
                 }
                 
                 // If Id is Guid type, convert cursor to Guid

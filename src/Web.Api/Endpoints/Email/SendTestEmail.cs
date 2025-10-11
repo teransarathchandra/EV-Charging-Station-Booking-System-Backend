@@ -1,8 +1,20 @@
+/*
+ * -----------------------------------------------------------
+ * File:     SendTestEmail.cs
+ * Purpose:  Handles HTTP requests for sending test emails.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     04-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Services;
 using Microsoft.AspNetCore.Mvc;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Email;
+
+// Sets up the endpoint for sending a test email within the application.
 
 internal sealed class SendTestEmail : IEndpoint
 {
@@ -23,6 +35,8 @@ internal sealed class SendTestEmail : IEndpoint
                 ),
                 cancellationToken);
 
+            // Returns an HTTP response indicating success or failure of sending a test email based on the result variable
+
             return result 
                 ? Results.Ok(new { success = true, message = "Test email sent successfully!" })
                 : Results.BadRequest(new { success = false, message = "Failed to send test email." });
@@ -33,6 +47,7 @@ internal sealed class SendTestEmail : IEndpoint
         .WithDescription("Sends a test email to verify email service functionality")
         .Produces<object>(200)
         .Produces<object>(400);
+    // Generates the email body content for a test email addressed to the specified recipient name
     }
 
     private static string GenerateTestEmailBody(string toName)

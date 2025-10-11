@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     TimeSlot.cs
+ * Purpose:  Value object representing time slots for charging station availability.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using System.ComponentModel.DataAnnotations;
@@ -24,11 +34,14 @@ public class TimeSlot
     public bool IsAvailable { get; set; } = true;
 
     [BsonElement("bookedBy")]
-    public ObjectId? BookedBy { get; set; }
+    public string? BookedBy { get; set; }
+
+    // Initializes a new instance of the TimeSlot class.
 
     public TimeSlot()
     {
         SlotId = Guid.NewGuid().ToString();
+    // Initializes a TimeSlot instance with specified start and end times.
     }
 
     public TimeSlot(DateTime startTime, DateTime endTime) : this()

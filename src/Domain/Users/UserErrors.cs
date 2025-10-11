@@ -3,11 +3,24 @@ using SharedKernel;
 
 namespace Domain.Users;
 
+// Creates an error indicating that a user with the specified ID was not found.
+
+/*
+ * -----------------------------------------------------------
+ * File:     UserErrors.cs
+ * Purpose:  Defines domain errors for user-related operations.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 public static class UserErrors
 {
     public static Error NotFound(ObjectId userId) => Error.NotFound(
         "Users.NotFound",
         $"The user with the Id = '{userId}' was not found");
+
+    // Returns an Error indicating an unauthorized access attempt
 
     public static Error Unauthorized() => Error.Failure(
         "Users.Unauthorized",

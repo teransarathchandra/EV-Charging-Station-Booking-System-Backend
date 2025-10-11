@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllChargingStationsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving all charging stations with pagination and filtering.
+ * Author:   Yethmi Gamage
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;
@@ -10,9 +20,12 @@ using System.Linq.Expressions;
 
 namespace Application.ChargingStations.GetAll;
 
+// Handles queries to retrieve all charging stations with pagination from the database
+
 internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAllChargingStationsQuery, PaginatedChargingStationResponse>
 {
+    // Defines a case-insensitive mapping of sort keys to expressions for ChargingStation properties
     private static readonly Dictionary<string, Expression<Func<ChargingStation, object>>> SortMappings = new(StringComparer.OrdinalIgnoreCase)
     {
         ["NAME"] = cs => cs.Name,
@@ -30,14 +43,19 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
         cs => cs.Address
     ];
 
+    // Handles the GetAllChargingStationsQuery to asynchronously retrieve a paginated list of charging stations.
+
     public async Task<Result<PaginatedChargingStationResponse>> Handle(GetAllChargingStationsQuery query, CancellationToken cancellationToken)
     {
         IQueryable<ChargingStation> queryable = context.ChargingStations.AsQueryable();
+
+        // Apply station type filter if specified in the query
 
         // Apply station type filter (business-specific filtering)
         if (query.StationType.HasValue)
         {
             queryable = queryable.Where(cs => cs.StationType == query.StationType.Value);
+        // Applies a filter based on the active status if specified in the query
         }
 
         // Apply active status filter
@@ -61,12 +79,21 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
 
         PagedResponse<ChargingStation> pagedResult = await ApplyPaginationAsync(queryable, paginationRequest, cancellationToken);
 
-        // Map to response DTOs with frontend-aligned structure (transform at DTO level)
+        // Map to response DTOs with simplified operating hours structure
         var stationResponses = pagedResult.Data.Select(station =>
         {
             ChargingStationResponse mappedStation = station.Adapt<ChargingStationResponse>();
-            mappedStation = mappedStation with { Schedule = GenerateScheduleFromTimeSlots(station.Schedule) };
-            return mappedStation;
+            
+            // Convert OperatingHours to response format
+            var operatingHoursResponse = station.OperatingHours.Select(oh => new OperatingHoursResponse
+            {
+                DayOfWeek = oh.DayOfWeek.ToString(),
+                StartTime = oh.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                EndTime = oh.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                IsOpen = oh.IsOpen
+            }).ToList();
+            
+            return mappedStation with { OperatingHours = operatingHoursResponse };
         }).ToList();
 
         // Map to the existing response format
@@ -100,50 +127,5 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
             .ToListAsync(cancellationToken);
         
         return PagedResponse<T>.Create(items, validatedRequest.Page, validatedRequest.PageSize, totalCount);
-    }
-
-    private static List<DailyScheduleResponse> GenerateScheduleFromTimeSlots(List<TimeSlot> timeSlots)
-    {
-        if (!timeSlots.Any())
-        {
-            // Return default weekly schedule if none exists
-            return GenerateDefaultWeeklySchedule();
-        }
-
-        // Group TimeSlots by day and convert to DailySchedule format
-        IEnumerable<IGrouping<DayOfWeek, TimeSlot>> groupedByDay = timeSlots
-            .GroupBy(ts => ts.StartTime.DayOfWeek)
-            .OrderBy(g => g.Key);
-
-        return groupedByDay.Select(dayGroup => new DailyScheduleResponse
-        {
-            DayOfWeek = dayGroup.Key.ToString(),
-            IsOpen = dayGroup.Any(ts => ts.IsAvailable),
-            TimeSlots = dayGroup
-                .OrderBy(ts => ts.StartTime)
-                .Select(ts => new TimeSlotResponse
-                {
-                    StartTime = ts.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                    EndTime = ts.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture)
-                })
-                .ToList()
-        }).ToList();
-    }
-
-    private static List<DailyScheduleResponse> GenerateDefaultWeeklySchedule()
-    {
-        string[] weekdays = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
-        
-        return weekdays.Select(day => new DailyScheduleResponse
-        {
-            DayOfWeek = day,
-            IsOpen = true,
-            TimeSlots = new List<TimeSlotResponse>
-            {
-                new() { StartTime = "09:00", EndTime = "12:00" },
-                new() { StartTime = "13:00", EndTime = "17:00" },
-                new() { StartTime = "18:00", EndTime = "21:00" }
-            }
-        }).ToList();
     }
 }

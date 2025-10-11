@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAll.cs
+ * Purpose:  Handles HTTP requests for retrieving all bookings with pagination and filtering.
+ * Author:   Teran Sarathchandra
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Bookings.GetAll;
 using Domain.Bookings;
@@ -6,6 +16,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
+
+// Maps the endpoint to retrieve all items or data.
 
 internal sealed class GetAll : IEndpoint
 {
@@ -25,6 +37,7 @@ internal sealed class GetAll : IEndpoint
         {
             // Parse status parameter manually with case-insensitive handling
             BookingStatus? bookingStatus = null;
+            // Checks if 'status' is non-empty and attempts to parse it into 'bookingStatus' if valid
             if (!string.IsNullOrWhiteSpace(status) && !status.TryParseBookingStatus(out bookingStatus))
             {
                 return Results.BadRequest($"Invalid status value '{status}'. Valid values are: {string.Join(", ", Enum.GetNames<BookingStatus>())}");

@@ -1,4 +1,14 @@
-﻿using MongoDB.Bson;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     UserResponse.cs
+ * Purpose:  Response model for user data transfer.
+ * Author:   Prashan Samarathunge
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using MongoDB.Bson;
 
 namespace Application.Users.GetById;
 

@@ -5,8 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Database.Seeders;
 
+// Seeds user roles into the database during application initialization
+
 internal sealed class UserRoleSeeder(IApplicationDbContext context, ILogger<UserRoleSeeder> logger) : IDataSeeder
 {
+    // Seeds initial data asynchronously during application startup or setup
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         logger.LogInformation("Starting UserRole seeding...");
@@ -23,12 +26,15 @@ internal sealed class UserRoleSeeder(IApplicationDbContext context, ILogger<User
 
         await context.SaveChangesAsync(cancellationToken);
         logger.LogInformation("UserRole seeding completed successfully");
+    // Seeds a user role with the specified name and description if it does not already exist asynchronously.
     }
 
     private async Task SeedUserRoleIfNotExistsAsync(string roleName, string description, CancellationToken cancellationToken)
     {
         bool exists = await context.UserRoles
             .AnyAsync(ur => ur.Name == roleName, cancellationToken);
+
+        // Checks if the specified condition or item exists before executing subsequent code
 
         if (exists)
         {

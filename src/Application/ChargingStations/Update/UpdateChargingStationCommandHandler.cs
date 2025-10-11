@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateChargingStationCommandHandler.cs
+ * Purpose:  Handles commands for updating charging station information.
+ * Author:   Yethmi Gamage
+ * Date:     08-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.ChargingStations;
@@ -6,13 +16,18 @@ using SharedKernel;
 
 namespace Application.ChargingStations.Update;
 
+// Handles the command to update a charging station using the application's database context
+
 internal sealed class UpdateChargingStationCommandHandler(IApplicationDbContext context)
     : ICommandHandler<UpdateChargingStationCommand>
 {
+    // Handles the update of a charging station asynchronously based on the provided command.
     public async Task<Result> Handle(UpdateChargingStationCommand command, CancellationToken cancellationToken)
     {
         ChargingStation? chargingStation = await context.ChargingStations
             .FirstOrDefaultAsync(cs => cs.Id == command.Id, cancellationToken);
+
+        // Checks if the chargingStation object is null before proceeding
 
         if (chargingStation is null)
         {
@@ -25,6 +40,8 @@ internal sealed class UpdateChargingStationCommandHandler(IApplicationDbContext 
         chargingStation.Location = new Location(command.Latitude, command.Longitude);
         chargingStation.StationType = command.StationType;
         chargingStation.TotalSlots = command.TotalSlots;
+        
+        // Ensures available slots do not exceed the total slots after adjustment
         
         // Adjust available slots if total slots changed
         if (chargingStation.AvailableSlots > command.TotalSlots)

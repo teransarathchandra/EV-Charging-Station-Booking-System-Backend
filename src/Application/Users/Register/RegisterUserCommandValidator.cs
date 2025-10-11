@@ -1,6 +1,18 @@
-﻿using FluentValidation;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     RegisterUserCommandValidator.cs
+ * Purpose:  Validates commands for registering new users.
+ * Author:   Prashan Samarathunge
+ * Date:     28-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using FluentValidation;
 
 namespace Application.Users.Register;
+
+// Validates the RegisterUserCommand to ensure user registration data meets specified rules
 
 internal sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {

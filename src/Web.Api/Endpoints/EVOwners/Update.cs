@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Update.cs
+ * Purpose:  Handles HTTP requests for updating EV owner information.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     08-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Update;
 using SharedKernel;
@@ -15,6 +25,8 @@ internal sealed class Update : IEndpoint
         string Email,
         string PhoneNumber);
 
+    // Sets up and maps API endpoints using the provided route builder
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPut("evowners/{nic}", async (
@@ -31,6 +43,8 @@ internal sealed class Update : IEndpoint
                 request.PhoneNumber);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the result of the match operation with the specified function for the success case
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

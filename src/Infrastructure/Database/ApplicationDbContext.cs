@@ -2,13 +2,14 @@
 using Domain.Bookings;
 using Domain.ChargingStations;
 using Domain.EVOwners;
-using Domain.Todos;
 using Domain.Users;
 using Infrastructure.DomainEvents;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
 
 namespace Infrastructure.Database;
+
+// Initializes the ApplicationDbContext with options and a domain events dispatcher for database operations.
 
 public sealed class ApplicationDbContext(
     DbContextOptions<ApplicationDbContext> options,
@@ -20,16 +21,18 @@ public sealed class ApplicationDbContext(
     public DbSet<EVOwner> EVOwners { get; set; }
 
     public DbSet<Domain.UserRoles.UserRole> UserRoles { get; set; }
-
-    public DbSet<TodoItem> TodoItems { get; set; }
+    
 
     public DbSet<Booking> Bookings { get; set; }
 
     public DbSet<ChargingStation> ChargingStations { get; set; }
 
+    // Configures the entity model during database context creation.
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+    // Overrides SaveChangesAsync to asynchronously save all changes to the database.
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -49,10 +52,12 @@ public sealed class ApplicationDbContext(
         await PublishDomainEventsAsync();
 
         return result;
+    // Publishes all accumulated domain events asynchronously.
     }
 
     private async Task PublishDomainEventsAsync()
     {
+        // Collects domain events from tracked Entity instances in the change tracker
         var domainEvents = ChangeTracker
             .Entries<Entity>()
             .Select(entry => entry.Entity)

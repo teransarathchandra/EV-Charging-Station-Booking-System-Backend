@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetDashboardRecent.cs
+ * Purpose:  Handles HTTP requests for retrieving recent dashboard activities.
+ * Author:   Teran Sarathchandra
+ * Date:     24-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Dashboard;
 using SharedKernel;
@@ -5,6 +15,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
+
+// Maps the endpoint for retrieving recent dashboard data
 
 internal sealed class GetDashboardRecent : IEndpoint
 {

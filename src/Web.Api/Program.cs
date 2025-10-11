@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Program.cs
+ * Purpose:  Application entry point and service configuration for the EV Backend API.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     21-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using System.Reflection;
 using Application;
 using HealthChecks.UI.Client;
@@ -11,6 +21,8 @@ using Web.Api.Middleware;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+// Configures Serilog logging within the application's host builder.
+
 builder.Host.UseSerilog((context, loggerConfig) => loggerConfig.ReadFrom.Configuration(context.Configuration));
 
 builder.Services.AddSwaggerGenWithAuth();
@@ -23,6 +35,7 @@ builder.Services.AddApiVersioning(options =>
     options.ApiVersionReader = Asp.Versioning.ApiVersionReader.Combine(
         new Asp.Versioning.UrlSegmentApiVersionReader(),
         new Asp.Versioning.HeaderApiVersionReader("X-Api-Version"));
+// Configures MVC services and API explorer options in the service collection
 })
 .AddMvc()
 .AddApiExplorer(options =>
@@ -42,6 +55,8 @@ WebApplication app = builder.Build();
 
 app.MapEndpoints();
 
+// Checks if the application is running in a development environment
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerWithUi();
@@ -57,6 +72,9 @@ app.MapHealthChecks("health", new HealthCheckOptions
 });
 
 app.UseRequestContextLogging();
+
+// Request body logging middleware for debugging API issues
+app.UseMiddleware<RequestBodyLoggingMiddleware>();
 
 app.UseSerilogRequestLogging();
 

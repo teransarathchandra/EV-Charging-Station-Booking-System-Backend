@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllBookingsQueryHandler.cs
+ * Purpose:  Handles queries for retrieving all bookings with pagination and filtering.
+ * Author:   Teran Sarathchandra
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Bookings;
@@ -10,9 +20,12 @@ using System.Linq.Expressions;
 
 namespace Application.Bookings.GetAll;
 
+// Handles the query to retrieve all bookings with pagination from the database context
+
 internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAllBookingsQuery, PaginatedBookingResponse>
 {
+    // Defines a case-insensitive dictionary mapping sort keys to Booking property expressions for dynamic sorting
     private static readonly Dictionary<string, Expression<Func<Booking, object>>> SortMappings = new(StringComparer.OrdinalIgnoreCase)
     {
         ["EVOWNERNIC"] = b => b.EVOwnerNIC,
@@ -24,25 +37,32 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
         ["ID"] = b => b.Id
     };
 
+    // Handles the GetAllBookingsQuery to asynchronously retrieve paginated booking data and return the result.
+
     public async Task<Result<PaginatedBookingResponse>> Handle(GetAllBookingsQuery query, CancellationToken cancellationToken)
     {
         IQueryable<Booking> queryable = context.Bookings.AsQueryable();
+
+        // Apply status filter based on specified status value
 
         // Apply status filter (business-specific filtering)
         if (query.Status.HasValue)
         {
             queryable = queryable.Where(b => b.Status == query.Status.Value);
+        // Applies date range filters based on the specified FromDate value
         }
 
         // Apply date range filters
         if (query.FromDate.HasValue)
         {
             queryable = queryable.Where(b => b.ReservationDateTime >= query.FromDate.Value);
+        // Checks if the 'ToDate' property of 'query' has a value before proceeding
         }
 
         if (query.ToDate.HasValue)
         {
             queryable = queryable.Where(b => b.ReservationDateTime <= query.ToDate.Value);
+        // Applies custom search logic for station name and EV owner name when search query is provided
         }
 
         // Apply search with custom logic to include station name and EV owner name search
@@ -92,6 +112,7 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
 
         // Get charging station information for mapping
         var chargingStationIds = pagedResult.Data.Select(b => b.ChargingStationId).Distinct().ToList();
+        // Asynchronously retrieves a list of charging stations matching specified query conditions
         List<Domain.ChargingStations.ChargingStation> stations = await context.ChargingStations.AsQueryable()
             .Where(cs => chargingStationIds.Contains(cs.Id))
             .ToListAsync(cancellationToken);
@@ -100,6 +121,7 @@ internal sealed class GetAllBookingsQueryHandler(IApplicationDbContext context)
 
         // Get EV Owner information for mapping
         var evOwnerNICs = pagedResult.Data.Select(b => b.EVOwnerNIC).Distinct().ToList();
+        // Asynchronously retrieves a filtered list of EVOwner entities from the database context
         List<Domain.EVOwners.EVOwner> evOwners = await context.EVOwners.AsQueryable()
             .Where(ev => evOwnerNICs.Contains(ev.NIC))
             .ToListAsync(cancellationToken);

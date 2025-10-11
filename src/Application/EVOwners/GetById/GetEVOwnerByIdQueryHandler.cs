@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetEVOwnerByIdQueryHandler.cs
+ * Purpose:  Handles queries for retrieving an EV owner by ID.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.EVOwners;
@@ -6,14 +16,20 @@ using SharedKernel;
 
 namespace Application.EVOwners.GetById;
 
+// Handles queries to retrieve an EVOwner by ID from the database.
+
 internal sealed class GetEVOwnerByIdQueryHandler(IApplicationDbContext context) 
     : IQueryHandler<GetEVOwnerByIdQuery, EVOwnerResponse>
 {
+    // Handles the query to retrieve an EV owner by ID asynchronously and returns the result.
     public async Task<Result<EVOwnerResponse>> Handle(GetEVOwnerByIdQuery query, CancellationToken cancellationToken)
     {
+        // Asynchronously retrieves a single EVOwner entity matching the specified condition without tracking.
         EVOwner? evOwner = await context.EVOwners
             .AsNoTracking()
             .SingleOrDefaultAsync(e => e.NIC == query.NIC, cancellationToken);
+
+        // Checks if the event owner is null before proceeding
 
         if (evOwner is null)
         {

@@ -1,6 +1,18 @@
+/*
+ * -----------------------------------------------------------
+ * File:     RegisterEVOwnerCommandValidator.cs
+ * Purpose:  Validates commands for registering new EV owners.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.EVOwners.Register;
+
+// Validates the RegisterEVOwnerCommand to ensure it meets required criteria before processing
 
 internal sealed class RegisterEVOwnerCommandValidator : AbstractValidator<RegisterEVOwnerCommand>
 {

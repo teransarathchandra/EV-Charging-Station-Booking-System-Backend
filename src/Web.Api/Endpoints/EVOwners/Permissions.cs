@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Permissions.cs
+ * Purpose:  Defines EV owner-related permission constants for authorization.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     10-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 namespace Web.Api.Endpoints.EVOwners;
 
 internal static class Permissions

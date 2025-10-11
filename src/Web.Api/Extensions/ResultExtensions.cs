@@ -1,4 +1,14 @@
-﻿using SharedKernel;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     ResultExtensions.cs
+ * Purpose:  Provides extension methods for Result pattern handling.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using SharedKernel;
 
 namespace Web.Api.Extensions;
 

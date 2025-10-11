@@ -9,8 +9,11 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Authentication;
 
+// Provides token-related functionality initialized with configuration settings
+
 internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvider
 {
+    // Creates a new user with the specified role and returns a status message
     public string Create(User user, string roleName)
     {
         var claims = new List<Claim>
@@ -40,6 +43,7 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
         };
 
         return CreateToken(claims);
+    // Creates a new entity or record associated with the specified EVOwner.
     }
 
     public string Create(EVOwner evOwner)
@@ -72,6 +76,7 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
         };
 
         return CreateToken(claims);
+    // Creates a JWT token string based on the provided list of claims
     }
 
     private string CreateToken(List<Claim> claims)

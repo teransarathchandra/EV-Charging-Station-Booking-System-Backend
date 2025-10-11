@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     EVOwnerResponse.cs
+ * Purpose:  Response model for EV owner data transfer.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 
 namespace Application.EVOwners.GetById;

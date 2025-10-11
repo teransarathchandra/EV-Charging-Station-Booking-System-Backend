@@ -1,3 +1,14 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Create.cs
+ * Purpose:  Handles HTTP requests for creating new charging stations.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.Create;
 using Domain.ChargingStations;
@@ -12,33 +23,36 @@ internal sealed class Create : IEndpoint
 {
     public sealed record Request(
         string Name,
-        string Address,
         double Latitude,
         double Longitude,
+        string City,
         StationType StationType,
         int TotalSlots,
-        string CreatedBy);
+        int PricePerHour,
+        List<DailySchedule>? Schedule);
+
+    // Sets up and maps API endpoints using the provided route builder
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("charging-stations", async (
             Request request,
             ICommandHandler<CreateChargingStationCommand, ObjectId> handler,
+            IUserContext userContext,
             CancellationToken cancellationToken) =>
         {
-            if (!ObjectId.TryParse(request.CreatedBy, out ObjectId createdBy))
-            {
-                return Results.BadRequest("Invalid CreatedBy format");
-            }
+            ObjectId createdBy = userContext.UserId;
 
             CreateChargingStationCommand command = new(
                 request.Name,
-                request.Address,
                 request.Latitude,
                 request.Longitude,
+                request.City,
                 request.StationType,
                 request.TotalSlots,
-                createdBy);
+                request.PricePerHour,
+                createdBy,
+                request.Schedule);
 
             Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 

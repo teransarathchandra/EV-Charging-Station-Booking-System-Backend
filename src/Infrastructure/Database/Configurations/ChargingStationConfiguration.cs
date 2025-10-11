@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Database.Configurations;
 
+// Configures the entity type for ChargingStation in the Entity Framework model
+
 internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<ChargingStation>
 {
     public void Configure(EntityTypeBuilder<ChargingStation> builder)
@@ -32,6 +34,10 @@ internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(cs => cs.AvailableSlots)
             .IsRequired();
 
+        builder.Property(cs => cs.PricePerHour)
+            .IsRequired()
+            .HasPrecision(10, 2);
+
         builder.Property(cs => cs.IsActive)
             .IsRequired();
 
@@ -53,23 +59,20 @@ internal sealed class ChargingStationConfiguration : IEntityTypeConfiguration<Ch
                 .HasPrecision(11, 8);
         });
 
-        // Configure Schedule as owned collection
-        builder.OwnsMany(cs => cs.Schedule, timeSlot =>
+        // Configure OperatingHours as owned collection
+        builder.OwnsMany(cs => cs.OperatingHours, operatingHours =>
         {
-            timeSlot.Property(ts => ts.SlotId)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            timeSlot.Property(ts => ts.StartTime)
+            operatingHours.Property(oh => oh.DayOfWeek)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.EndTime)
+            operatingHours.Property(oh => oh.StartTime)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.IsAvailable)
+            operatingHours.Property(oh => oh.EndTime)
                 .IsRequired();
 
-            timeSlot.Property(ts => ts.BookedBy);
+            operatingHours.Property(oh => oh.IsOpen)
+                .IsRequired();
         });
     }
 }

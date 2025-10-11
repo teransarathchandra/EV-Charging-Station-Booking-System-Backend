@@ -1,4 +1,14 @@
-﻿namespace Web.Api.Endpoints.Users;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     Permissions.cs
+ * Purpose:  Defines user-related permission constants for authorization.
+ * Author:   Prashan Samarathunge
+ * Date:     03-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+namespace Web.Api.Endpoints.Users;
 
 internal static class Permissions
 {

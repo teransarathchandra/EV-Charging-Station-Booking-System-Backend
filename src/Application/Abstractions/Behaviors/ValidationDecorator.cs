@@ -5,6 +5,8 @@ using SharedKernel;
 
 namespace Application.Abstractions.Behaviors;
 
+// Handles command validation and execution, wrapping the inner handler with validation logic
+
 internal static class ValidationDecorator
 {
     internal sealed class CommandHandler<TCommand, TResponse>(
@@ -17,12 +19,15 @@ internal static class ValidationDecorator
         {
             ValidationFailure[] validationFailures = await ValidateAsync(command, validators);
 
+            // Checks if there are no validation failures before proceeding
+
             if (validationFailures.Length == 0)
             {
                 return await innerHandler.Handle(command, cancellationToken);
             }
 
             return Result.Failure<TResponse>(CreateValidationError(validationFailures));
+        // Handles a command by validating it and delegating to an inner handler asynchronously
         }
     }
 
@@ -36,12 +41,15 @@ internal static class ValidationDecorator
         {
             ValidationFailure[] validationFailures = await ValidateAsync(command, validators);
 
+            // Checks if there are no validation failures before proceeding
+
             if (validationFailures.Length == 0)
             {
                 return await innerHandler.Handle(command, cancellationToken);
             }
 
             return Result.Failure(CreateValidationError(validationFailures));
+        // Asynchronously validates the command using a collection of validators and returns validation failures.
         }
     }
 
@@ -59,12 +67,15 @@ internal static class ValidationDecorator
         ValidationResult[] validationResults = await Task.WhenAll(
             validators.Select(validator => validator.ValidateAsync(context)));
 
+        // Filters validation results to include only invalid entries and flattens their failure details into a single collection
+
         ValidationFailure[] validationFailures = validationResults
             .Where(validationResult => !validationResult.IsValid)
             .SelectMany(validationResult => validationResult.Errors)
             .ToArray();
 
         return validationFailures;
+    // Creates a ValidationError object from an array of validation failures
     }
 
     private static ValidationError CreateValidationError(ValidationFailure[] validationFailures) =>

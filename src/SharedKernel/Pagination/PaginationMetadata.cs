@@ -12,6 +12,8 @@ public sealed record PaginationMetadata
     public bool HasPrevious { get; init; }
     public bool HasNext { get; init; }
     
+    // Initializes PaginationMetadata with current page, page size, and total item count
+    
     public PaginationMetadata(int page, int pageSize, int totalCount)
     {
         Page = page;

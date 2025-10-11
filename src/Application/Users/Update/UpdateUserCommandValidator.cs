@@ -1,6 +1,18 @@
+/*
+ * -----------------------------------------------------------
+ * File:     UpdateUserCommandValidator.cs
+ * Purpose:  Validates commands for updating user information.
+ * Author:   Prashan Samarathunge
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using FluentValidation;
 
 namespace Application.Users.Update;
+
+// Validates the UpdateUserCommand to ensure it meets all required criteria before processing
 
 internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
@@ -31,6 +43,8 @@ internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserC
         RuleFor(u => u.RoleId)
             .NotEmpty()
             .WithMessage("Role is required");
+
+        // Validates that the Password property has at least 6 characters when the specified condition is met
 
         RuleFor(u => u.Password)
             .MinimumLength(6)

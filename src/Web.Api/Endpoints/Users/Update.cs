@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Update.cs
+ * Purpose:  Handles HTTP requests for updating user information.
+ * Author:   Prashan Samarathunge
+ * Date:     07-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Users.Update;
 using SharedKernel;
@@ -15,6 +25,8 @@ internal sealed class Update : IEndpoint
         string RoleId,
         string? Password = null
     );
+
+    // Sets up and maps API endpoints using the provided route builder
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {

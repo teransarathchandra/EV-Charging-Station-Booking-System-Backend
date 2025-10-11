@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Delete.cs
+ * Purpose:  Handles HTTP requests for deleting EV owner accounts.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     06-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Delete;
 using MongoDB.Bson;
@@ -6,6 +16,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.EVOwners;
+
+// Configures the DELETE endpoint routing for the application
 
 internal sealed class Delete : IEndpoint
 {
@@ -18,6 +30,8 @@ internal sealed class Delete : IEndpoint
             var command = new DeleteEVOwnerCommand(nic);
 
             Result result = await handler.Handle(command, CancellationToken.None);
+
+            // Returns the value when the result is a success case using pattern matching.
 
             return result.Match(() => Results.NoContent(), CustomResults.Problem);
         })

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAll.cs
+ * Purpose:  Handles HTTP requests for retrieving all charging stations with pagination and filtering.
+ * Author:   Yethmi Gamage
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.GetAll;
 using Domain.ChargingStations;
@@ -6,6 +16,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
+
+// Maps the endpoint to retrieve all items in the application
 
 internal sealed class GetAll : IEndpoint
 {
@@ -23,6 +35,7 @@ internal sealed class GetAll : IEndpoint
         {
             // Manual parsing for case-insensitive StationType enum
             string? typeParameter = context.Request.Query["type"];
+            // Attempts to parse the station type from the type parameter and checks if parsing was unsuccessful
             if (!typeParameter.TryParseStationType(out StationType? stationType))
             {
                 return Results.BadRequest($"Invalid station type: {typeParameter}. Valid values are: AC, DC");
@@ -30,6 +43,7 @@ internal sealed class GetAll : IEndpoint
 
             // Manual parsing for case-insensitive StationStatus enum (status parameter)
             string? statusParameter = context.Request.Query["status"];
+            // Attempts to parse the station status from the status parameter and proceeds if successful
             if (!statusParameter.TryParseStationStatus(out StationStatus? stationStatus))
             {
                 return Results.BadRequest($"Invalid station status: {statusParameter}. Valid values are: Active, Inactive, Maintenance");

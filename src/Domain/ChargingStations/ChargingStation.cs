@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     ChargingStation.cs
+ * Purpose:  Domain entity representing charging stations for electric vehicles.
+ * Author:   Yethmi Gamage
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using SharedKernel;
@@ -42,6 +52,10 @@ public sealed class ChargingStation : Entity
     [Range(0, 50)]
     public int AvailableSlots { get; set; }
 
+    [BsonElement("pricePerHour")]
+    [Range(0, 10000)]
+    public int PricePerHour { get; set; } = 150;
+
     [BsonElement("isActive")]
     public bool IsActive { get; set; } = true;
 
@@ -54,20 +68,43 @@ public sealed class ChargingStation : Entity
     [Required]
     public ObjectId CreatedBy { get; set; }
 
-    [BsonElement("schedule")]
-    public List<TimeSlot> Schedule { get; set; }
+    /// <summary>
+    /// Operating hours for each day of the week (maximum 7 records).
+    /// Replaces the massive Schedule/TimeSlot collection approach.
+    /// </summary>
+    [BsonElement("operatingHours")]
+    private List<OperatingHours>? _operatingHours;
+    
+    // Gets the list of operating hours, initializing it if null to prevent null reference issues.
+    
+    public List<OperatingHours> OperatingHours 
+    { 
+        get 
+        {
+            // Ensure the collection is never null - important for MongoDB EF Core
+            if (_operatingHours is null)
+            {
+                _operatingHours = new List<OperatingHours>();
+                InitializeDefaultOperatingHours();
+            }
+            return _operatingHours;
+        }
+        set => _operatingHours = value;
+    // Initializes a new instance of the ChargingStation class.
+    }
 
     public ChargingStation()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
-        Schedule = new List<TimeSlot>();
+        _operatingHours = new List<OperatingHours>();
         StationCode = string.Empty;
-        InitializeDefaultSchedule();
+        InitializeDefaultOperatingHours();
+    // Initializes a new ChargingStation instance with specified details and default constructor.
     }
 
     public ChargingStation(string name, Location location, string address, StationType stationType, 
-                          int totalSlots, ObjectId createdBy) : this()
+                          int totalSlots, int pricePerHour, ObjectId createdBy) : this()
     {
         Name = name;
         Location = location;
@@ -75,68 +112,121 @@ public sealed class ChargingStation : Entity
         StationType = stationType;
         TotalSlots = totalSlots;
         AvailableSlots = totalSlots;
+        PricePerHour = pricePerHour;
         CreatedBy = createdBy;
         StationCode = GenerateStationCode();
+    // Initializes a new ChargingStation with specified details and default settings
     }
 
-    public void AddTimeSlot(TimeSlot timeSlot)
+    public ChargingStation(string name, Location location, StationType stationType, 
+                          int totalSlots, int pricePerHour, ObjectId createdBy) : this()
     {
-        Schedule.Add(timeSlot);
+        Name = name;
+        Location = location;
+        Address = string.Empty;
+        StationType = stationType;
+        TotalSlots = totalSlots;
+        AvailableSlots = totalSlots;
+        PricePerHour = pricePerHour;
+        CreatedBy = createdBy;
+        StationCode = GenerateStationCode();
+    // Sets the operating hours for the charging station based on the provided list
     }
 
-    public bool BookTimeSlot(string slotId, ObjectId evOwnerId)
+    /// <summary>
+    /// Creates operating hours for this charging station.
+    /// </summary>
+    public void SetOperatingHours(List<OperatingHours> operatingHours)
     {
-        TimeSlot? slot = Schedule.FirstOrDefault(s => s.SlotId == slotId && s.IsAvailable);
-        if (slot == null) 
+        // Checks if the operating hours list is null or empty before proceeding
+        if (operatingHours == null || !operatingHours.Any())
+        {
+            throw new ArgumentException("Operating hours cannot be null or empty");
+        }
+
+        OperatingHours = operatingHours;
+    // Checks if the station is open at the specified date and time
+    }
+
+    /// <summary>
+    /// Checks if the station is open at a specific date and time.
+    /// </summary>
+    public bool IsOpenAt(DateTime dateTime)
+    {
+        // Checks if the current object or process is not active before proceeding
+        if (!IsActive) 
         {
             return false;
         }
 
-        slot.IsAvailable = false;
-        slot.BookedBy = evOwnerId;
-        AvailableSlots = Math.Max(0, AvailableSlots - 1);
-        return true;
+        System.DayOfWeek dayOfWeek = dateTime.DayOfWeek;
+        var timeOnly = TimeOnly.FromDateTime(dateTime);
+
+        OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
+        return operatingHour?.IsTimeWithinOperatingHours(timeOnly) ?? false;
+    // Checks if the specified time range falls within the operating hours for the given date
     }
 
-    public bool ReleaseTimeSlot(string slotId)
+    /// <summary>
+    /// Checks if a time range is within operating hours for the given date.
+    /// </summary>
+    public bool IsTimeRangeWithinOperatingHours(DateTime startTime, DateTime endTime)
     {
-        TimeSlot? slot = Schedule.FirstOrDefault(s => s.SlotId == slotId && !s.IsAvailable);
-        if (slot == null) 
+        // Checks if the current object or process is not active before proceeding
+        if (!IsActive) 
         {
+            return false;
+        // Checks if start and end times are on the same day to ensure valid operating hours comparison
+        }
+
+        // Check if both times are within the same day and operating hours
+        if (startTime.Date != endTime.Date)
+        {
+            // Handle overnight bookings if needed in the future
             return false;
         }
 
-        slot.IsAvailable = true;
-        slot.BookedBy = null;
-        AvailableSlots = Math.Min(TotalSlots, AvailableSlots + 1);
-        return true;
+        System.DayOfWeek dayOfWeek = startTime.DayOfWeek;
+        var startTimeOnly = TimeOnly.FromDateTime(startTime);
+        var endTimeOnly = TimeOnly.FromDateTime(endTime);
+
+        OperatingHours operatingHour = OperatingHours.FirstOrDefault(oh => oh.DayOfWeek == dayOfWeek);
+        return operatingHour?.IsTimeRangeWithinOperatingHours(startTimeOnly, endTimeOnly) ?? false;
+    // Activates or enables the associated component or feature.
     }
 
     public void Activate() => IsActive = true;
     
+    // Deactivates the current object or component.
+    
     public void Deactivate() => IsActive = false;
 
-    public bool HasActiveBookings()
-    {
-        return Schedule.Any(s => !s.IsAvailable && s.BookedBy.HasValue);
-    }
+    // Sets default operating hours with 24/7 on weekdays and shorter hours on weekends
 
-    private void InitializeDefaultSchedule()
+    /// <summary>
+    /// Initializes default operating hours (24/7 for weekdays, shorter hours for weekends).
+    /// </summary>
+    private void InitializeDefaultOperatingHours()
     {
-        // Initialize with basic daily schedule - can be customized later
-        for (int day = 0; day < 7; day++)
+        // Clear any existing operating hours to prevent duplicates
+        OperatingHours.Clear();
+
+        // Loop through weekdays Monday to Friday from 00:00 to 23:59
+
+        // Weekdays: 00:00 - 23:59
+        for (int i = 1; i <= 5; i++) // Monday to Friday
         {
-            for (int hour = 9; hour < 18; hour++)
-            {
-                Schedule.Add(new TimeSlot
-                {
-                    SlotId = $"slot_{day}_{hour}",
-                    StartTime = new DateTime(2024, 1, day + 1, hour, 0, 0, DateTimeKind.Utc),
-                    EndTime = new DateTime(2024, 1, day + 1, hour + 1, 0, 0, DateTimeKind.Utc),
-                    IsAvailable = true
-                });
-            }
+            OperatingHours.Add(new OperatingHours(
+                (System.DayOfWeek)i, 
+                new TimeOnly(0, 0), 
+                new TimeOnly(23, 59)
+            ));
         }
+
+        // Weekends: 00:00 - 17:00
+        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Saturday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+    // Generates and returns a unique station code based on specific logic
     }
 
     private string GenerateStationCode()
@@ -166,13 +256,18 @@ public class Location
     [StringLength(100)]
     public string City { get; set; } = string.Empty;
 
+    // Initializes a new instance of the Location class.
+
     public Location() { }
+
+    // Initializes a Location object with specified latitude, longitude, and city name
 
     public Location(double latitude, double longitude, string city)
     {
         Latitude = latitude;
         Longitude = longitude;
         City = city;
+    // Constructor maintaining backwards compatibility by initializing Location with latitude and longitude only
     }
 
     // Keep backwards compatibility constructor

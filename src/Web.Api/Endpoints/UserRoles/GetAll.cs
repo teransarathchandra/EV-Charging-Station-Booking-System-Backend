@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAll.cs
+ * Purpose:  Handles HTTP requests for retrieving all user roles.
+ * Author:   Prashan Samarathunge
+ * Date:     26-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.UserRoles.GetAll;
 using SharedKernel;
@@ -5,6 +15,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.UserRoles;
+
+// Maps the endpoint to retrieve all items or data.
 
 internal sealed class GetAll : IEndpoint
 {

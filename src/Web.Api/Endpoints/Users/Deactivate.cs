@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Deactivate.cs
+ * Purpose:  Handles HTTP requests for deactivating user accounts.
+ * Author:   Prashan Samarathunge
+ * Date:     30-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Users.Deactivate;
 using SharedKernel;
@@ -5,6 +15,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Users;
+
+// Maps the deactivation endpoint to the application's route builder
 
 internal sealed class Deactivate : IEndpoint
 {

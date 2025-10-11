@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetAllEVOwnersQuery.cs
+ * Purpose:  Query for retrieving all EV owners with pagination and filtering.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     05-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.EVOwners.GetById;
 

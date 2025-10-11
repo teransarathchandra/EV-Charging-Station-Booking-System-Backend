@@ -18,6 +18,7 @@ public sealed record PagedResponse<T>
         Pagination = pagination;
         Success = success;
         Message = message;
+    // Creates a paged response with the provided data and pagination details
     }
     
     /// <summary>
@@ -27,6 +28,7 @@ public sealed record PagedResponse<T>
     {
         var pagination = new PaginationMetadata(page, pageSize, totalCount);
         return new PagedResponse<T>(data, pagination);
+    // Creates an empty paged response with specified page and page size
     }
     
     /// <summary>
@@ -66,6 +68,7 @@ public sealed record CursorPagedResponse<T>
     {
         var pagination = new CursorPaginationMetadata(pageSize, hasNext, hasPrevious, nextCursor, previousCursor, totalCount);
         return new CursorPagedResponse<T>(data, pagination);
+    // Creates an empty cursor-paged response with the specified page size
     }
     
     /// <summary>

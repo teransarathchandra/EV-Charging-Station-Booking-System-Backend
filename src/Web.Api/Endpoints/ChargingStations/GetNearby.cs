@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetNearby.cs
+ * Purpose:  Handles HTTP requests for retrieving nearby charging stations based on location.
+ * Author:   Yethmi Gamage
+ * Date:     03-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.ChargingStations.GetNearby;
 using Domain.ChargingStations;
@@ -6,6 +16,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.ChargingStations;
+
+// Sets up the endpoint for retrieving nearby locations or items
 
 internal sealed class GetNearby : IEndpoint
 {

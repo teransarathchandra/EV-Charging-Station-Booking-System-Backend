@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetByEVOwner.cs
+ * Purpose:  Handles HTTP requests for retrieving bookings by EV owner.
+ * Author:   Teran Sarathchandra
+ * Date:     26-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Bookings.GetByEVOwner;
 using Domain.Bookings;
@@ -6,6 +16,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Bookings;
+
+// Maps the endpoint for retrieving entities by EVOwner to the route builder
 
 internal sealed class GetByEVOwner : IEndpoint
 {

@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetDashboardCharts.cs
+ * Purpose:  Handles HTTP requests for retrieving dashboard chart data.
+ * Author:   Teran Sarathchandra
+ * Date:     06-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Dashboard;
 using SharedKernel;
@@ -5,6 +15,8 @@ using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
 namespace Web.Api.Endpoints.Dashboard;
+
+// Sets up the endpoint for retrieving daily bookings trend data
 
 internal sealed class GetDailyBookingsTrend : IEndpoint
 {
@@ -31,6 +43,7 @@ internal sealed class GetDailyBookingsTrend : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardAnalytics);
+    // Maps the GetAcDcDistribution endpoint to the application's route configuration
     }
 }
 
@@ -59,6 +72,7 @@ internal sealed class GetAcDcDistribution : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardAnalytics);
+    // Defines an endpoint for retrieving booking status distribution data
     }
 }
 
@@ -86,6 +100,7 @@ internal sealed class GetBookingStatusDistribution : IEndpoint
         .Produces(403)
         .Produces<Error>(500)
         .HasPermission(Permissions.DashboardOperational);
+    // Defines an endpoint for retrieving cancellation reasons in the application
     }
 }
 

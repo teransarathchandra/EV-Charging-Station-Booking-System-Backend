@@ -1,8 +1,20 @@
-﻿using Asp.Versioning.ApiExplorer;
+﻿/*
+ * -----------------------------------------------------------
+ * File:     ServiceCollectionExtensions.cs
+ * Purpose:  Provides extension methods for IServiceCollection configuration.
+ * Author:   Prashan Samarathunge
+ * Date:     01-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
+using Asp.Versioning.ApiExplorer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi.Models;
 
 namespace Web.Api.Extensions;
+
+// Adds Swagger generation with authentication support to the service collection
 
 internal static class ServiceCollectionExtensions
 {
@@ -13,6 +25,8 @@ internal static class ServiceCollectionExtensions
             o.CustomSchemaIds(id => id.FullName!.Replace('+', '-'));
 
             IApiVersionDescriptionProvider provider = services.BuildServiceProvider().GetRequiredService<IApiVersionDescriptionProvider>();
+            
+            // Iterates through each API version description provided by the API version provider
             
             foreach (ApiVersionDescription description in provider.ApiVersionDescriptions)
             {

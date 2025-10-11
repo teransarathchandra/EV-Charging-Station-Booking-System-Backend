@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     SignIn.cs
+ * Purpose:  Handles HTTP requests for Google OAuth authentication.
+ * Author:   Prashan Samarathunge
+ * Date:     23-SEP-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 using Application.Auth.SignInWithGoogle;
 using SharedKernel;
@@ -9,6 +19,8 @@ namespace Web.Api.Endpoints.Auth.Google;
 internal sealed class SignIn : IEndpoint
 {
     public sealed record Request(string IdToken);
+
+    // Sets up and maps API endpoints using the provided route builder
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {

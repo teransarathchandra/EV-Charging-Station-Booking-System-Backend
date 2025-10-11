@@ -4,6 +4,15 @@ namespace Domain.Users;
 
 #pragma warning disable CA1054 // URI-like parameters should not be strings (MongoDB storage requires strings)
 
+/*
+ * -----------------------------------------------------------
+ * File:     ExternalLogin.cs
+ * Purpose:  External login information for users.
+ * Author:   Prashan Samarathunge
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 public sealed class ExternalLogin
 {
     [BsonElement("provider")]
@@ -31,9 +40,12 @@ public sealed class ExternalLogin
     [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
     public DateTime LinkedAtUtc { get; set; }
 
+    // Constructor for initializing an ExternalLogin object
+
     public ExternalLogin()
     {
         LinkedAtUtc = DateTime.UtcNow;
+    // Initializes an ExternalLogin instance with provider details and optional user information.
     }
 
     public ExternalLogin(

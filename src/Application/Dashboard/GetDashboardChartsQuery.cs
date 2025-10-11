@@ -1,3 +1,13 @@
+/*
+ * -----------------------------------------------------------
+ * File:     GetDashboardChartsQuery.cs
+ * Purpose:  Query for retrieving dashboard chart data.
+ * Author:   Teran Sarathchandra
+ * Date:     06-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
+
 using Application.Abstractions.Messaging;
 
 namespace Application.Dashboard;
