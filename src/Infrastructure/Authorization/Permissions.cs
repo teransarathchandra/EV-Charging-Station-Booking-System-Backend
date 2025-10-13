@@ -31,6 +31,7 @@ public static class Permissions
     public const string UsersCreate = "users:create";
     public const string UsersUpdate = "users:update";
     public const string UsersDelete = "users:delete";
+    public const string UsersActivate = "users:activate";
     public const string UsersManage = "users:manage";
     public const string DashboardPersonal = "dashboard:personal";
     public const string DashboardAnalytics = "dashboard:analytics";
@@ -97,6 +98,7 @@ public static class Permissions
         UsersCreate,
         UsersUpdate,
         UsersDelete,
+        UsersActivate,
         UsersManage,
         DashboardPersonal,
         DashboardAnalytics,
