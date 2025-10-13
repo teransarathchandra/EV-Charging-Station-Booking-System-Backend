@@ -17,6 +17,7 @@ internal static class Permissions
     internal const string BookingsCancel = "bookings:cancel";
     internal const string BookingsViewAll = "bookings:view-all";
     internal const string BookingsApprove = "bookings:approve";
+    internal const string BookingsComplete = "bookings:complete";
     internal const string BookingsReject = "bookings:reject";
     internal const string BookingsManage = "bookings:manage";
 }
