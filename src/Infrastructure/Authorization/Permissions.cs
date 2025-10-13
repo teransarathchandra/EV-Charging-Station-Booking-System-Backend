@@ -13,6 +13,7 @@ public static class Permissions
     public const string BookingsCancel = "bookings:cancel";
     public const string BookingsViewAll = "bookings:view-all";
     public const string BookingsApprove = "bookings:approve";
+    public const string BookingsComplete = "bookings:complete";
     public const string BookingsManage = "bookings:manage";
     public const string ChargingStationsRead = "charging-stations:read";
     public const string ChargingStationsSearch = "charging-stations:search";
@@ -66,7 +67,8 @@ public static class Permissions
         QRCodeVerify,
         ChargingSessionFinalize,
         DashboardOperational,
-        UsersRead
+        UsersRead,
+        BookingsComplete
     ];
 
     public static readonly string[] BackofficePermissions = 
@@ -81,6 +83,7 @@ public static class Permissions
         BookingsCancel,
         BookingsViewAll,
         BookingsApprove,
+        BookingsComplete,
         BookingsManage,
         ChargingStationsRead,
         ChargingStationsSearch,
