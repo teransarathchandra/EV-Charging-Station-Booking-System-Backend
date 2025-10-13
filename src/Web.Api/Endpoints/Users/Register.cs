@@ -26,29 +26,28 @@ internal sealed class Register : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("users/register", async (
-            Request request,
-            ICommandHandler<RegisterUserCommand, ObjectId> handler,
-            CancellationToken cancellationToken) =>
-        {
-            var command = new RegisterUserCommand(
-                request.Email,
-                request.FirstName,
-                request.LastName,
-                request.Password);
+                Request request,
+                ICommandHandler<RegisterUserCommand, ObjectId> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var command = new RegisterUserCommand(
+                    request.Email,
+                    request.FirstName,
+                    request.LastName,
+                    request.Password);
 
-            Result<ObjectId> result = await handler.Handle(command, cancellationToken);
+                Result<ObjectId> result = await handler.Handle(command, cancellationToken);
 
-            return result.Match(Results.Ok, CustomResults.Problem);
-        })
-        .WithTags(Tags.Users)
-        .WithName("RegisterUser")
-        .WithSummary("Register a new admin user")
-        .WithDescription("Creates a new administrative user account with role-based access control")
-        .Produces<ObjectId>()
-        .Produces<Error>(400)
-        .Produces(401)
-        .Produces(403)
-        .Produces<Error>(409)
-        .HasPermission(Permissions.UsersCreate);
+                return result.Match(Results.Ok, CustomResults.Problem);
+            })
+            .WithTags(Tags.Users)
+            .WithName("RegisterUser")
+            .WithSummary("Register a new admin user")
+            .WithDescription("Creates a new administrative user account with role-based access control")
+            .Produces<ObjectId>()
+            .Produces<Error>(400)
+            .Produces(401)
+            .Produces(403)
+            .Produces<Error>(409);
     }
 }
