@@ -40,8 +40,7 @@ internal sealed class DeactivateChargingStationCommandHandler(
 
         if (!chargingStation.IsActive)
         {
-            return Result.Failure(
-                Error.Conflict("ChargingStation.AlreadyDeactivated", "Charging station is already deactivated"));
+            return Result.Success();
         }
 
         bool hasActiveBookings = await availabilityService.HasActiveBookingsAsync(chargingStation.Id, cancellationToken);
@@ -52,9 +51,8 @@ internal sealed class DeactivateChargingStationCommandHandler(
                 Error.Conflict("ChargingStation.HasActiveBookings", "Cannot deactivate charging station with active bookings"));
         }
 
-        // Ensure OperatingHours collection is properly initialized before saving
-        // This defensive check helps with MongoDB EF Core owned entity collections
-        _ = chargingStation.OperatingHours; // This will initialize if null
+        // Ensure OperatingHours collection is fully normalized before persisting changes
+        chargingStation.EnsureOwnedCollectionsAreValid();
         
         chargingStation.IsActive = false;
 
