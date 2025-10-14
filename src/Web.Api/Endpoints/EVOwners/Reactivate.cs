@@ -8,11 +8,11 @@
  * -----------------------------------------------------------
  */
 
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Reactivate;
 using MongoDB.Bson;
 using SharedKernel;
-using System.Security.Claims;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
 
@@ -25,34 +25,30 @@ internal sealed class Reactivate : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("evowners/{nic}/reactivate", async (
-            string nic,
-            ClaimsPrincipal user,
-            ICommandHandler<ReactivateEVOwnerCommand> handler) =>
-        {
-            string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            // Checks if userIdClaim is null, empty, or not a valid ObjectId before proceeding
-            if (string.IsNullOrEmpty(userIdClaim) || !ObjectId.TryParse(userIdClaim, out ObjectId userId))
+                string nic,
+                IUserContext userContext,
+                ICommandHandler<ReactivateEVOwnerCommand> handler) =>
             {
-                return Results.Unauthorized();
-            }
+                ObjectId userId = userContext.UserId;
 
-            var command = new ReactivateEVOwnerCommand(nic, userId);
+                var command = new ReactivateEVOwnerCommand(nic, userId);
 
-            Result result = await handler.Handle(command, CancellationToken.None);
+                Result result = await handler.Handle(command, CancellationToken.None);
 
-            // Returns the result of the match operation, executing the first function if the match is successful
+                // Returns the result of the match operation, executing the first function if the match is successful
 
-            return result.Match(() => Results.NoContent(), CustomResults.Problem);
-        })
-        .WithTags(Tags.EVOwners)
-        .WithName("ReactivateEVOwner")
-        .WithSummary("Reactivate EV owner account")
-        .WithDescription("Reactivates a previously deactivated EV owner account, restoring full access to login and booking features")
-        .Produces(204)
-        .Produces<Error>(400)
-        .Produces(401)
-        .Produces(403)
-        .Produces(404)
-        .HasPermission(Permissions.EVOwnersManage);
+                return result.Match(() => Results.NoContent(), CustomResults.Problem);
+            })
+            .WithTags(Tags.EVOwners)
+            .WithName("ReactivateEVOwner")
+            .WithSummary("Reactivate EV owner account")
+            .WithDescription(
+                "Reactivates a previously deactivated EV owner account, restoring full access to login and booking features")
+            .Produces(204)
+            .Produces<Error>(400)
+            .Produces(401)
+            .Produces(403)
+            .Produces(404)
+            .HasPermission(Permissions.EVOwnersManage);
     }
 }

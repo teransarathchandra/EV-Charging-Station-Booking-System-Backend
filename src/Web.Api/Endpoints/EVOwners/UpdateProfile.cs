@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.UpdateProfile;
 using SharedKernel;
@@ -14,17 +14,12 @@ internal sealed class UpdateProfile : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPatch("evowners/updateProfile", async (
-                Request request,
-                ClaimsPrincipal user,
-                ICommandHandler<UpdateProfileCommand> handler,
-                CancellationToken cancellationToken) =>
-            {
-                string? nic = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (string.IsNullOrEmpty(nic))
-                {
-                    return Results.Unauthorized();
-                }
+            Request request,
+            IUserContext userContext,
+            ICommandHandler<UpdateProfileCommand> handler,
+            CancellationToken cancellationToken) =>
+        {
+            string nic = userContext.UserIdentifier;
 
                 UpdateProfileCommand command = new(
                     nic,
