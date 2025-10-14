@@ -4,6 +4,27 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__Database=${ConnectionStrings__Database}
+      - Jwt__Secret=${Jwt__Secret}
+      - Jwt__Issuer=${Jwt__Issuer}
+      - Jwt__Audience=${Jwt__Audience}
+      - Jwt__ExpirationInMinutes=${Jwt__ExpirationInMinutes}
+      - Email__Host=${Email__Host}
+      - Email__Port=${Email__Port}
+      - Email__Username=${Email__Username}
+      - Email__Password=${Email__Password}
+      - Email__FromEmail=${Email__FromEmail}
+      - Email__FromName=${Email__FromName}
+      - Email__EnableSsl=${Email__EnableSsl}
+      - Email__TimeoutMs=${Email__TimeoutMs}
+      - GoogleOAuth__ClientId=${GoogleOAuth__ClientId}
+      - GoogleOAuth__ClockSkewSeconds=${GoogleOAuth__ClockSkewSeconds}
+      - GooglePlaces__BaseUrl=${GooglePlaces__BaseUrl}
+      - GooglePlaces__BaseUrlDetails=${GooglePlaces__BaseUrlDetails}
+      - GooglePlaces__ApiKey=${GooglePlaces__ApiKey}
+      - GooglePlaces__DefaultLocation__Latitude=${GooglePlaces__DefaultLocation__Latitude}
+      - GooglePlaces__DefaultLocation__Longitude=${GooglePlaces__DefaultLocation__Longitude}
+      - GooglePlaces__DefaultLocation__Radius=${GooglePlaces__DefaultLocation__Radius}
     ports:
       - "8080"
     volumes:

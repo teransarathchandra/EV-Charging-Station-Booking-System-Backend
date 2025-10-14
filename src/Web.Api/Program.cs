@@ -10,6 +10,7 @@
 
 using System.Reflection;
 using Application;
+using dotenv.net;
 using HealthChecks.UI.Client;
 using Infrastructure;
 using Infrastructure.Database.Seeders;
@@ -19,10 +20,16 @@ using Web.Api;
 using Web.Api.Extensions;
 using Web.Api.Middleware;
 
+DotEnv.Load(options: new DotEnvOptions(
+    probeForEnv: true,
+    probeLevelsToSearch: 6
+));
+
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-// Configures Serilog logging within the application's host builder.
+builder.Configuration.AddEnvironmentVariables();
 
+// Configures Serilog logging within the application's host builder.
 builder.Host.UseSerilog((context, loggerConfig) => loggerConfig.ReadFrom.Configuration(context.Configuration));
 
 builder.Services.AddSwaggerGenWithAuth();
