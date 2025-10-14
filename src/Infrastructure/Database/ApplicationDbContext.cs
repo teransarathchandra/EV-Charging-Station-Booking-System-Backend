@@ -5,6 +5,7 @@ using Domain.EVOwners;
 using Domain.Users;
 using Infrastructure.DomainEvents;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using SharedKernel;
 
 namespace Infrastructure.Database;
@@ -37,6 +38,12 @@ public sealed class ApplicationDbContext(
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
+        // Normalize owned value objects prior to persistence to avoid null embeddings.
+        foreach (EntityEntry<ChargingStation> entry in ChangeTracker.Entries<ChargingStation>())
+        {
+            entry.Entity.EnsureOwnedCollectionsAreValid();
+        }
+
         // When should you publish domain events?
         //
         // 1. BEFORE calling SaveChangesAsync

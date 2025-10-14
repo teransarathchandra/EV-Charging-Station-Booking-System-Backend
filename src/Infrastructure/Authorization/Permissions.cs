@@ -19,6 +19,7 @@ public static class Permissions
     public const string ChargingStationsSearch = "charging-stations:search";
     public const string ChargingStationsCreate = "charging-stations:create";
     public const string ChargingStationsUpdate = "charging-stations:update";
+    public const string ChargingStationsActivate = "charging-stations:activate";
     public const string ChargingStationsManage = "charging-stations:manage";
     public const string ChargingStationsAdmin = "charging-stations:admin";
     public const string ChargingStationsDeactivate = "charging-stations:deactivate";
@@ -90,6 +91,7 @@ public static class Permissions
         ChargingStationsSearch,
         ChargingStationsCreate,
         ChargingStationsUpdate,
+        ChargingStationsActivate,
         ChargingStationsManage,
         ChargingStationsAdmin,
         ChargingStationsDeactivate,

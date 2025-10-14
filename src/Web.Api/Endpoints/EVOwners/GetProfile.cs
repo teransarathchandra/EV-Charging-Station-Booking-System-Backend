@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.GetProfile;
 using SharedKernel;
@@ -12,16 +12,11 @@ internal sealed class GetProfile : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("evowners/profile", async (
-            ClaimsPrincipal user,
+            IUserContext userContext,
             IQueryHandler<GetProfileQuery, ProfileResponse> handler,
             CancellationToken cancellationToken) =>
         {
-            string? nic = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrEmpty(nic))
-            {
-                return Results.Unauthorized();
-            }
+            string nic = userContext.UserIdentifier;
 
             GetProfileQuery query = new(nic);
 
