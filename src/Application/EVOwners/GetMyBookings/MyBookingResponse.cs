@@ -8,6 +8,7 @@ public sealed record MyBookingResponse
     public string BookingNumber { get; init; } = string.Empty;
     public string EVOwnerNIC { get; init; } = string.Empty;
     public string ChargingStationId { get; init; } = string.Empty;
+    public ChargingStationSummaryResponse? ChargingStation { get; init; }
     public DateTime BookingDate { get; init; }
     public DateTime ReservationDateTime { get; init; }
     public int PhysicalSlot { get; init; }
@@ -22,3 +23,18 @@ public sealed record MyBookingResponse
     public string? CancellationReason { get; init; }
 }
 
+public sealed record ChargingStationSummaryResponse
+{
+    public string Name { get; init; } = string.Empty;
+    public int PricePerHour { get; init; }
+    public string StationCode { get; init; } = string.Empty;
+    public string StationType { get; init; } = string.Empty;
+    public ChargingStationLocationResponse? Location { get; init; }
+}
+
+public sealed record ChargingStationLocationResponse
+{
+    public string City { get; init; } = string.Empty;
+    public double Latitude { get; init; }
+    public double Longitude { get; init; }
+}
