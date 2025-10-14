@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.ChangePassword;
 using SharedKernel;
@@ -15,16 +15,11 @@ internal sealed class ChangePassword : IEndpoint
     {
         app.MapPost("evowners/changePassword", async (
                 Request request,
-                ClaimsPrincipal user,
+                IUserContext userContext,
                 ICommandHandler<ChangePasswordCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                string? nic = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (string.IsNullOrEmpty(nic))
-                {
-                    return Results.Unauthorized();
-                }
+                string nic = userContext.UserIdentifier;
 
                 var command = new ChangePasswordCommand(nic, request.CurrentPassword, request.NewPassword);
 
@@ -45,4 +40,3 @@ internal sealed class ChangePassword : IEndpoint
             .RequireAuthorization();
     }
 }
-

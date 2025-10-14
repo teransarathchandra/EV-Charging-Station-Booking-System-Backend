@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.GetMyBookings;
 using SharedKernel;
@@ -12,16 +12,11 @@ internal sealed class GetMyBookings : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("evowners/bookings", async (
-                ClaimsPrincipal user,
+                IUserContext userContext,
                 IQueryHandler<GetMyBookingsQuery, IReadOnlyList<MyBookingResponse>> handler,
                 CancellationToken cancellationToken) =>
             {
-                string? nic = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (string.IsNullOrEmpty(nic))
-                {
-                    return Results.Unauthorized();
-                }
+                string nic = userContext.UserIdentifier;
 
                 var query = new GetMyBookingsQuery(nic);
 
