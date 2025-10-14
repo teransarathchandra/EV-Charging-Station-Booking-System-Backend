@@ -3,16 +3,15 @@ using System.Text;
 using Application.Abstractions.Authentication;
 using Domain.EVOwners;
 using Domain.Users;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Authentication;
 
-// Provides token-related functionality initialized with configuration settings
-
-internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvider
+internal sealed class TokenProvider(IOptions<JwtOptions> jwtOptions) : ITokenProvider
 {
+    private readonly JwtOptions _jwtOptions = jwtOptions.Value;
     // Creates a new user with the specified role and returns a status message
     public string Create(User user, string roleName)
     {
@@ -81,18 +80,17 @@ internal sealed class TokenProvider(IConfiguration configuration) : ITokenProvid
 
     private string CreateToken(List<Claim> claims)
     {
-        string secretKey = configuration["Jwt:Secret"]!;
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Secret));
 
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddMinutes(configuration.GetValue<int>("Jwt:ExpirationInMinutes")),
+            Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.ExpirationInMinutes),
             SigningCredentials = credentials,
-            Issuer = configuration["Jwt:Issuer"],
-            Audience = configuration["Jwt:Audience"]
+            Issuer = _jwtOptions.Issuer,
+            Audience = _jwtOptions.Audience
         };
 
         var handler = new JsonWebTokenHandler();
