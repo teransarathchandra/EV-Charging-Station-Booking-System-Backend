@@ -51,7 +51,7 @@ internal sealed class EVOwnerSeeder(
 
         if (existsByNIC || existsByEmail)
         {
-            logger.LogDebug("EVOwner with NIC '{NIC}' or email '{Email}' already exists, skipping", 
+            logger.LogInformation("EVOwner with NIC '{NIC}' or email '{Email}' already exists, skipping creation", 
                 evOwnerData.NIC, evOwnerData.Email);
             return;
         }
@@ -68,7 +68,6 @@ internal sealed class EVOwnerSeeder(
             evOwnerData.PhoneNumber,
             hashedPassword);
 
-        evOwner.ActivateAccount();
 
         context.EVOwners.Add(evOwner);
         

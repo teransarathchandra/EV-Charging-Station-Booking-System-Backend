@@ -14,7 +14,8 @@ public static class Tags
 {
     public const string Users = "Users";
     public const string UserRoles = "UserRoles";
-    public const string EVOwners = "EVOwners";
+    public const string EVOwners = "EV Owners Management";
+    public const string CurrentEVOwner = "Current EV Owner";
     public const string ChargingStations = "ChargingStations";
     public const string Bookings = "Bookings";
     public const string Authentication = "Authentication";
