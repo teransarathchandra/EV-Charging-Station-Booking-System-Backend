@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.SelfDeactivate;
 using SharedKernel;
@@ -12,16 +12,11 @@ internal sealed class SelfDeactivate : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("evowners/deactivate", async (
-                ClaimsPrincipal user,
+                IUserContext userContext,
                 ICommandHandler<SelfDeactivateEVOwnerCommand> handler,
                 CancellationToken cancellationToken) =>
             {
-                string? nic = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (string.IsNullOrEmpty(nic))
-                {
-                    return Results.Unauthorized();
-                }
+                string nic = userContext.UserIdentifier;
 
                 SelfDeactivateEVOwnerCommand command = new(nic);
 

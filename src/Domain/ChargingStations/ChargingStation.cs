@@ -74,32 +74,36 @@ public sealed class ChargingStation : Entity
     /// </summary>
     [BsonElement("operatingHours")]
     private List<OperatingHours>? _operatingHours;
-    
-    // Gets the list of operating hours, initializing it if null to prevent null reference issues.
-    
-    public List<OperatingHours> OperatingHours 
-    { 
-        get 
+
+    // Ensures the operating hours collection is always initialised with valid entries.
+    public List<OperatingHours> OperatingHours
+    {
+        get
         {
-            // Ensure the collection is never null - important for MongoDB EF Core
-            if (_operatingHours is null)
+            if (_operatingHours is null || _operatingHours.Count == 0)
             {
-                _operatingHours = new List<OperatingHours>();
-                InitializeDefaultOperatingHours();
+                _operatingHours = CreateDefaultOperatingHours();
             }
+
+            // Remove any null entries that may have slipped in from legacy data.
+            _operatingHours.RemoveAll(oh => oh is null);
+
+            if (_operatingHours.Count == 0)
+            {
+                _operatingHours = CreateDefaultOperatingHours();
+            }
+
             return _operatingHours;
         }
-        set => _operatingHours = value;
-    // Initializes a new instance of the ChargingStation class.
+        set => _operatingHours = SanitizeOperatingHours(value);
     }
 
     public ChargingStation()
     {
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
-        _operatingHours = new List<OperatingHours>();
+        _operatingHours = CreateDefaultOperatingHours();
         StationCode = string.Empty;
-        InitializeDefaultOperatingHours();
     // Initializes a new ChargingStation instance with specified details and default constructor.
     }
 
@@ -201,34 +205,20 @@ public sealed class ChargingStation : Entity
     
     public void Deactivate() => IsActive = false;
 
+    /// <summary>
+    /// Ensures owned value objects remain valid for persistence operations.
+    /// </summary>
+    public void EnsureOwnedCollectionsAreValid()
+    {
+        NormalizeLocation();
+        OperatingHours = _operatingHours ?? new List<OperatingHours>();
+    }
+
     // Sets default operating hours with 24/7 on weekdays and shorter hours on weekends
 
     /// <summary>
     /// Initializes default operating hours (24/7 for weekdays, shorter hours for weekends).
     /// </summary>
-    private void InitializeDefaultOperatingHours()
-    {
-        // Clear any existing operating hours to prevent duplicates
-        OperatingHours.Clear();
-
-        // Loop through weekdays Monday to Friday from 00:00 to 23:59
-
-        // Weekdays: 00:00 - 23:59
-        for (int i = 1; i <= 5; i++) // Monday to Friday
-        {
-            OperatingHours.Add(new OperatingHours(
-                (System.DayOfWeek)i, 
-                new TimeOnly(0, 0), 
-                new TimeOnly(23, 59)
-            ));
-        }
-
-        // Weekends: 00:00 - 17:00
-        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Saturday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
-        OperatingHours.Add(new OperatingHours(System.DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
-    // Generates and returns a unique station code based on specific logic
-    }
-
     private string GenerateStationCode()
     {
         DateTime timestamp = Id.CreationTime;
@@ -238,6 +228,66 @@ public sealed class ChargingStation : Entity
         
         string prefix = StationType == StationType.AC ? "AC" : "DC";
         return $"{prefix}{stationNumber:D3}";
+    }
+
+    private static List<OperatingHours> CreateDefaultOperatingHours()
+    {
+        var defaults = new List<OperatingHours>();
+
+        for (int i = 1; i <= 5; i++)
+        {
+            defaults.Add(new OperatingHours(
+                (System.DayOfWeek)i,
+                new TimeOnly(0, 0),
+                new TimeOnly(23, 59)
+            ));
+        }
+
+        defaults.Add(new OperatingHours(System.DayOfWeek.Saturday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+        defaults.Add(new OperatingHours(System.DayOfWeek.Sunday, new TimeOnly(0, 0), new TimeOnly(17, 0)));
+
+        return defaults;
+    }
+
+    private static List<OperatingHours> SanitizeOperatingHours(IEnumerable<OperatingHours>? operatingHours)
+    {
+        if (operatingHours is null)
+        {
+            return CreateDefaultOperatingHours();
+        }
+
+        var sanitized = operatingHours
+            .Where(oh => oh is not null)
+            .ToList();
+
+        if (sanitized.Count == 0)
+        {
+            return CreateDefaultOperatingHours();
+        }
+
+        return NormalizeOperatingHours(sanitized);
+    }
+
+    private static List<OperatingHours> NormalizeOperatingHours(List<OperatingHours> operatingHours)
+    {
+        var byDay = CreateDefaultOperatingHours()
+            .ToDictionary(oh => oh.DayOfWeek, oh => oh);
+
+        foreach (OperatingHours operatingHour in operatingHours)
+        {
+            byDay[operatingHour.DayOfWeek] = operatingHour;
+        }
+
+        return byDay
+            .OrderBy(pair => pair.Key)
+            .Select(pair => pair.Value)
+            .ToList();
+    }
+
+    private void NormalizeLocation()
+    {
+        Location ??= new Location();
+        Location.City ??= string.Empty;
     }
 }
 

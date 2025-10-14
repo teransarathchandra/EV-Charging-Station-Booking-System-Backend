@@ -8,6 +8,7 @@
  * -----------------------------------------------------------
  */
 
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.Deactivate;
 using MongoDB.Bson;
@@ -26,15 +27,10 @@ internal sealed class Deactivate : IEndpoint
     {
         app.MapPost("evowners/{nic}/deactivate", async (
             string nic,
-            ClaimsPrincipal user,
+            IUserContext userContext,
             ICommandHandler<DeactivateEVOwnerCommand> handler) =>
         {
-            string? userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            // Checks if userIdClaim is null, empty, or not a valid ObjectId before proceeding
-            if (string.IsNullOrEmpty(userIdClaim) || !ObjectId.TryParse(userIdClaim, out ObjectId userId))
-            {
-                return Results.Unauthorized();
-            }
+            ObjectId userId = userContext.UserId;
 
             var command = new DeactivateEVOwnerCommand(nic, userId);
 
