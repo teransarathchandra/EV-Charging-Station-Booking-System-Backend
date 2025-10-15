@@ -19,6 +19,7 @@ internal sealed class UpdateChargingStationScheduleCommandHandler(IApplicationDb
     public async Task<Result> Handle(UpdateChargingStationScheduleCommand command, CancellationToken cancellationToken)
     {
         ChargingStation? chargingStation = await context.ChargingStations
+            .Include(cs => cs.OperatingHours)
             .FirstOrDefaultAsync(cs => cs.Id == command.Id, cancellationToken);
 
         if (chargingStation is null)
@@ -28,7 +29,10 @@ internal sealed class UpdateChargingStationScheduleCommandHandler(IApplicationDb
         }
 
         List<OperatingHours> operatingHours = MapScheduleToOperatingHours(command.Schedule);
-        chargingStation.SetOperatingHours(operatingHours);
+        // Mutate the existing tracked collection so EF issues deletes + inserts (prevents duplicates)
+        List<OperatingHours> existing = chargingStation.OperatingHours;
+        existing.Clear();
+        existing.AddRange(operatingHours);
 
         await context.SaveChangesAsync(cancellationToken);
         return Result.Success();
