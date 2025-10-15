@@ -23,10 +23,13 @@ internal sealed class Update : IEndpoint
     public sealed record Request(
         string Name,
         string Address,
+        string City,
         double Latitude,
         double Longitude,
         StationType StationType,
-        int TotalSlots);
+        int TotalSlots,
+        int PricePerHour,
+        bool IsActive);
 
     // Sets up and maps API endpoints using the provided route builder
 
@@ -48,10 +51,13 @@ internal sealed class Update : IEndpoint
                 objectId,
                 request.Name,
                 request.Address,
+                request.City,
                 request.Latitude,
                 request.Longitude,
                 request.StationType,
-                request.TotalSlots);
+                request.TotalSlots,
+                request.PricePerHour,
+                request.IsActive);
 
             Result result = await handler.Handle(command, cancellationToken);
 
