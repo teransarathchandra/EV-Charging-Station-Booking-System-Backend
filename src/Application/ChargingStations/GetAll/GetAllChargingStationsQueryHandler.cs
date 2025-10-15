@@ -79,22 +79,10 @@ internal sealed class GetAllChargingStationsQueryHandler(IApplicationDbContext c
 
         PagedResponse<ChargingStation> pagedResult = await ApplyPaginationAsync(queryable, paginationRequest, cancellationToken);
 
-        // Map to response DTOs with simplified operating hours structure
-        var stationResponses = pagedResult.Data.Select(station =>
-        {
-            ChargingStationResponse mappedStation = station.Adapt<ChargingStationResponse>();
-            
-            // Convert OperatingHours to response format
-            var operatingHoursResponse = station.OperatingHours.Select(oh => new OperatingHoursResponse
-            {
-                DayOfWeek = oh.DayOfWeek.ToString(),
-                StartTime = oh.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                EndTime = oh.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                IsOpen = oh.IsOpen
-            }).ToList();
-            
-            return mappedStation with { OperatingHours = operatingHoursResponse };
-        }).ToList();
+        // Map to response DTOs using configured Mapster mapping
+        var stationResponses = pagedResult.Data
+            .Select(station => station.Adapt<ChargingStationResponse>())
+            .ToList();
 
         // Map to the existing response format
         PaginationInfo pagination = new(

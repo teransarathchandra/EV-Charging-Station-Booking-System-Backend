@@ -43,7 +43,7 @@ public static class MappingConfig
             // Maps source properties to a destination object, including location details and station type in uppercase.
             {
                 Address = src.Address,
-                City = src.Location.City,
+                City = string.IsNullOrWhiteSpace(src.Location.City) ? src.Address : src.Location.City,
                 Latitude = src.Location.Latitude,
                 Longitude = src.Location.Longitude
             })
@@ -58,13 +58,18 @@ public static class MappingConfig
             // Maps the source's CreatedDate property to the destination's CreatedAt property.
             .Map(dest => dest.CreatedAt, src => src.CreatedDate)
             .Map(dest => dest.UpdatedAt, src => src.CreatedDate)
-            .Map(dest => dest.OperatingHours, src => src.OperatingHours.Select(oh => new OperatingHoursResponse
-            {
-                DayOfWeek = oh.DayOfWeek.ToString(),
-                StartTime = oh.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                EndTime = oh.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                IsOpen = oh.IsOpen
-            }).ToList());
+            .Map(dest => dest.OperatingHours, src => src.OperatingHours
+                .GroupBy(oh => oh.DayOfWeek)
+                .Select(g => g.Last())
+                .OrderBy(oh => oh.DayOfWeek)
+                .Select(oh => new OperatingHoursResponse
+                {
+                    DayOfWeek = oh.DayOfWeek.ToString(),
+                    StartTime = oh.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                    EndTime = oh.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture),
+                    IsOpen = oh.IsOpen
+                })
+                .ToList());
     // Configures the mappings related to booking entities and DTOs
     }
 
