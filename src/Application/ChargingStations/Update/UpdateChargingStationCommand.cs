@@ -18,8 +18,11 @@ public sealed record UpdateChargingStationCommand(
     ObjectId Id,
     string Name,
     string Address,
+    string City,
     double Latitude,
     double Longitude,
     StationType StationType,
-    int TotalSlots)
+    int TotalSlots,
+    int PricePerHour,
+    bool IsActive)
     : ICommand;
