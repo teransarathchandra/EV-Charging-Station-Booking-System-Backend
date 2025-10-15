@@ -37,9 +37,12 @@ internal sealed class UpdateChargingStationCommandHandler(IApplicationDbContext 
 
         chargingStation.Name = command.Name;
         chargingStation.Address = command.Address;
-        chargingStation.Location = new Location(command.Latitude, command.Longitude);
+        // Preserve and update full location, including city
+        chargingStation.Location = new Location(command.Latitude, command.Longitude, command.City);
         chargingStation.StationType = command.StationType;
         chargingStation.TotalSlots = command.TotalSlots;
+        chargingStation.PricePerHour = command.PricePerHour;
+        chargingStation.IsActive = command.IsActive;
         
         // Ensures available slots do not exceed the total slots after adjustment
         

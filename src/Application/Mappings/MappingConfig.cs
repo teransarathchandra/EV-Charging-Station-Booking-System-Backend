@@ -43,7 +43,7 @@ public static class MappingConfig
             // Maps source properties to a destination object, including location details and station type in uppercase.
             {
                 Address = src.Address,
-                City = src.Location.City,
+                City = string.IsNullOrWhiteSpace(src.Location.City) ? src.Address : src.Location.City,
                 Latitude = src.Location.Latitude,
                 Longitude = src.Location.Longitude
             })
