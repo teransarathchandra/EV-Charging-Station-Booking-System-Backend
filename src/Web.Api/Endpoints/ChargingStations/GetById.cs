@@ -38,14 +38,16 @@ internal sealed class GetById : IEndpoint
             GetChargingStationByIdQuery query = new(objectId);
 
             Result<ChargingStation> result = await handler.Handle(query, cancellationToken);
-
-            return result.Match(Results.Ok, CustomResults.Problem);
+            
+            return result.Match(
+                chargingStation => Results.Ok(ChargingStationResponse.FromDomain(chargingStation)),
+                CustomResults.Problem);
         })
         .WithTags(Tags.ChargingStations)
         .WithName("GetChargingStationById")
         .WithSummary("Get charging station by ID")
         .WithDescription("Retrieves a specific charging station by its unique identifier")
-        .Produces<ChargingStation>()
+        .Produces<ChargingStationResponse>()
         .Produces<Error>(400)
         .Produces(401)
         .Produces(403)
