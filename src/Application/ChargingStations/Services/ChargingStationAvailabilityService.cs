@@ -48,7 +48,7 @@ internal sealed class ChargingStationAvailabilityService(IApplicationDbContext c
                        b.Status != Domain.Bookings.BookingStatus.Cancelled &&
                        b.ReservationDateTime < endTime &&
                        (b.EndDateTime ?? b.ReservationDateTime.AddMinutes(b.DurationMinutes ?? 60)) > startTime)
-            .Select(b => b.EffectivePhysicalSlot)
+            .Select(b => b.PhysicalSlot ?? 1)
             .Distinct()
             .ToListAsync(cancellationToken);
 

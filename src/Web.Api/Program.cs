@@ -62,12 +62,17 @@ WebApplication app = builder.Build();
 
 app.MapEndpoints();
 
+// Enable Swagger UI in Development or when ENABLE_SWAGGER environment variable is true
+bool enableSwagger = app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("ENABLE_SWAGGER");
+if (enableSwagger)
+{
+    app.UseSwaggerWithUi();
+}
+
 // Checks if the application is running in a development environment
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwaggerWithUi();
-
     app.EnsureDatabaseCreated();
     
     await app.SeedDatabaseAsync();
