@@ -59,7 +59,7 @@ internal sealed class GetMyBookingsQueryHandler(IApplicationDbContext context)
                     ChargingStation = stationResponse,
                     BookingDate = booking.BookingDate,
                     ReservationDateTime = booking.ReservationDateTime,
-                    PhysicalSlot = booking.EffectivePhysicalSlot,
+                    PhysicalSlot = booking.PhysicalSlot ?? 1,
                     EndDateTime = booking.EffectiveEndDateTime,
                     DurationMinutes = booking.EffectiveDurationMinutes,
                     Status = booking.Status,

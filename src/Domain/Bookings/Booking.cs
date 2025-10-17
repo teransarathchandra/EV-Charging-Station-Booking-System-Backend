@@ -68,12 +68,6 @@ public sealed class Booking : Entity
     public int? PhysicalSlot { get; set; }
 
     /// <summary>
-    /// Gets the effective physical slot number, defaulting to 1 if not set
-    /// </summary>
-    [BsonIgnore]
-    public int EffectivePhysicalSlot => PhysicalSlot ?? 1;
-
-    /// <summary>
     /// End time of the reservation. Calculated from ReservationDateTime + Duration.
     /// </summary>
     [BsonElement("endDateTime")]
