@@ -25,9 +25,9 @@ namespace Application.Bookings.Create;
 internal sealed class CreateBookingCommandHandler(
     IApplicationDbContext context,
     ChargingStationAvailabilityService availabilityService)
-    : ICommandHandler<CreateBookingCommand, ObjectId>
+    : ICommandHandler<CreateBookingCommand, Booking>
 {
-    public async Task<Result<ObjectId>> Handle(CreateBookingCommand command, CancellationToken cancellationToken)
+    public async Task<Result<Booking>> Handle(CreateBookingCommand command, CancellationToken cancellationToken)
     {
         // Validate EV Owner exists and is active
         EVOwner? evOwner = await context.EVOwners
@@ -37,14 +37,14 @@ internal sealed class CreateBookingCommandHandler(
 
         if (evOwner is null)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.NotFound("EVOwner.NotFound", "EV owner not found"));
         // Checks if the event owner is not active before proceeding
         }
 
         if (!evOwner.IsActive)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Conflict("EVOwner.NotActive", "EV owner account is not active"));
         }
 
@@ -56,14 +56,14 @@ internal sealed class CreateBookingCommandHandler(
 
         if (chargingStation is null)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.NotFound("ChargingStation.NotFound", "Charging station not found"));
         // Checks if the charging station is inactive before proceeding
         }
 
         if (!chargingStation.IsActive)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Conflict("ChargingStation.NotActive", "Charging station is not active"));
         }
 
@@ -75,14 +75,14 @@ internal sealed class CreateBookingCommandHandler(
 
         if (command.ReservationDateTime <= now)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Failure("Booking.InThePast", "Reservation cannot be in the past"));
         // Checks if the reservation date is more than seven days from now
         }
 
         if (command.ReservationDateTime > now.AddDays(7))
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Failure("Booking.TooFarInAdvance", "Bookings can only be made up to 7 days in advance"));
         }
 
@@ -96,7 +96,7 @@ internal sealed class CreateBookingCommandHandler(
 
         if (hasActiveBooking)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Conflict("Booking.ActiveBookingExists", "EV owner already has an active booking"));
         }
 
@@ -112,7 +112,7 @@ internal sealed class CreateBookingCommandHandler(
 
         if (!isSlotAvailable)
         {
-            return Result.Failure<ObjectId>(
+            return Result.Failure<Booking>(
                 Error.Conflict("ChargingStation.SlotNotAvailable", "The requested physical slot is not available during the specified time"));
         }
 
@@ -127,6 +127,6 @@ internal sealed class CreateBookingCommandHandler(
         context.Bookings.Add(booking);
         await context.SaveChangesAsync(cancellationToken);
 
-        return booking.Id;
+        return booking;
     }
 }
