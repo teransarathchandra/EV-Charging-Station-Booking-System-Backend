@@ -9,6 +9,7 @@
  */
 
 using Application.Abstractions.Messaging;
+using Domain.Bookings;
 using MongoDB.Bson;
 
 namespace Application.Bookings.Create;
@@ -19,4 +20,4 @@ public sealed record CreateBookingCommand(
     DateTime ReservationDateTime,
     int PhysicalSlot,
     int DurationMinutes)
-    : ICommand<ObjectId>;
+    : ICommand<Booking>;
