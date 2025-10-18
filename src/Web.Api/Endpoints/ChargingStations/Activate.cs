@@ -2,7 +2,7 @@
  * -----------------------------------------------------------
  * File:     Activate.cs
  * Purpose:  Handles HTTP requests for activating charging stations.
- * Author:   Codex
+ * Author:   Yethmi Gamage
  * Date:     16-OCT-2025
  * Version:  1.0.0
  * -----------------------------------------------------------

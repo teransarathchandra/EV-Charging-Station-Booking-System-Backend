@@ -1,7 +1,8 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
-using SharedKernel;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using SharedKernel;
 
 namespace Domain.Users;
 
@@ -60,6 +61,9 @@ public sealed class User : Entity
     [BsonRepresentation(BsonType.ObjectId)]
     public List<ObjectId>? AssignedStationIds { get; set; }
 
+    [BsonElement("externalLogins")]
+    public List<ExternalLogin>? ExternalLogins { get; set; }
+
     // Initializes a new instance of the User class.
 
     public User()
@@ -67,6 +71,7 @@ public sealed class User : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         AssignedStationIds = [];
+        ExternalLogins = [];
     // Initializes a User object with specified personal details, role ID, and password hash.
     }
 
@@ -153,5 +158,46 @@ public sealed class User : Entity
     public bool HasStationAssignments()
     {
         return AssignedStationIds?.Count > 0;
+    }
+
+    public void LinkExternalLogin(ExternalLogin externalLogin)
+    {
+        ExternalLogins ??= [];
+        ExternalLogins.RemoveAll(el => el.Provider == externalLogin.Provider);
+
+        ExternalLogins.Add(externalLogin);
+    }
+
+    public void UpdateExternalLogin(ExternalLogin externalLogin)
+    {
+        ExternalLogins ??= [];
+
+        ExternalLogin? existingLogin = ExternalLogins.FirstOrDefault(el =>
+            el.Provider == externalLogin.Provider && el.ProviderUserId == externalLogin.ProviderUserId);
+
+        if (existingLogin is not null)
+        {
+            existingLogin.Email = externalLogin.Email;
+            existingLogin.PictureUrl = externalLogin.PictureUrl;
+            existingLogin.GivenName = externalLogin.GivenName;
+            existingLogin.FamilyName = externalLogin.FamilyName;
+            existingLogin.IsEmailVerified = externalLogin.IsEmailVerified;
+            existingLogin.LinkedAtUtc = DateTime.UtcNow;
+        }
+        else
+        {
+            LinkExternalLogin(externalLogin);
+        }
+    }
+
+    public ExternalLogin? GetExternalLogin(string provider, string providerUserId)
+    {
+        return ExternalLogins?.FirstOrDefault(el =>
+            el.Provider == provider && el.ProviderUserId == providerUserId);
+    }
+
+    public bool HasGoogleLogin()
+    {
+        return ExternalLogins?.Any(el => el.Provider == "Google") ?? false;
     }
 }
