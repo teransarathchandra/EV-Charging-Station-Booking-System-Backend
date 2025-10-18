@@ -64,6 +64,7 @@ public static class Permissions
         ChargingStationsUpdateAvailability,
         BookingsViewAll,
         BookingsApprove,
+        BookingsRead,
         BookingsManage,
         QRCodeScan,
         QRCodeVerify,
