@@ -8,10 +8,12 @@
  * -----------------------------------------------------------
  */
 
+using System;
+using System.Linq;
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
-using Domain.EVOwners;
+using Domain.UserRoles;
 using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
@@ -23,7 +25,8 @@ namespace Application.Auth.SignInWithGoogle;
 internal sealed class SignInWithGoogleCommandHandler(
     IGoogleTokenVerifier googleTokenVerifier,
     IApplicationDbContext context,
-    ITokenProvider tokenProvider) : ICommandHandler<SignInWithGoogleCommand, AuthTokenResponse>
+    ITokenProvider tokenProvider,
+    IPasswordHasher passwordHasher) : ICommandHandler<SignInWithGoogleCommand, AuthTokenResponse>
 {
     public async Task<Result<AuthTokenResponse>> Handle(SignInWithGoogleCommand command, CancellationToken cancellationToken)
     {
@@ -36,101 +39,175 @@ internal sealed class SignInWithGoogleCommandHandler(
 
         GoogleIdPayload payload = verificationResult.Value;
 
-        // Asynchronously retrieves the first EVOwner with included ExternalLogins matching a specific condition or null if none found
+        User? existingUser = await context.Users
+            .Include(u => u.ExternalLogins)
+            .FirstOrDefaultAsync(u => u.ExternalLogins != null && u.ExternalLogins.Any(l => l.Provider == "Google" && l.ProviderUserId == payload.Email), cancellationToken);
 
-        EVOwner? existingEVOwner = await context.EVOwners
-            .Include(e => e.ExternalLogins)
-            .FirstOrDefaultAsync(e => e.ExternalLogins != null && e.ExternalLogins.Any(l => l.Provider == "Google" && l.ProviderUserId == payload.Email), cancellationToken);
+        existingUser ??= await context.Users
+            .Include(u => u.ExternalLogins)
+            .FirstOrDefaultAsync(u => u.Email == payload.Email, cancellationToken);
 
-        // Assigns existingEVOwner to the first matching EVOwner from the database or null if none found, including related ExternalLogins asynchronously
-
-        existingEVOwner ??= await context.EVOwners
-            .Include(e => e.ExternalLogins)
-            .FirstOrDefaultAsync(e => e.Email == payload.Email, cancellationToken);
-
-        // Checks if the existing EVOwner object is null before proceeding
-
-        if (existingEVOwner is null)
+        if (existingUser is not null)
         {
-            EVOwner newEVOwner = CreateNewEVOwnerFromGoogle(payload);
-            context.EVOwners.Add(newEVOwner);
-            await context.SaveChangesAsync(cancellationToken);
-
-            string token = tokenProvider.Create(newEVOwner);
-            return new AuthTokenResponse
-            {
-                AccessToken = token,
-                ExpiresInSeconds = 3600,
-                User = new AuthTokenResponse.UserInfo
-                {
-                    Id = newEVOwner.NIC,
-                    FirstName = newEVOwner.FirstName,
-                    LastName = newEVOwner.LastName,
-                    Email = newEVOwner.Email,
-                    Role = EVOwnerRoleNames.EVOwner,
-                    PictureUrl = newEVOwner.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
-                }
-            };
+            return await SignInExistingStaffAsync(existingUser, payload, cancellationToken);
         }
-        else
-        {
-            var googleLogin = ExternalLogin.Google(
-                googleUserId: payload.Email,
-                email: payload.Email,
-                pictureUrl: payload.Picture,
-                givenName: payload.GivenName,
-                familyName: payload.FamilyName,
-                isEmailVerified: payload.EmailVerified);
 
-            existingEVOwner.UpdateExternalLogin(googleLogin);
-
-            // Updates the owner's first name if it is not already set and a new value is provided
-
-            // Update profile information if available and not set
-            if (string.IsNullOrWhiteSpace(existingEVOwner.FirstName) && !string.IsNullOrWhiteSpace(payload.GivenName))
-            {
-                // Note: We can't update these directly as EVOwner may not have public setters
-                // This would require additional domain methods for updating profile from external sources
-            }
-
-            await context.SaveChangesAsync(cancellationToken);
-
-            string token = tokenProvider.Create(existingEVOwner);
-            return new AuthTokenResponse
-            {
-                AccessToken = token,
-                ExpiresInSeconds = 3600,
-                User = new AuthTokenResponse.UserInfo
-                {
-                    Id = existingEVOwner.NIC,
-                    FirstName = existingEVOwner.FirstName,
-                    LastName = existingEVOwner.LastName,
-                    Email = existingEVOwner.Email,
-                    Role = EVOwnerRoleNames.EVOwner,
-                    PictureUrl = existingEVOwner.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
-                }
-            };
-        // Creates a new EVOwner instance based on the provided Google ID payload
-        }
+        return await CreateStationOperatorFromGoogleAsync(payload, cancellationToken);
     }
 
-    private static EVOwner CreateNewEVOwnerFromGoogle(GoogleIdPayload payload)
+    private async Task<Result<AuthTokenResponse>> SignInExistingStaffAsync(
+        User user,
+        GoogleIdPayload payload,
+        CancellationToken cancellationToken)
     {
-        var evOwner = EVOwner.CreateFromExternalLogin(
-            email: payload.Email,
-            firstName: payload.GivenName,
-            lastName: payload.FamilyName);
+        UserRole? userRole = await context.UserRoles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(ur => ur.Id == user.UserRoleId, cancellationToken);
 
-        var googleLogin = ExternalLogin.Google(
+        if (userRole is null)
+        {
+            return Result.Failure<AuthTokenResponse>(UserErrors.RoleNotFound);
+        }
+
+        if (userRole.IsStationOperator() && !user.IsActive)
+        {
+            return Result.Failure<AuthTokenResponse>(
+                Error.Forbidden("User.NotActive", "Station operator account is not yet approved by backoffice"));
+        }
+
+        ExternalLogin googleLogin = CreateGoogleExternalLogin(payload);
+
+        user.UpdateExternalLogin(googleLogin);
+
+        if (string.IsNullOrWhiteSpace(user.FirstName) && !string.IsNullOrWhiteSpace(payload.GivenName))
+        {
+            user.FirstName = payload.GivenName;
+        }
+
+        if (string.IsNullOrWhiteSpace(user.LastName) && !string.IsNullOrWhiteSpace(payload.FamilyName))
+        {
+            user.LastName = payload.FamilyName;
+        }
+
+        user.UpdateLastLogin();
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        string token = tokenProvider.Create(user, userRole.Name);
+
+        return new AuthTokenResponse
+        {
+            AccessToken = token,
+            ExpiresInSeconds = 3600,
+            User = new AuthTokenResponse.UserInfo
+            {
+                Id = user.Id.ToString(),
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Role = userRole.Name,
+                PictureUrl = user.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
+            }
+        };
+    }
+
+    private async Task<Result<AuthTokenResponse>> CreateStationOperatorFromGoogleAsync(
+        GoogleIdPayload payload,
+        CancellationToken cancellationToken)
+    {
+        UserRole? stationOperatorRole = await context.UserRoles
+            .AsNoTracking()
+            .SingleOrDefaultAsync(ur => ur.Name == UserRole.RoleNames.StationOperator, cancellationToken);
+
+        if (stationOperatorRole is null)
+        {
+            return Result.Failure<AuthTokenResponse>(UserErrors.RoleNotFound);
+        }
+
+        string firstName = GetFirstNameFromPayload(payload);
+        string lastName = GetLastNameFromPayload(payload, firstName);
+
+        var user = new User(firstName, lastName, payload.Email, stationOperatorRole.Id, passwordHasher.Hash(Guid.NewGuid().ToString()))
+        {
+            IsActive = true
+        };
+
+        user.LinkExternalLogin(CreateGoogleExternalLogin(payload));
+        user.UpdateLastLogin();
+        user.Raise(new UserRegisteredDomainEvent(user.Id));
+
+        context.Users.Add(user);
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        string token = tokenProvider.Create(user, stationOperatorRole.Name);
+
+        return new AuthTokenResponse
+        {
+            AccessToken = token,
+            ExpiresInSeconds = 3600,
+            User = new AuthTokenResponse.UserInfo
+            {
+                Id = user.Id.ToString(),
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Role = stationOperatorRole.Name,
+                PictureUrl = user.ExternalLogins?.FirstOrDefault(l => l.Provider == "Google")?.PictureUrl ?? string.Empty
+            }
+        };
+    }
+
+    private static ExternalLogin CreateGoogleExternalLogin(GoogleIdPayload payload)
+    {
+        return ExternalLogin.Google(
             googleUserId: payload.Email,
             email: payload.Email,
             pictureUrl: payload.Picture,
             givenName: payload.GivenName,
             familyName: payload.FamilyName,
             isEmailVerified: payload.EmailVerified);
+    }
 
-        evOwner.LinkExternalLogin(googleLogin);
+    private static string GetFirstNameFromPayload(GoogleIdPayload payload)
+    {
+        if (!string.IsNullOrWhiteSpace(payload.GivenName))
+        {
+            return payload.GivenName;
+        }
 
-        return evOwner;
+        if (!string.IsNullOrWhiteSpace(payload.Name))
+        {
+            string[] parts = payload.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0)
+            {
+                return parts[0];
+            }
+        }
+
+        string emailLocalPart = payload.Email.Contains('@')
+            ? payload.Email.Split('@')[0]
+            : payload.Email;
+
+        return string.IsNullOrWhiteSpace(emailLocalPart) ? payload.Email : emailLocalPart;
+    }
+
+    private static string GetLastNameFromPayload(GoogleIdPayload payload, string fallbackFirstName)
+    {
+        if (!string.IsNullOrWhiteSpace(payload.FamilyName))
+        {
+            return payload.FamilyName;
+        }
+
+        if (!string.IsNullOrWhiteSpace(payload.Name))
+        {
+            string[] parts = payload.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 1)
+            {
+                return string.Join(' ', parts.Skip(1));
+            }
+        }
+
+        return fallbackFirstName;
     }
 }

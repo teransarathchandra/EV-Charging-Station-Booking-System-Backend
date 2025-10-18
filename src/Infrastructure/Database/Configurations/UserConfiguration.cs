@@ -38,6 +38,36 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.AssignedStationIds);
 
+        builder.OwnsMany(u => u.ExternalLogins, externalLogin =>
+        {
+            externalLogin.Property(el => el.Provider)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            externalLogin.Property(el => el.ProviderUserId)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            externalLogin.Property(el => el.Email)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            externalLogin.Property(el => el.PictureUrl)
+                .HasMaxLength(500);
+
+            externalLogin.Property(el => el.GivenName)
+                .HasMaxLength(100);
+
+            externalLogin.Property(el => el.FamilyName)
+                .HasMaxLength(100);
+
+            externalLogin.Property(el => el.IsEmailVerified)
+                .IsRequired();
+
+            externalLogin.Property(el => el.LinkedAtUtc)
+                .IsRequired();
+        });
+
         builder.HasIndex(u => u.Email)
             .IsUnique();
 
