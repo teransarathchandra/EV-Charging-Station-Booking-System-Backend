@@ -78,35 +78,18 @@ internal sealed class GetDailyBookingsTrendQueryHandler(IApplicationDbContext co
     }
 }
 
-internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext context, IUserContext userContext)
+internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext context)
     : IQueryHandler<GetAcDcDistributionQuery, IReadOnlyList<DistributionData>>
 {
     // Handles the query to asynchronously retrieve a read-only list of distribution data results.
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetAcDcDistributionQuery query, CancellationToken cancellationToken)
     {
         IQueryable<ChargingStation> stationsQuery = context.ChargingStations.AsQueryable();
-
-        List<ObjectId> assignedStationIds = [];
         _ = query;
 
-        // Apply station scoping for station operators
-        if (userContext.IsStationOperator)
-        {
-            assignedStationIds = await userContext.GetAssignedStationIdsAsync();
-
-            if (assignedStationIds.Count == 0)
-            {
-                List<DistributionData> emptyDistribution =
-                [
-                    new DistributionData("AC", 0),
-                    new DistributionData("DC", 0)
-                ];
-
-                return Result.Success<IReadOnlyList<DistributionData>>(emptyDistribution);
-            }
-
-            stationsQuery = stationsQuery.Where(station => assignedStationIds.Contains(station.Id));
-        }
+        // For AC/DC distribution chart, always show all stations regardless of assignment
+        // This allows new Station Operators to see the full system overview
+        // Stats cards will still show counts based on assigned stations only
 
         int acStations = await stationsQuery
             .Where(station => station.StationType == StationType.AC)
