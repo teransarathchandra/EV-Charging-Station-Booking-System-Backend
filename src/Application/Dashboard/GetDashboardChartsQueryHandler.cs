@@ -84,72 +84,43 @@ internal sealed class GetAcDcDistributionQueryHandler(IApplicationDbContext cont
     // Handles the query to asynchronously retrieve a read-only list of distribution data results.
     public async Task<Result<IReadOnlyList<DistributionData>>> Handle(GetAcDcDistributionQuery query, CancellationToken cancellationToken)
     {
-        DateTime utcNow = DateTime.UtcNow;
-        DateTime startDate = utcNow.Date.AddDays(-query.Days);
-        DateTime endDate = utcNow.Date.AddDays(1);
+        IQueryable<ChargingStation> stationsQuery = context.ChargingStations.AsQueryable();
 
-        // Get assigned station IDs for Station Operators
-        List<ObjectId> assignedStationIds = userContext.IsStationOperator 
-            ? await userContext.GetAssignedStationIdsAsync() 
-            : [];
+        List<ObjectId> assignedStationIds = [];
+        _ = query;
 
-        // Retrieves IDs of all AC charging stations from the database
-
-        // Get AC station IDs first
-        IQueryable<ObjectId> acStationQuery = context.ChargingStations
-            .Where(s => s.StationType == StationType.AC)
-            .Select(s => s.Id);
-
-        // Applies station filtering for users with station operator privileges when assigned stations are specified
-
-        // Apply station filtering for Station Operators
-        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
+        // Apply station scoping for station operators
+        if (userContext.IsStationOperator)
         {
-            acStationQuery = acStationQuery.Where(id => assignedStationIds.Contains(id));
+            assignedStationIds = await userContext.GetAssignedStationIdsAsync();
+
+            if (assignedStationIds.Count == 0)
+            {
+                List<DistributionData> emptyDistribution =
+                [
+                    new DistributionData("AC", 0),
+                    new DistributionData("DC", 0)
+                ];
+
+                return Result.Success<IReadOnlyList<DistributionData>>(emptyDistribution);
+            }
+
+            stationsQuery = stationsQuery.Where(station => assignedStationIds.Contains(station.Id));
         }
 
-        List<ObjectId> acStationIds = await acStationQuery.ToListAsync(cancellationToken);
-
-        // Query to retrieve ObjectIds of DC charging stations from the database
-
-        // Get DC station IDs first  
-        IQueryable<ObjectId> dcStationQuery = context.ChargingStations
-            .Where(s => s.StationType == StationType.DC)
-            .Select(s => s.Id);
-
-        // Filters data based on assigned stations for station operators
-
-        // Apply station filtering for Station Operators
-        if (userContext.IsStationOperator && assignedStationIds.Count > 0)
-        {
-            dcStationQuery = dcStationQuery.Where(id => assignedStationIds.Contains(id));
-        }
-
-        List<ObjectId> dcStationIds = await dcStationQuery.ToListAsync(cancellationToken);
-
-        // Count AC sessions
-        int acSessions = await context.Bookings
-            .Where(b => b.Status == BookingStatus.Completed &&
-                       b.ReservationDateTime >= startDate &&
-                       b.ReservationDateTime < endDate &&
-                       acStationIds.Contains(b.ChargingStationId))
+        int acStations = await stationsQuery
+            .Where(station => station.StationType == StationType.AC)
             .CountAsync(cancellationToken);
 
-        // Count DC sessions
-        int dcSessions = await context.Bookings
-            .Where(b => b.Status == BookingStatus.Completed &&
-                       b.ReservationDateTime >= startDate &&
-                       b.ReservationDateTime < endDate &&
-                       dcStationIds.Contains(b.ChargingStationId))
+        int dcStations = await stationsQuery
+            .Where(station => station.StationType == StationType.DC)
             .CountAsync(cancellationToken);
 
-        // Initializes a list of DistributionData objects with predefined elements
-
-        List<DistributionData> distribution = new()
-        {
-            new DistributionData("AC", acSessions),
-            new DistributionData("DC", dcSessions)
-        };
+        List<DistributionData> distribution =
+        [
+            new DistributionData("AC", acStations),
+            new DistributionData("DC", dcStations)
+        ];
 
         return Result.Success<IReadOnlyList<DistributionData>>(distribution);
     // Handles the GetBookingStatusDistributionQuery to retrieve booking status distribution data.

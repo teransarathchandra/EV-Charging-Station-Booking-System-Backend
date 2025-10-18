@@ -69,6 +69,7 @@ public static class Permissions
         QRCodeScan,
         QRCodeVerify,
         ChargingSessionFinalize,
+        DashboardAnalytics,
         DashboardOperational,
         UsersRead,
         BookingsComplete
