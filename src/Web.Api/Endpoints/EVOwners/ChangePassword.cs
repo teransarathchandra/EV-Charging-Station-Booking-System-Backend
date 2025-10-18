@@ -1,3 +1,12 @@
+/*
+ * -----------------------------------------------------------
+ * File:     Deactivate.cs
+ * Purpose:  Handles HTTP requests for change password of EV owner accounts.
+ * Author:   Dulanga Wimalagunasekara
+ * Date:     02-OCT-2025
+ * Version:  1.0.0
+ * -----------------------------------------------------------
+ */
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Application.EVOwners.ChangePassword;

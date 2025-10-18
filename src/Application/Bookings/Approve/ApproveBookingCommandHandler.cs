@@ -12,6 +12,8 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Application.Abstractions.Services;
 using Domain.Bookings;
+using Domain.ChargingStations;
+using Domain.EVOwners;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
 
@@ -19,7 +21,10 @@ namespace Application.Bookings.Approve;
 
 // Handles the approval process for bookings by implementing ICommandHandler with dependencies on database context and QR code service
 
-internal sealed class ApproveBookingCommandHandler(IApplicationDbContext context, IQRCodeService qrCodeService)
+internal sealed class ApproveBookingCommandHandler(
+    IApplicationDbContext context, 
+    IQRCodeService qrCodeService,
+    IEmailService emailService)
     : ICommandHandler<ApproveBookingCommand>
 {
     // Handles the approval process for a booking asynchronously based on the provided command and cancellation token
@@ -43,12 +48,33 @@ internal sealed class ApproveBookingCommandHandler(IApplicationDbContext context
                 Error.Conflict("Booking.InvalidStatus", "Only pending bookings can be approved"));
         }
 
+        // Fetch EV Owner details for email
+        EVOwner? evOwner = await context.EVOwners
+            .FirstOrDefaultAsync(ev => ev.NIC == booking.EVOwnerNIC, cancellationToken);
+
+        // Fetch Charging Station details for email
+        ChargingStation? chargingStation = await context.ChargingStations
+            .FirstOrDefaultAsync(cs => cs.Id == booking.ChargingStationId, cancellationToken);
+
         // Generate QR code for the approved booking
         string qrCode = await qrCodeService.GenerateQRCodeAsync(booking.Id.ToString());
         
         booking.Approve(qrCode);
 
         await context.SaveChangesAsync(cancellationToken);
+
+        // Send booking confirmation email to the EV owner
+        if (evOwner is not null && chargingStation is not null)
+        {
+            string fullName = $"{evOwner.FirstName} {evOwner.LastName}";
+            await emailService.SendBookingConfirmationEmailAsync(
+                evOwner.Email, 
+                fullName, 
+                booking.EffectiveBookingNumber,
+                booking.ReservationDateTime,
+                chargingStation.Name,
+                cancellationToken);
+        }
 
         return Result.Success();
     }

@@ -11,6 +11,7 @@
 using Application.Abstractions.Authentication;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
+using Application.Abstractions.Services;
 using Domain.EVOwners;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
@@ -19,7 +20,10 @@ namespace Application.EVOwners.Register;
 
 // Handles registration of an EV owner command by interacting with the database context and password hasher
 
-internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext context, IPasswordHasher passwordHasher)
+internal sealed class RegisterEVOwnerCommandHandler(
+    IApplicationDbContext context, 
+    IPasswordHasher passwordHasher,
+    IEmailService emailService)
     : ICommandHandler<RegisterEVOwnerCommand, string>
 {
     // Handles the registration process for an EVOwner, returning the result asynchronously
@@ -58,6 +62,10 @@ internal sealed class RegisterEVOwnerCommandHandler(IApplicationDbContext contex
         context.EVOwners.Add(evOwner);
 
         await context.SaveChangesAsync(cancellationToken);
+
+        // Send welcome email to the newly registered EV owner
+        string fullName = $"{evOwner.FirstName} {evOwner.LastName}";
+        await emailService.SendWelcomeEmailAsync(evOwner.Email, fullName, cancellationToken);
 
         return evOwner.NIC;
     }
