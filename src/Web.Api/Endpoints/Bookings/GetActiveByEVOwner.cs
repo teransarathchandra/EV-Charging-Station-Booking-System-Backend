@@ -10,7 +10,6 @@
 
 using Application.Abstractions.Messaging;
 using Application.Bookings.GetActiveByEVOwner;
-using Domain.Bookings;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Infrastructure;
@@ -25,20 +24,20 @@ internal sealed class GetActiveByEVOwner : IEndpoint
     {
         app.MapGet("bookings/evowner/{evOwnerNIC}/active", async (
             string evOwnerNIC,
-            IQueryHandler<GetActiveBookingsByEVOwnerQuery, IReadOnlyList<Booking>> handler,
+            IQueryHandler<GetActiveBookingsByEVOwnerQuery, IReadOnlyList<ActiveBookingResponse>> handler,
             CancellationToken cancellationToken) =>
         {
             GetActiveBookingsByEVOwnerQuery query = new(evOwnerNIC);
 
-            Result<IReadOnlyList<Booking>> result = await handler.Handle(query, cancellationToken);
+            Result<IReadOnlyList<ActiveBookingResponse>> result = await handler.Handle(query, cancellationToken);
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Bookings)
         .WithName("GetActiveBookingsByEVOwner")
         .WithSummary("Get active bookings by EV owner")
-        .WithDescription("Retrieves active booking reservations (Pending and Approved) for a specific EV owner by their NIC")
-        .Produces<IReadOnlyList<Booking>>()
+        .WithDescription("Retrieves active booking reservations (Pending and Approved) for a specific EV owner by their NIC with charging station details")
+        .Produces<IReadOnlyList<ActiveBookingResponse>>()
         .Produces<Error>(400)
         .Produces(401)
         .Produces(403)

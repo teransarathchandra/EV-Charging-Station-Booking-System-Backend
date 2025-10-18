@@ -16,20 +16,62 @@ using SharedKernel;
 
 namespace Application.Bookings.GetActiveByEVOwner;
 
-// Handles queries to retrieve active bookings (Pending, Approved) for a specific EV owner
+// Handles queries to retrieve active bookings (Pending, Approved) for a specific EV owner with station details
 
 internal sealed class GetActiveBookingsByEVOwnerQueryHandler(IApplicationDbContext context)
-    : IQueryHandler<GetActiveBookingsByEVOwnerQuery, IReadOnlyList<Booking>>
+    : IQueryHandler<GetActiveBookingsByEVOwnerQuery, IReadOnlyList<ActiveBookingResponse>>
 {
-    // Handles the query to retrieve active bookings for a specific EV owner by NIC
-    public async Task<Result<IReadOnlyList<Booking>>> Handle(GetActiveBookingsByEVOwnerQuery query, CancellationToken cancellationToken)
+    // Handles the query to retrieve active bookings for a specific EV owner by NIC with charging station information
+    public async Task<Result<IReadOnlyList<ActiveBookingResponse>>> Handle(GetActiveBookingsByEVOwnerQuery query, CancellationToken cancellationToken)
     {
-        // Retrieve only active bookings (Pending or Approved status)
-        List<Booking> activeBookings = await context.Bookings
+        // Retrieve active bookings first
+        List<Booking> bookings = await context.Bookings
             .Where(b => b.EVOwnerNIC == query.EVOwnerNIC &&
                        (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Approved))
             .OrderByDescending(b => b.ReservationDateTime)
             .ToListAsync(cancellationToken);
+
+        // If no bookings found, return empty list
+        if (bookings.Count == 0)
+        {
+            return Array.Empty<ActiveBookingResponse>().ToList().AsReadOnly();
+        }
+
+        // Get all unique charging station IDs from bookings
+        var stationIds = bookings.Select(b => b.ChargingStationId).Distinct().ToList();
+
+        // Fetch all charging stations in one query
+        List<Domain.ChargingStations.ChargingStation> stations = await context.ChargingStations
+            .Where(s => stationIds.Contains(s.Id))
+            .ToListAsync(cancellationToken);
+
+        // Create a dictionary for fast lookup
+        var stationLookup = stations.ToDictionary(s => s.Id);
+
+        // Map bookings to response DTOs with station information
+        var activeBookings = bookings.Select(booking =>
+        {
+            Domain.ChargingStations.ChargingStation? station = stationLookup.GetValueOrDefault(booking.ChargingStationId);
+            
+            return new ActiveBookingResponse
+            {
+                Id = booking.Id.ToString(),
+                BookingNumber = booking.BookingNumber,
+                EVOwnerNIC = booking.EVOwnerNIC,
+                ChargingStationId = booking.ChargingStationId.ToString(),
+                ChargingStationName = station?.Name ?? "Unknown Station",
+                StationCode = station?.StationCode,
+                BookingDate = booking.BookingDate,
+                ReservationDateTime = booking.ReservationDateTime,
+                EndDateTime = booking.EndDateTime,
+                PhysicalSlot = booking.PhysicalSlot,
+                DurationMinutes = booking.DurationMinutes,
+                Status = booking.Status,
+                QRCode = booking.QRCode,
+                CreatedDate = booking.CreatedDate,
+                UpdatedDate = booking.UpdatedDate
+            };
+        }).ToList();
 
         return activeBookings.AsReadOnly();
     }

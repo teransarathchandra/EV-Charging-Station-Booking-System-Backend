@@ -9,9 +9,8 @@
  */
 
 using Application.Abstractions.Messaging;
-using Domain.Bookings;
 
 namespace Application.Bookings.GetActiveByEVOwner;
 
 // Query to retrieve active bookings for a specific EV owner by NIC
-public sealed record GetActiveBookingsByEVOwnerQuery(string EVOwnerNIC) : IQuery<IReadOnlyList<Booking>>;
+public sealed record GetActiveBookingsByEVOwnerQuery(string EVOwnerNIC) : IQuery<IReadOnlyList<ActiveBookingResponse>>;
