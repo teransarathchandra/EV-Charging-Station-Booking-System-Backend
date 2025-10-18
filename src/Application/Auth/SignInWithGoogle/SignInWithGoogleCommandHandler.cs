@@ -52,7 +52,7 @@ internal sealed class SignInWithGoogleCommandHandler(
             return await SignInExistingStaffAsync(existingUser, payload, cancellationToken);
         }
 
-        return await CreateStationOperatorFromGoogleAsync(payload, cancellationToken);
+        return await CreateNewUserFromGoogleAsync(payload, cancellationToken);
     }
 
     private async Task<Result<AuthTokenResponse>> SignInExistingStaffAsync(
@@ -111,7 +111,7 @@ internal sealed class SignInWithGoogleCommandHandler(
         };
     }
 
-    private async Task<Result<AuthTokenResponse>> CreateStationOperatorFromGoogleAsync(
+    private async Task<Result<AuthTokenResponse>> CreateNewUserFromGoogleAsync(
         GoogleIdPayload payload,
         CancellationToken cancellationToken)
     {
