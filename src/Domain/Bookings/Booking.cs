@@ -127,6 +127,7 @@ public sealed class Booking : Entity
         Id = ObjectId.GenerateNewId();
         CreatedDate = DateTime.UtcNow;
         BookingDate = DateTime.UtcNow;
+        BookingNumber = GenerateBookingNumber();
     // Initializes a Booking with owner NIC, charging station ID, reservation date/time, slot, and duration
     }
 
